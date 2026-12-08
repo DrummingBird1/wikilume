@@ -26,6 +26,8 @@ PRIVADO POR DISEÑO
 CÓMO FUNCIONA
 WikiLume conserva el contenido propio del artículo de Wikipedia (así las plantillas, tablas y fórmulas siguen funcionando) y sustituye solo el marco de la página. Puedes desactivarlo cuando quieras desde la ventana de la barra de herramientas o pulsar «vista original» para ver la página normal.
 
+Creada con ayuda de IA y probada por el desarrollador.
+
 Los artículos de Wikipedia están disponibles bajo la licencia CC BY-SA 4.0 y cada página mantiene un enlace al artículo original y a su historial.
 
 WikiLume es un proyecto independiente. No está afiliado a la Fundación Wikimedia ni cuenta con su respaldo. Wikipedia es una marca registrada de la Fundación Wikimedia.

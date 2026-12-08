@@ -26,6 +26,8 @@ PRIVATE BY DESIGN
 HOW IT WORKS
 WikiLume keeps Wikipedia's own article content (so templates, tables and formulas keep working) and replaces the page chrome around it. Turn it off at any time from the toolbar popup, or press "original view" to see the normal page.
 
+Built with the help of AI and tested by the developer.
+
 Wikipedia articles are available under CC BY-SA 4.0, and every page keeps a link to the source article and its history.
 
 WikiLume is an independent project. It is not affiliated with or endorsed by the Wikimedia Foundation. Wikipedia is a trademark of the Wikimedia Foundation.
