@@ -26,6 +26,8 @@ PRIVATSPHÄRE ALS GRUNDPRINZIP
 SO FUNKTIONIERT ES
 WikiLume behält den eigentlichen Artikelinhalt von Wikipedia bei (Vorlagen, Tabellen und Formeln funktionieren also weiter) und ersetzt nur den Rahmen um ihn herum. Sie können die Erweiterung jederzeit im Popup der Symbolleiste ausschalten oder mit „Original-Ansicht“ die normale Seite anzeigen.
 
+Mit Unterstützung von KI entwickelt und vom Entwickler durchgesehen.
+
 Wikipedia-Artikel stehen unter der Lizenz CC BY-SA 4.0, und jede Seite enthält weiterhin einen Link zum Originalartikel und zu seiner Versionsgeschichte.
 
 WikiLume ist ein unabhängiges Projekt. Es ist weder mit der Wikimedia Foundation verbunden noch von ihr unterstützt. Wikipedia ist eine Marke der Wikimedia Foundation.

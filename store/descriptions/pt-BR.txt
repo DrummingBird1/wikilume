@@ -26,6 +26,8 @@ PRIVACIDADE POR PADRÃO
 COMO FUNCIONA
 O WikiLume mantém o próprio conteúdo do artigo da Wikipédia (assim predefinições, tabelas e fórmulas continuam funcionando) e substitui apenas a moldura da página. Você pode desativá-lo a qualquer momento no pop-up da barra de ferramentas ou clicar em «visualização original» para ver a página normal.
 
+Criada com a ajuda de IA e revisada pelo desenvolvedor.
+
 Os artigos da Wikipédia estão disponíveis sob a licença CC BY-SA 4.0, e cada página mantém um link para o artigo original e seu histórico.
 
 O WikiLume é um projeto independente. Não é afiliado à Fundação Wikimedia nem endossado por ela. Wikipédia é uma marca da Fundação Wikimedia.
