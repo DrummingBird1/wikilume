@@ -18,7 +18,7 @@ Everything the store asks for is in this folder. What is left needs the owner (a
 
 ## What the owner has to do
 - **Publisher name**: `Solvaris`, in every store (Chrome Web Store, Firefox, Edge). The owner changes it in the store accounts.
-- **AI disclosure**: every description in `descriptions/` and both READMEs say the extension was built with AI help and tested by the developer; keep that line. Do not post it to communities that ban AI-built projects.
+- **AI disclosure**: every description in `descriptions/` and both READMEs say the extension was built with the help of AI and reviewed by the developer; keep that wording (say "tested" only where real tests are documented). Do not post it to communities that ban AI-built projects.
 
 1. **Name**: WikiLume was chosen (the old name WikiFree clashed with wikifree.com; see `NAME-CHECK.md`). Search the Web Store and a trademark registry by hand before submitting.
 2. **Developer account**: the owner already has one. Open https://chrome.google.com/webstore/devconsole.

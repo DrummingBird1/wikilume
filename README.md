@@ -5,7 +5,7 @@
 Inspired by Wikiwand: WikiLume replaces Wikipedia's page chrome with a modern reading layout. **Everything is free: no account, no
 subscription, no analytics, no third-party servers.** It talks only to Wikipedia's own APIs.
 
-WikiLume is built with the help of AI and tested by the developer.
+WikiLume is built with the help of AI and reviewed by the developer.
 
 ## Features
 - Clean layout: large title, description, reading time, last-edited date; sticky table of contents with scroll-spy

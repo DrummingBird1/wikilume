@@ -26,7 +26,7 @@ RESPECT DE LA VIE PRIVÉE
 COMMENT ÇA MARCHE
 WikiLume conserve le contenu même de l’article de Wikipédia (les modèles, tableaux et formules continuent donc de fonctionner) et remplace seulement l’habillage de la page. Vous pouvez le désactiver à tout moment depuis la fenêtre de la barre d’outils, ou cliquer sur « affichage d’origine » pour voir la page habituelle.
 
-Développée avec l’aide de l’IA et testée par le développeur.
+Développée avec l’aide de l’IA et passée en revue par le développeur.
 
 Les articles de Wikipédia sont disponibles sous licence CC BY-SA 4.0, et chaque page conserve un lien vers l’article source et son historique.
 
