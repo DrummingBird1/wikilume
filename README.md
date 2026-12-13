@@ -44,3 +44,5 @@ Contributing humans and AI agents: start with [AGENTS.md](AGENTS.md), then [docs
 ## Status
 Tested on a hand-written mock Wikipedia and in a real Chrome profile; **not yet verified on real Wikipedia articles**. Firefox and
 Edge are untested. The code is MIT licensed (see `LICENSE`); Wikipedia's text is CC BY-SA 4.0.
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
