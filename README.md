@@ -29,6 +29,8 @@ WikiLume is built with the help of AI and reviewed by the developer.
 ## Store release
 Screenshots, promo images, listing text (English and Hebrew), the privacy policy and a small project site are in [store/](store/PUBLISHING.md) and `site/`. `npm run screenshots` regenerates the images, `npm run site` the site, `npm run check-store` checks readiness.
 
+The popup's Settings tab links to the Solvaris website and to optional donation pages (Ko-fi, Buy Me a Coffee, Patreon).
+
 ## Develop
 Node 22+, no dependencies.
 

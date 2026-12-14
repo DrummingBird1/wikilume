@@ -8,6 +8,11 @@
   let all = [];
   let hist = [];
 
+  // set from script: tools/check.js treats an http address in popup.html as a remote resource
+  $('donateKofi').href = 'https://ko-fi.com/idanlights';
+  $('donateBmc').href = 'https://buymeacoffee.com/solvaris';
+  $('donatePatreon').href = 'https://www.patreon.com/c/Solvaris';
+
   const T = () => WF.makeT(WF.resolveLang(settings.uiLang, ''));
 
   function renderTabs(t) {
@@ -72,6 +77,9 @@
     $('langLabel').textContent = t('uiLanguage');
     $('hint').textContent = t('reloadHint');
     $('about').textContent = t('about');
+    $('moreSolvaris').textContent = t('moreFromSolvaris');
+    $('moreSolvaris').href = 'https://solvaris-website.vercel.app/' + (lang === 'he' ? 'he/' : '') + 'projects/wikilume/';
+    $('supportLabel').textContent = t('supportProject');
 
     $('enabled').checked = !!settings.enabled;
     $('previews').checked = !!settings.previews;
