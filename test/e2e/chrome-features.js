@@ -72,9 +72,10 @@ function intercept(req) {
       document.querySelector('.wf-sum-chip').click();
       const p = document.querySelector('.wf-sum');
       const read = () => ({ consent: !!p.querySelector('button.wf-chip'), lead: !!p.querySelector('.wf-lead'), items: p.querySelectorAll('.wf-sum-out li').length, text: p.querySelector('.wf-panel-body').textContent.length });
-      // Summarizer.availability() can take several seconds on a cold profile: wait for a settled state, up to 10 s
+      // Summarizer.availability() can take several seconds on a cold profile, or never answer (the reader gives up after
+      // 8 s): wait for a settled state, up to 15 s
       let s = read();
-      for (let i = 0; i < 50 && !(s.consent || s.lead || s.items > 0); i++) {
+      for (let i = 0; i < 75 && !(s.consent || s.lead || s.items > 0); i++) {
         await new Promise(r => setTimeout(r, 200));
         s = read();
       }

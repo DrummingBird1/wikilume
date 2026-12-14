@@ -119,8 +119,8 @@ WikiLume 1.0.0 is **published** in the Chrome Web Store (2026-11-10) and the rep
 - Check `docs/BACKLOG.md` before starting and update it when you finish or discover something. The flow for human contributors
   is in `CONTRIBUTING.md`.
 - Two agents should not edit the same files at once: use a separate branch or `git worktree` per task.
-- Automated e2e needs Chrome for Testing (branded Chrome ignores `--load-extension`); set `CHROME_PATH`. Some e2e checks
-  (summary, `storage.sync` language, second-tab bookmark) are flaky there and also fail on older commits: re-run before assuming
-  you broke them, and report them as flaky instead of fixing silently.
+- Automated e2e needs Chrome for Testing or Chromium (branded Chrome ignores `--load-extension`, and the harness stops with an
+  error); set `CHROME_PATH`. The mock site leaves out its own copy of the scripts when the harness asks (a cookie), so the
+  checks exercise the installed extension only. If a check fails now and then, find out why and report it.
 
 If a `HANDOFF.local.md` exists next to this file, read it first: it is a local, untracked snapshot of the current state.

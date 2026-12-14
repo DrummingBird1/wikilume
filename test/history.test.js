@@ -1,6 +1,9 @@
 // Run with: node --test test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 require('../src/history.js');
 const HI = globalThis.WF.history;
 
@@ -44,6 +47,18 @@ test('record, get, list, remove and clear work against the in-memory store', asy
   assert.equal((await HI.list()).length, 1);
   await HI.clear();
   assert.equal((await HI.list()).length, 0);
+});
+
+test('record sends the write before the storage answers, so leaving the page does not lose the position', () => {
+  // a chrome.storage that never answers stands in for a page that is being unloaded
+  const written = [];
+  const never = () => new Promise(() => {});
+  const chrome = { storage: { local: { get: never, set: (o) => { written.push(o); return never(); }, remove: never } } };
+  const sandbox = { chrome };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'history.js'), 'utf8'), sandbox);
+  sandbox.WF.history.record({ host: 'en.wikipedia.org', key: 'Moon', pct: 80 });
+  assert.equal(written.length, 1);
+  assert.equal(written[0]['hist:en.wikipedia.org|Moon'].pct, 80);
 });
 
 test('the history never grows past MAX entries', async () => {

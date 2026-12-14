@@ -55,6 +55,12 @@ test('check reports the missing API, availability states and errors', async () =
   delete globalThis.Summarizer;
 });
 
+test('check gives up on an availability call that never answers', async () => {
+  globalThis.Summarizer = { availability: () => new Promise(() => {}) };
+  assert.equal((await S.check('en', 20)).state, 'no-answer');
+  delete globalThis.Summarizer;
+});
+
 function fakeSummarizer(chunks, log) {
   return {
     availability: async () => 'available',
