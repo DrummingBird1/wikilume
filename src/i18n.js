@@ -110,6 +110,8 @@
       lbNext: 'Next image',
       fileDetails: 'File page',
       about: 'WikiLume is free and open. Wikipedia content is licensed CC BY-SA 4.0.',
+      moreFromSolvaris: 'More from Solvaris',
+      supportProject: 'Support this project',
     },
     he: {
       brand: 'WikiLume',
@@ -217,6 +219,8 @@
       lbNext: 'התמונה הבאה',
       fileDetails: 'דף הקובץ',
       about: 'WikiLume חינמי ופתוח. התוכן של ויקיפדיה ברישיון CC BY-SA 4.0.',
+      moreFromSolvaris: 'עוד מ־Solvaris',
+      supportProject: 'תמכו בפרויקט',
     },
   };
 

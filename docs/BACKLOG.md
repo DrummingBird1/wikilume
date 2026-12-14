@@ -37,6 +37,7 @@ Open work, known risks and decisions waiting for the owner. Update this file whe
 
 ## 1.1.0 (in progress)
 - Done: keyboard shortcuts + `toggle-reader` command, reading history, Wikidata dates in the timeline, permanent Firefox add-on id.
+- Done: Solvaris website and donation links at the bottom of the popup's Settings tab (plain links, no new permission).
 - [ ] Manual check in a real Chrome: Alt+Shift+W (and rebinding), history across restarts, Wikidata dates on a person, a company and an event article, Hebrew/RTL for the help card and the continue chip.
 - [ ] Store review: new `commands` + service worker; privacy policy and listing text were updated (re-publish the site with the release).
 - [ ] The new history e2e check (`chrome-bookmarks.js`) is flaky like the other storage checks: the mock page runs a page-world copy of the scripts next to the extension's.
