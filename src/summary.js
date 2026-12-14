@@ -70,15 +70,22 @@
       .filter((i) => i.text);
   }
 
-  /** { state: 'no-api' | 'unavailable' | 'downloadable' | 'downloading' | 'available', opts } */
-  async function check(pageLang) {
+  /** Chrome can take several seconds to answer on a cold profile, and in some builds never does. */
+  const CHECK_TIMEOUT_MS = 8000;
+
+  /** { state: 'no-api' | 'no-answer' | 'unavailable' | 'downloadable' | 'downloading' | 'available', opts } */
+  async function check(pageLang, timeoutMs) {
     const S = global.Summarizer;
     if (!S || typeof S.availability !== 'function') return { state: 'no-api' };
     const opts = baseOptions(pageLang);
+    let timer;
     try {
-      return { state: await S.availability(opts), opts };
+      const late = new Promise((resolve) => { timer = setTimeout(resolve, timeoutMs || CHECK_TIMEOUT_MS, 'no-answer'); });
+      return { state: await Promise.race([S.availability(opts), late]), opts };
     } catch (e) {
       return { state: 'unavailable', opts, error: String((e && e.message) || e) };
+    } finally {
+      clearTimeout(timer);
     }
   }
 

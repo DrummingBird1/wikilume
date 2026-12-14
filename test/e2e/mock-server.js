@@ -66,7 +66,9 @@ function articleBody(lang) {
     sections(he ? 'Heb' : 'History', 6) + refs + navbox + `</div>`;
 }
 
-function page(name, lang) {
+// `standalone` pages load the extension's files themselves, so the reader can be tried in a normal tab. The e2e checks run the
+// real extension and ask for a page without them (two copies of the reader would hide a broken extension).
+function page(name, lang, standalone) {
   const he = lang === 'he';
   const dir = he ? 'rtl' : 'ltr';
   const title = he ? 'עדה דוגמה' : 'Ada Example';
@@ -98,14 +100,14 @@ a{color:#0645ad;text-decoration:none} a.new{color:#ba0000}
 .mw-editsection{font-size:small;margin-left:1em}
 #footer{color:#54595d;font-size:.75em;padding:2em 0}
 </style>
-<link rel="stylesheet" href="/ext/src/reader.css">
+${standalone ? `<link rel="stylesheet" href="/ext/src/reader.css">
 <script src="/ext/src/i18n.js"></script>
 <script src="/ext/src/bookmarks.js"></script>
 <script src="/ext/src/history.js"></script>
 <script src="/ext/src/wikidata.js"></script>
 <script src="/ext/src/timeline.js"></script>
 <script src="/ext/src/summary.js"></script>
-<script src="/ext/src/content.js"></script>
+<script src="/ext/src/content.js"></script>` : ''}
 </head>
 <body class="skin-vector-2022 ns-0 ns-subject page-${name} mw-editable action-view">
 <div class="vector-header-container" style="background:#eee;padding:10px">ORIGINAL WIKIPEDIA HEADER (should be hidden)</div>
@@ -169,7 +171,7 @@ http.createServer((req, res) => {
   if (p.startsWith('/wiki/')) {
     const name = p.slice(6);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(page(name, name.startsWith('Hebrew') ? 'he' : 'en'));
+    return res.end(page(name, name.startsWith('Hebrew') ? 'he' : 'en', !/\bwikilume-extension=1\b/.test(req.headers.cookie || '')));
   }
   res.writeHead(404); res.end('nf');
 }).listen(PORT, '127.0.0.1', () => console.log('test server on ' + PORT));

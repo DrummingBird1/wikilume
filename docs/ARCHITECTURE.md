@@ -53,7 +53,8 @@ Outside the extension (mock page tests) `i18n.js` and `bookmarks.js` fall back t
   standard Wikimedia width (1920/1280/960/500) not exceeding `data-file-width`; on error it falls back to the thumbnail.
   Ctrl/Cmd/Shift/middle clicks are left alone.
 - **Summary:** `src/summary.js` wraps Chrome's `Summarizer` API (on-device, free). `check()` first, then an explicit consent click
-  when the state is `downloadable`, then streaming; the model output is rendered as text only. It supports English, Spanish and
+  when the state is `downloadable`, then streaming (if `availability()` does not answer within 8 s, the lead is shown and the
+  next opening of the panel asks again); the model output is rendered as text only. It supports English, Spanish and
   Japanese output; everything else (Hebrew included) falls back to the article's lead sentences.
 - **Timeline:** `src/timeline.js` splits prose into sentences, finds the first plausible year (1000–2099), scores it (position,
   preceding preposition, quantity words such as "more than"), caps events per section, and sorts chronologically. Pure functions.

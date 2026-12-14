@@ -25,21 +25,19 @@ Open work, known risks and decisions waiting for the owner. Update this file whe
   - lightbox on thumbnails, galleries and the infobox image; timeline on an article with many dates
   - search with extra languages ticked
 - [ ] Test the package in **Edge** (same zip should work) and **Firefox** (`dist/…-firefox.zip`; the add-on id is a placeholder).
-  `npm run e2e` with `CHROME_PATH` pointing at headless Edge currently fails: the summary check never settles and a bookmark
-  saved in one tab disappears once a second tab opens (Chrome passes). Unknown whether this is headless-Edge/harness-only or a
-  real storage problem, so try bookmarks in a normal Edge window first.
+  `npm run e2e` with `CHROME_PATH` pointing at headless Edge failed with the old harness (summary never settled, a bookmark
+  disappeared once a second tab opened). That harness ran two copies of the reader, and the summary check now has a time limit:
+  re-run it before drawing conclusions.
 - [ ] The CI workflow in `.github/workflows/ci.yml` has no run yet (pushes did not trigger it); it now also has `workflow_dispatch`,
   so `gh workflow run ci.yml --ref <branch>` starts it. Confirm it is green once.
 - [ ] Install the published listing from the Web Store in a normal Chrome and open one article.
 - [ ] Store listings in the dashboard (paste `store/descriptions/<code>.txt` per language).
 - [ ] Trademark registry search for "WikiLume" (USPTO, EUIPO, Israel Patent Office); see `store/NAME-CHECK.md`.
-- [ ] Flaky e2e checks under Chrome for Testing (summary, `storage.sync` language persistence, second-tab bookmark).
 
 ## 1.1.0 (in progress)
 - Done: keyboard shortcuts + `toggle-reader` command, reading history, Wikidata dates in the timeline, permanent Firefox add-on id.
 - [ ] Manual check in a real Chrome: Alt+Shift+W (and rebinding), history across restarts, Wikidata dates on a person, a company and an event article, Hebrew/RTL for the help card and the continue chip.
 - [ ] Store review: new `commands` + service worker; privacy policy and listing text were updated (re-publish the site with the release).
-- [ ] The new history e2e check (`chrome-bookmarks.js`) is flaky like the other storage checks: the mock page runs a page-world copy of the scripts next to the extension's.
 - [ ] Store listings now exist in 8 languages (en, he, es, fr, de, pt-BR, ru, ja). Add each language in the dashboard (Store listing → add language) and paste `store/listing.<code>.md`.
 
 ## Decided

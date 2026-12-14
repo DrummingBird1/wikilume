@@ -15,10 +15,9 @@ Last updated: 2026-11-21.
 ## Next (known open work)
 1. **Ship 1.1.0:** the owner uploads `dist/wikilume-1.1.0-chrome.zip`, adds the 7 extra languages in the dashboard (descriptions and screenshots), and re-checks the Privacy practices answers (reading history is local only; Wikidata is a new Wikimedia domain). Review will see the new `commands` entry and background service worker.
 2. **Manual check in a real Chrome** (nothing below was verified outside the automated mock site): `Alt+Shift+W` and rebinding, history across browser restarts, Wikidata dates on a person, a company and an event article, RTL of the help card and continue chip, scroll behaviour with real frames, print preview, logged-in skins, Wikipedia's own dark mode and page previews. Checklist: `docs/BACKLOG.md`.
-3. **Edge and Firefox:** test the same zip in Edge and `dist/…-firefox.zip` in Firefox (the background script is an event page there). Headless-Edge e2e currently fails on the summary and second-tab bookmark checks; unknown whether that is the harness or a real storage problem.
+3. **Edge and Firefox:** test the same zip in Edge and `dist/…-firefox.zip` in Firefox (the background script is an event page there). Headless-Edge e2e failed with the old harness (summary, second-tab bookmark); it has not been re-run since the harness was fixed.
 4. **Make CI start on push** and confirm it on a pull request (it only ran via `workflow_dispatch`).
-5. **De-flake e2e:** the summary, `storage.sync` language, second-tab bookmark and new "continue reading" checks fail intermittently because the mock page runs a page-world copy of the scripts beside the extension's.
-6. **Housekeeping:** install the published listing in a normal Chrome and open one article; trademark registry search for "WikiLume" (`store/NAME-CHECK.md`).
+5. **Housekeeping:** install the published listing in a normal Chrome and open one article; trademark registry search for "WikiLume" (`store/NAME-CHECK.md`).
 
 ## Known limitations
 - Summary does not work for Hebrew (Chrome's on-device model writes en/es/ja only) and needs desktop Chrome with on-device AI.

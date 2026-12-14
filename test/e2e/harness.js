@@ -34,7 +34,7 @@ function findChrome() {
 /** Copy only what ships in the extension, and let it run on the local mock site instead of wikipedia.org. */
 function prepareExtension(dest, real) {
   fs.mkdirSync(dest, { recursive: true });
-  for (const name of ['icons', 'popup', 'src']) fs.cpSync(path.join(ROOT, name), path.join(dest, name), { recursive: true });
+  for (const name of ['_locales', 'icons', 'popup', 'src']) fs.cpSync(path.join(ROOT, name), path.join(dest, name), { recursive: true });
   const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   if (!real) {
     mf.content_scripts[0].matches = ['http://127.0.0.1/*'];
@@ -67,10 +67,23 @@ async function startChrome({ intercept, real } = {}) {
   }
   if (!port) { chrome.kill(); throw new Error('Chrome did not start'); }
 
+  // Branded Chrome ignores --load-extension without an error, and a check against such a browser would prove nothing
+  let loaded = false;
+  for (let i = 0; i < 40 && !loaded; i++) {
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    loaded = targets.some((x) => x.url.startsWith('chrome-extension://') && x.url.endsWith('/src/background.js'));
+    if (!loaded) await sleep(250);
+  }
+  if (!loaded) {
+    chrome.kill();
+    throw new Error('The extension did not load. Use Chrome for Testing or Chromium (set CHROME_PATH); branded Chrome ignores --load-extension.');
+  }
+
   const problems = [];
 
+  // the page is opened blank and navigated only once the listeners are on, so the first load is checked too
   async function newTab(url = 'about:blank') {
-    const t = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURI(url)}`, { method: 'PUT' })).json();
+    const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
     const ws = new WebSocket(t.webSocketDebuggerUrl);
     await new Promise((r) => (ws.onopen = r));
     let id = 0;
@@ -97,6 +110,9 @@ async function startChrome({ intercept, real } = {}) {
     send = (method, params = {}) => new Promise((res) => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
     await send('Runtime.enable');
     await send('Page.enable');
+    // tells the mock site to leave out its own copy of the scripts: only the real extension may build the reader.
+    // A cookie, not an extra header: a header would also reach the cross-origin requests and force CORS preflights on them.
+    await send('Network.setCookie', { name: 'wikilume-extension', value: '1', url: `http://127.0.0.1:${MOCK_PORT}` });
     if (intercept) await send('Fetch.enable', { patterns: [{ urlPattern: 'https://*.wikipedia.org/*' }, { urlPattern: 'https://www.wikidata.org/*' }] });
     const tab = {
       send,
@@ -104,7 +120,7 @@ async function startChrome({ intercept, real } = {}) {
       nav: async (u, waitMs = 3500) => { await send('Page.navigate', { url: u }); await sleep(waitMs); },
       close: () => ws.close(),
     };
-    if (url !== 'about:blank') await sleep(3500);
+    if (url !== 'about:blank') await tab.nav(url);
     return tab;
   }
 

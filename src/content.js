@@ -1098,7 +1098,10 @@
     }
     if (!['available', 'downloadable', 'downloading'].includes(chk.state)) {
       panels.sumRunning = false;
-      return summaryFallback(p, t('summaryUnsupported'));
+      const noAnswer = chk.state === 'no-answer';
+      summaryFallback(p, t(noAnswer ? 'summaryFailed' : 'summaryUnsupported'));
+      if (noAnswer) panels.sumDone = false; // ask again the next time the panel is opened
+      return;
     }
     if (chk.state === 'downloadable') {
       // The model is several GB: never download it without an explicit click (which also provides the user activation Chrome requires).

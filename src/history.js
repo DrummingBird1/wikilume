@@ -104,8 +104,12 @@
     const e = toEntry(Object.assign({}, raw, { ts: Date.now() }));
     if (!e) return null;
     const id = idFor(e.host, e.key);
-    const isNew = (await store.get(id)) === undefined;
-    await store.set({ [id]: e });
+    // Ask for both before awaiting either: on `pagehide` nothing that runs after an await is sure to happen, so the write
+    // must already be on its way. The read is issued first and therefore still sees the old value.
+    const before = store.get(id);
+    const written = store.set({ [id]: e });
+    const isNew = (await before) === undefined;
+    await written;
     if (isNew) {
       const drop = oldestToDrop(await store.all(), MAX);
       if (drop.length) await store.remove(drop);
