@@ -80,4 +80,4 @@
 ## רישיון
 הקוד ברישיון MIT (ראו `LICENSE`). הטקסט של ויקיפדיה ברישיון CC BY-SA 4.0.
 
-נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.vercel.app/he/)
+נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.pages.dev/he/)

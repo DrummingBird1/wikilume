@@ -78,7 +78,7 @@
     $('hint').textContent = t('reloadHint');
     $('about').textContent = t('about');
     $('moreSolvaris').textContent = t('moreFromSolvaris');
-    $('moreSolvaris').href = 'https://solvaris-website.vercel.app/' + (lang === 'he' ? 'he/' : '') + 'projects/wikilume/';
+    $('moreSolvaris').href = 'https://solvaris-website.pages.dev/' + (lang === 'he' ? 'he/' : '') + 'projects/wikilume/';
     $('supportLabel').textContent = t('supportProject');
 
     $('enabled').checked = !!settings.enabled;
