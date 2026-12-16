@@ -75,6 +75,18 @@ test('aborting: one of two callers leaves the other alone, the last one cancels'
   assert.equal(calls[1].o.signal.aborted, true);
 });
 
+test('asking again for an address that was just cancelled starts a new request', async () => {
+  const { api, calls } = rig((u, o) => new Promise((res, rej) => { o.signal.addEventListener('abort', () => rej(new Error('x'))); setTimeout(() => res(answer({ n: 2 })), 10); }));
+  const a = new AbortController();
+  const first = api.get(U(1), { signal: a.signal });
+  await tick();
+  a.abort();
+  const again = api.get(U(1), { signal: new AbortController().signal });
+  await assert.rejects(first, { code: 'aborted' });
+  assert.deepEqual(await again, { n: 2 });
+  assert.equal(calls.length, 2);
+});
+
 test('the memory is bounded and drops the least recently used answer', async () => {
   const { api, calls } = rig((u) => answer({ u }), { size: 2 });
   await api.get(U(1)); await api.get(U(2)); await api.get(U(1)); await api.get(U(3));

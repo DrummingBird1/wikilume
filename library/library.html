@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WikiLume</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="library.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="../icons/icon48.png" width="40" height="40" alt="">
+      <h1 id="title"></h1>
+      <div class="seg" id="tabs" role="tablist"></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="panelList" role="tabpanel" aria-labelledby="title">
+      <div class="tools">
+        <input type="search" id="q" autocomplete="off">
+        <label><span id="sortLabel"></span> <select id="sort"></select></label>
+        <button type="button" id="clear" hidden></button>
+      </div>
+      <div class="confirm" id="ask" role="alertdialog" hidden>
+        <p id="askText"></p>
+        <button type="button" id="askYes"></button>
+        <button type="button" id="askNo"></button>
+      </div>
+      <p class="count" id="count" role="status"></p>
+      <ul class="wf-bmlist" id="rows"></ul>
+      <p class="empty" id="empty"></p>
+    </section>
+    <section id="panelBackup" role="tabpanel" aria-labelledby="title" hidden>
+      <p id="backupHint"></p>
+      <div class="stack">
+        <button type="button" id="save" class="main"></button>
+        <button type="button" id="markdown"></button>
+        <button type="button" id="restore"></button>
+        <label><input type="checkbox" id="withSettings"> <span id="withSettingsLabel"></span></label>
+      </div>
+      <p id="message" role="status"></p>
+    </section>
+    <footer>
+      <p id="local"></p>
+      <p id="about"></p>
+      <p id="disclaimer"></p>
+    </footer>
+  </main>
+  <script src="../src/i18n.js"></script>
+  <script src="../src/strings/en.js"></script>
+  <script src="../src/strings/he.js"></script>
+  <script src="../src/strings/es.js"></script>
+  <script src="../src/strings/fr.js"></script>
+  <script src="../src/strings/de.js"></script>
+  <script src="../src/strings/pt-BR.js"></script>
+  <script src="../src/strings/ru.js"></script>
+  <script src="../src/strings/ja.js"></script>
+  <script src="../src/bookmarks.js"></script>
+  <script src="../src/anchor.js"></script>
+  <script src="../src/history.js"></script>
+  <script src="../src/backup.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>

@@ -206,20 +206,25 @@
     undoRepair = TH.repair(roots, getComputedStyle(html).getPropertyValue('--wf-bg'));
   }
 
-  /** Wikipedia's inline script rewrites the class list while the page loads; keep ours on top and remember what it asked for. */
+  /** Wikipedia's inline script rewrites the whole class list while the head is parsed, which may be before or after our settings arrive.
+      Watch from the first moment, remember the preference it writes, and put our own classes back on top. */
   let classWatch = null;
+  let pending = false;
   function watchWikiColours() {
-    if (classWatch) return;
     wikiPref = TH.prefOf(html.classList);
-    classWatch = new MutationObserver(() => {
+    classWatch = new MutationObserver((records) => {
       const theme = html.dataset.wfTheme;
-      if (!theme) return;
-      const p = TH.classPatch(html.classList, theme);
-      if (!p.remove.length && !p.add.length) return;
-      if (p.remove.length) wikiPref = TH.prefOf(p.remove); // a class we did not set: the page's own preference
-      applyDisplay();
+      const rewritten = pending && !html.classList.contains('wf-pending') && records.some((r) => / ?wf-pending/.test(r.oldValue || ''));
+      if (rewritten) html.classList.add('wf-pending');
+      if (!theme || rewritten) wikiPref = TH.prefOf(html.classList) || wikiPref;
+      if (theme) {
+        const p = TH.classPatch(html.classList, theme);
+        if (p.remove.length) wikiPref = TH.prefOf(p.remove); // a class we did not set
+        if (rewritten || p.remove.length || p.add.length) return applyDisplay();
+      }
+      classWatch.takeRecords();
     });
-    classWatch.observe(html, { attributes: true, attributeFilter: ['class'] });
+    classWatch.observe(html, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
   }
 
   function applyDisplay() {
@@ -246,8 +251,10 @@
     if (classWatch) {
       classWatch.disconnect();
       classWatch = null;
-      html.classList.remove(TH.PREFIX + 'day', TH.PREFIX + 'night', TH.PREFIX + 'os');
-      if (wikiPref) html.classList.add(TH.PREFIX + wikiPref);
+      if (wikiPref && TH.prefOf(html.classList) !== wikiPref) {
+        html.classList.remove(TH.PREFIX + 'day', TH.PREFIX + 'night', TH.PREFIX + 'os');
+        html.classList.add(TH.PREFIX + wikiPref);
+      } else if (!wikiPref) html.classList.remove(TH.PREFIX + 'day', TH.PREFIX + 'night');
     }
     delete html.dataset.wfDark;
     delete html.dataset.wfTheme;
@@ -283,16 +290,19 @@
   }
   window.addEventListener('pagehide', flushSettings);
 
+  let asideWasOpen = false;
   // Paper is white: print in the light theme whatever the screen shows, then go back.
   window.addEventListener('beforeprint', () => {
     if (!built) return;
     printing = true;
+    asideWasOpen = !!ui.aside && ui.aside.classList.contains('open');
     if (ui.aside) ui.aside.classList.add('open');
     applyDisplay();
   });
   window.addEventListener('afterprint', () => {
     if (!built) return;
     printing = false;
+    if (ui.aside) ui.aside.classList.toggle('open', asideWasOpen);
     applyDisplay();
   });
 
@@ -346,8 +356,14 @@
       return;
     }
 
+    const show = () => {
+      pending = false;
+      html.classList.remove('wf-pending');
+    };
     html.classList.add('wf-pending');
-    const safety = setTimeout(() => html.classList.remove('wf-pending'), 6000);
+    pending = true;
+    watchWikiColours();
+    const safety = setTimeout(show, 6000);
 
     WF.loadSettings()
       .then((s) => {
@@ -357,7 +373,6 @@
           release();
           return;
         }
-        watchWikiColours();
         applyDisplay();
         return domReady().then(() => {
           let ok = false;
@@ -367,7 +382,10 @@
             console.error('[WikiLume] failed, falling back to the original page', e);
             ok = false;
           }
-          if (!ok) release();
+          if (ok) return;
+          // Once the article has been moved, letting go would leave an empty page: show Wikipedia's own view instead.
+          if (html.classList.contains('wf-on')) goOriginal();
+          else release();
         });
       })
       .catch((e) => {
@@ -376,7 +394,7 @@
       })
       .finally(() => {
         clearTimeout(safety);
-        html.classList.remove('wf-pending');
+        show();
       });
   }
 
@@ -558,7 +576,7 @@
     ui.card.hidden = true;
     root.append(ui.card);
 
-    part('wide content', () => { ui.wide = WF.wide.init({ article: content, h, icon, t, onExpand: hideCard }); });
+    part('wide content', () => { ui.wide = WF.wide.init({ article: content, h, icon, t, trapFocus, onExpand: hideCard }); });
 
     /* ---- point of no return: from here the original page is modified ---- */
     Array.from(body.children).forEach((c) => {
@@ -568,17 +586,13 @@
     body.append(root);
     try {
       if (infobox) ui.asideBody.append(infobox);
+      if (ui.marks) ui.status.prepend(ui.marks); // Wikipedia's own element: good-article star, protection lock, coordinates, spoken version
       article.append(content);
       if (catlinks) footer.append(catlinks);
       footer.append(buildFooterNote(title));
     } catch (e) {
       console.error('[WikiLume] could not restructure the page, reverting to the original view', e);
-      try {
-        sessionStorage.setItem(BYPASS_KEY, '1');
-      } catch (e2) {
-        /* ignore */
-      }
-      location.reload();
+      goOriginal();
       return true;
     }
 
@@ -634,7 +648,8 @@
       the height above it). Ends for good at the reader's first scroll, key or touch. */
   function keepHashInPlace() {
     const target = hashTarget();
-    if (!target) return;
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (!target || (nav && /^(reload|back_forward)$/.test(nav.type))) return; // the browser puts the reader back where they were
     const align = () => target.scrollIntoView({ behavior: 'instant', block: 'start' });
     const ro = new ResizeObserver(align);
     const events = ['wheel', 'touchstart', 'keydown', 'mousedown', 'hashchange'];
@@ -1203,8 +1218,8 @@
 
     part('status row', () => {
       const row = h('div', 'wf-status');
-      const marks = document.querySelector(WIKI.SEL.indicators) && document.querySelector('.mw-indicators');
-      if (marks) row.append(marks); // Wikipedia's own element: good-article star, protection lock, coordinates, spoken version
+      ui.status = row;
+      ui.marks = document.querySelector(WIKI.SEL.indicators) && document.querySelector('.mw-indicators');
       for (const [sel, key] of [[WIKI.SEL.talk, 'talk'], [WIKI.SEL.watch, document.querySelector('#ca-unwatch') ? 'unwatch' : 'watch']]) {
         const a = document.querySelector(sel);
         if (!a) continue;
@@ -1212,7 +1227,7 @@
         link.href = a.href;
         row.append(link);
       }
-      if (row.childNodes.length) text.append(row);
+      if (row.childNodes.length || ui.marks) text.append(row);
     });
 
     const actions = h('div', 'wf-actions');
@@ -1695,6 +1710,8 @@
           e.preventDefault();
           if (location.hash !== a.hash) history.pushState(null, '', a.hash);
           travel(() => window.scrollY + item.el.getBoundingClientRect().top - HEAD_OFFSET);
+          item.el.tabIndex = -1; // the next Tab goes on from the section, as after a real #fragment jump
+          item.el.focus({ preventScroll: true });
         }
       }
       closeDrawer();
@@ -1727,9 +1744,9 @@
   }
 
   /** Keep the Tab key inside an open dialog. */
-  function trapFocus(el) {
+  function trapFocus(el, when) {
     el.addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab') return;
+      if (e.key !== 'Tab' || (when && !when())) return;
       const all = Array.from(el.querySelectorAll('a[href], button, input, select, [tabindex="0"]')).filter((x) => !x.hidden && !x.disabled && x.getClientRects().length);
       if (!all.length) return;
       const edge = e.shiftKey ? all[0] : all[all.length - 1];
@@ -1802,21 +1819,15 @@
     /** The block under the header line: the blocks run down the page, so a binary search needs only a dozen measurements. */
     const placeNow = () => {
       const all = getPlaces();
-      let lo = 0;
-      let hi = all.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        if (all[mid].el.getBoundingClientRect().bottom > HEAD_OFFSET) hi = mid;
-        else lo = mid + 1;
-      }
-      if (!all[lo]) return null;
-      const r = all[lo].el.getBoundingClientRect();
-      return WF.anchor.describe(all, lo, r.height ? (HEAD_OFFSET - r.top) / r.height : 0);
+      const i = WF.anchor.firstBelow(all.length, (k) => (all[k].el.getClientRects().length ? all[k].el.getBoundingClientRect().bottom : null), HEAD_OFFSET);
+      if (i < 0) return null;
+      const r = all[i].el.getBoundingClientRect();
+      return WF.anchor.describe(all, i, r.height ? (HEAD_OFFSET - r.top) / r.height : 0);
     };
     /** Where a saved record points today, as a scroll position. Records from before 2.0 know only the percentage. */
     const positionOf = (rec) => {
       const hit = rec.anchor && WF.anchor.locate(getPlaces(), rec.anchor);
-      if (!hit) return (maxScroll() * rec.pct) / 100;
+      if (!hit || !getPlaces()[hit.i].el.getClientRects().length) return (maxScroll() * rec.pct) / 100; // gone, or inside a closed box
       const r = getPlaces()[hit.i].el.getBoundingClientRect();
       return Math.max(0, window.scrollY + r.top + r.height * hit.f - HEAD_OFFSET);
     };

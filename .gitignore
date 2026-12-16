@@ -59,5 +59,8 @@ Thumbs.db
 *.ckpt
 # --- end shared block ---
 
+# the extension's library page: on Windows the shared "Library/" rule above (meant for Unity) matches it too
+!/library/
+
 # build output
 dist/

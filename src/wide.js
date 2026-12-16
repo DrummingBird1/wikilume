@@ -20,7 +20,7 @@
   const floated = (table) => /\b(float(left|right)|t(left|right))\b/.test(table.className) || /float\s*:\s*(left|right)/.test(table.getAttribute('style') || '') || /^(left|right)$/i.test(table.getAttribute('align') || '');
 
   /** Step 1, before the article is laid out: wrap the tables. Returns step 2, measure(), for right after. */
-  function init({ article, h, icon, t, onExpand }) {
+  function init({ article, h, icon, t, trapFocus, onExpand }) {
     const doc = article.ownerDocument;
     const items = [];
 
@@ -80,6 +80,7 @@
       it.btn = btn;
       it.bar = h('div', 'wf-tb-bar', h('b', null, it.label), btn);
       it.outer.prepend(it.bar);
+      if (trapFocus) trapFocus(it.outer, () => it.open); // only while it fills the window
       it.box.addEventListener('scroll', () => edges(it), { passive: true });
     }
 

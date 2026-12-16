@@ -52,3 +52,17 @@ test('clean rejects damaged data', () => {
   for (const bad of [null, 'x', {}, { s: 'a', n: -1 }, { s: 'a', n: 1.5 }, { s: 5, n: 1 }]) assert.equal(A.clean(bad), null);
   assert.deepEqual(A.clean({ s: '', n: 0, h: '<b>', f: 9 }), { s: '', n: 0, h: '', f: 0 });
 });
+
+test('firstBelow finds the block under the line, hidden blocks or not', () => {
+  const N = 200;
+  const bottoms = Array.from({ length: N }, (_, i) => (i + 1) * 50 - 5000); // the line (78) runs through block 101
+  const plain = (b) => b.findIndex((x) => x !== null && x > 78);
+  assert.equal(A.firstBelow(N, (i) => bottoms[i], 78), plain(bottoms));
+  for (const hidden of [[99], [101], [100, 101, 102], [0, 1, 2], [197, 198, 199], Array.from({ length: 60 }, (_, i) => i + 70), Array.from({ length: 98 }, (_, i) => i + 102)]) {
+    const b = bottoms.map((x, i) => (hidden.includes(i) ? null : x));
+    assert.equal(A.firstBelow(N, (i) => b[i], 78), plain(b), 'hidden ' + hidden[0] + '…');
+  }
+  assert.equal(A.firstBelow(3, () => null, 78), -1);
+  assert.equal(A.firstBelow(3, () => 10, 78), -1);
+  assert.equal(A.firstBelow(0, () => 0, 78), -1);
+});

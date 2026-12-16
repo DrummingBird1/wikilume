@@ -66,7 +66,16 @@ test('a version 1 export still imports, rubbish does not', async () => {
 test('settings from a file are checked', () => {
   const C = globalThis.WF.cleanSettings;
   assert.deepEqual(C({ theme: 'dark', size: 900, evil: 1, previews: 'yes', searchLangs: ['he', 'xx-evil'], rate: 99 }), { theme: 'dark', size: 28, searchLangs: ['he'], rate: 2 });
+  assert.deepEqual(C({ font: 'comic', width: 'huge', line: 'normal', theme: '<b>' }), { line: 'normal' });
   assert.deepEqual(C(null), {});
+});
+
+test('visits from the future cannot push out real ones', async () => {
+  clear();
+  await HI.record({ host: 'en.wikipedia.org', key: 'Real', title: 'Real', pct: 10 });
+  const fake = Array.from({ length: HI.MAX }, (_, i) => ({ host: 'en.wikipedia.org', key: 'F' + i, ts: 9e15 }));
+  await HI.merge(fake);
+  assert.ok((await HI.list()).every((e) => e.ts <= Date.now()));
 });
 
 test('Markdown escapes titles and names the licence', () => {

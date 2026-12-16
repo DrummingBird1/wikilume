@@ -79,11 +79,14 @@
     }
   }
 
+  const CHOICES = { theme: ['auto', 'light', 'sepia', 'dark', 'black', 'wiki'], font: ['serif', 'sans'], width: ['narrow', 'medium', 'wide'], line: ['compact', 'normal', 'relaxed'] };
+
   /** Only known settings with values of the right kind (for backups, which are untrusted). */
   function cleanSettings(raw) {
     const out = {};
     for (const k of Object.keys(DEFAULTS)) {
       if (!raw || typeof raw[k] !== typeof DEFAULTS[k] || Array.isArray(raw[k]) !== Array.isArray(DEFAULTS[k])) continue;
+      if (CHOICES[k] && !CHOICES[k].includes(raw[k])) continue;
       out[k] = k === 'searchLangs' ? raw[k].filter((c) => SEARCH_LANGS.some(([l]) => l === c)) : typeof raw[k] === 'string' ? raw[k].slice(0, 100) : raw[k];
     }
     if ('size' in out) out.size = Math.min(28, Math.max(14, Math.round(out.size) || DEFAULTS.size));
@@ -110,7 +113,8 @@
       const out = {};
       let any = false;
       for (const k in changes) {
-        if (k in DEFAULTS) {
+        // Firefox may also report keys that were written with the value they already had
+        if (k in DEFAULTS && JSON.stringify(changes[k].newValue) !== JSON.stringify(changes[k].oldValue)) {
           out[k] = changes[k].newValue;
           any = true;
         }

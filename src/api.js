@@ -67,7 +67,7 @@
         job = { users: 0, abort: () => ctl.abort() };
         job.promise = new Promise((resolve, reject) => {
           queue.push({ signal: ctl.signal, start: () => request(url, ctl.signal), resolve, reject });
-        }).finally(() => inflight.delete(url));
+        }).finally(() => inflight.get(url) === job && inflight.delete(url));
         job.promise.catch(() => {}); // every caller handles its own copy
         inflight.set(url, job);
         pump();
@@ -77,7 +77,10 @@
       // one caller leaving only cancels the request when nobody else waits for it
       return new Promise((resolve, reject) => {
         signal.addEventListener('abort', () => {
-          if (--job.users === 0) job.abort();
+          if (--job.users === 0) {
+            if (inflight.get(url) === job) inflight.delete(url); // the same address asked for again starts afresh
+            job.abort();
+          }
           reject(fail('aborted'));
         }, { once: true });
         job.promise.then(resolve, reject);

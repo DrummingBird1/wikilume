@@ -89,7 +89,7 @@ ${wide ? `<meta property="og:image" content="https://thumb.wikimedia.org/wikiped
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="720">`}
 <script>/* as on Wikipedia: an inline script writes the reader's saved preference into the class list */
 (function(){var m=document.cookie.match(/wikimwclientpreferences=(skin-theme-clientpref-\\w+)/);document.documentElement.className=document.documentElement.className.replace('client-nojs','client-js').replace(/skin-theme-clientpref-\\w+/,m?m[1]:'$&')})();</script>
-<script>(RLCONF={"wgNamespaceNumber":0,"wgAction":"view","wgIsMainPage":false});</script>
+<script>(RLCONF={"wgNamespaceNumber":0,"wgAction":"view","wgIsMainPage":${name.startsWith('Declined')}});</script>
 <style>
 /* a rough imitation of Wikipedia's own CSS (Vector 2022, December 2026), to check that our overrides win */
 html{--color-base:#202122;--color-emphasized:#101418;--color-subtle:#54595d;--background-color-base:#fff;--background-color-neutral-subtle:#f8f9fa;--border-color-base:#a2a9b1}

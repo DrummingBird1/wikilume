@@ -111,6 +111,13 @@ for (const [f, text] of code) {
 
 for (const k of Object.keys(globalThis.WF.STRINGS.en)) if (!used.has(k) && !mentioned.has(k)) fail(`string "${k}" is never used`);
 
+// 6. what ships is in git: an ignored or forgotten file would be missing from every other copy of the repository
+const ls = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' });
+if (ls.status === 0) {
+  const known = new Set(ls.stdout.split('\n'));
+  for (const f of all.filter((x) => /^(src|popup|library|icons|_locales)\//.test(x))) if (!known.has(f)) fail(`${f} ships but git ignores it (see .gitignore)`);
+}
+
 if (problems.length) {
   console.error(`\ncheck FAILED (${problems.length}):`);
   problems.forEach((p) => console.error(' - ' + p));

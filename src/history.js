@@ -128,6 +128,7 @@
     const batch = {};
     for (const raw of list.slice(0, 5000)) {
       const e = toEntry(raw, true);
+      if (e) e.ts = Math.min(e.ts, Date.now()); // a date in the future would push out real visits for ever
       const id = e && idFor(e.host, e.key);
       if (e && e.ts > Math.max(have.get(id) || 0, batch[id] ? batch[id].ts : 0)) batch[id] = e;
     }

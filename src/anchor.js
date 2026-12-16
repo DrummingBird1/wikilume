@@ -43,6 +43,26 @@
     return { i: same[Math.min(a.n, same.length - 1)], f: 0, exact: false }; // the block was edited: its old number in the right section
   }
 
+  /** Index of the first block whose bottom is below `line`, by binary search: the blocks run down the page. `bottom(i)` gives the bottom
+      edge, or null for a hidden block (an empty paragraph, a closed box), which says nothing about where it would be. */
+  function firstBelow(count, bottom, line) {
+    let lo = 0;
+    let hi = count - 1;
+    let found = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      let i = mid;
+      let b = null;
+      while (i <= hi && (b = bottom(i)) === null) i++;
+      if (b === null) hi = mid - 1; // nothing visible from mid to hi
+      else if (b > line) {
+        found = i;
+        hi = mid - 1;
+      } else lo = i + 1;
+    }
+    return found;
+  }
+
   /** Stored data is never trusted: a clean place or null. */
   function clean(a) {
     if (!a || typeof a !== 'object') return null;
@@ -66,5 +86,5 @@
   }
 
   global.WF = global.WF || {};
-  global.WF.anchor = { hash, describe, locate, clean, collect };
+  global.WF.anchor = { hash, describe, locate, firstBelow, clean, collect };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

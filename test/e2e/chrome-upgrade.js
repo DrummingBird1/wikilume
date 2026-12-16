@@ -1,5 +1,5 @@
 // The upgrade a reader goes through: a browser with version 1.1.1 and real-looking data, then this version in the same profile. Nothing may
-// be lost or changed. Needs the git history (the 1.1.1 release commit); without it the check says so and is skipped.
+// be lost or changed. Needs the git history (the 1.1.1 release commit); without it the check fails and says so.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -20,7 +20,8 @@ const PAGE = `http://127.0.0.1:${MOCK_PORT}/wiki/Ada_Example`;
       fs.writeFileSync(path.join(old, f), execFileSync('git', ['show', `${OLD}:${f}`], { cwd: ROOT, maxBuffer: 1e8 }));
     }
   } catch (e) {
-    console.log('\nSKIP chrome-upgrade: the 1.1.1 release commit is not in this clone');
+    console.error('\nFAIL chrome-upgrade: the 1.1.1 release commit is not in this clone (git fetch --unshallow); the upgrade was not checked');
+    process.exitCode = 1;
     return;
   }
   let browser = null;
@@ -46,7 +47,7 @@ const PAGE = `http://127.0.0.1:${MOCK_PORT}/wiki/Ada_Example`;
     const tab = await browser.newTab(PAGE);
     const seen = await tab.ev(`({ theme: document.documentElement.dataset.wfTheme, font: document.documentElement.dataset.wfFont, size: document.documentElement.style.getPropertyValue('--wf-fs'), width: document.documentElement.dataset.wfWidth, cover: document.documentElement.dataset.wfCover, line: document.documentElement.dataset.wfLine, save: document.querySelector('.wf-bm-chip').textContent, rows: document.querySelectorAll('.wf-bm-item').length, langs: document.querySelector('.wf-sl-count').textContent })`);
     expect('the reader comes up with the old settings, and new ones at their defaults', JSON.stringify(seen) === JSON.stringify({ theme: 'dark', font: 'sans', size: '23px', width: 'wide', cover: 'off', line: 'normal', save: 'שמירה', rows: 50, langs: '+2' }), seen);
-    const lists = await browser.ext(`Promise.all([WF.bookmarks.list(), WF.history.list()]).then(([b, h]) => ({ b: b.length, h: h.length, same: b.every((e) => JSON.stringify(e) === JSON.stringify(Object.assign({}, e))), first: b[0].title, top: h[0].key }))`);
+    const lists = await browser.ext(`Promise.all([WF.bookmarks.list(), WF.history.list()]).then(([b, h]) => ({ b: b.length, h: h.length, first: b[0].title, top: h[0].key }))`);
     // opening an article added a visit, so the oldest of the 200 made room for it, as in 1.1.1
     expect('bookmarks and history read back complete', lists.b === 50 && lists.h === 199 && lists.first === 'כותרת 記事 49', lists);
     expect('no console errors or exceptions', browser.problems.length === 0, browser.problems);

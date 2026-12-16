@@ -110,6 +110,29 @@ const PAGE = BASE + '/wiki/Wide_Test';
       return { top: Math.round(document.getElementById('History_6').getBoundingClientRect().top), hash: location.hash }; })()`);
     expect('a click in the contents lands on a far section and updates the address', Math.abs(far.top - 78) <= 3 && far.hash === '#History_6', far);
 
+    // a #target that is not a heading, and a reload in the middle of the page
+    await tab.nav(PAGE + '?n=1#cite_note-2', 1500);
+    const noteTop = await tab.ev(`Math.round(document.getElementById('cite_note-2').getBoundingClientRect().top)`);
+    const bottom = await tab.ev(`Math.abs(scrollY + innerHeight - document.documentElement.scrollHeight) < 3`);
+    expect('a link to a note does not end under the header', noteTop >= 70 && (noteTop <= 82 || bottom), { noteTop, bottom });
+    await tab.nav(PAGE + '?r=1#History_2', 1500);
+    await tab.ev(`(window.dispatchEvent(new WheelEvent('wheel')), window.scrollTo({ top: 3000, behavior: 'instant' }))`);
+    await sleep(400);
+    await tab.send('Page.reload');
+    await sleep(2500);
+    const kept = await tab.ev('Math.round(scrollY)');
+    expect('a reload keeps the place, even with a #fragment in the address', Math.abs(kept - 3000) < 60, kept);
+
+    // pages the reader leaves alone get Wikipedia's own preference back
+    await browser.setSettings({ theme: 'dark' });
+    await pref('night');
+    await tab.nav(BASE + '/wiki/Declined_Test', 1500);
+    const declined = await tab.ev(`({ on: document.documentElement.classList.contains('wf-on'), cls: document.documentElement.className.match(/skin-theme-clientpref-\\w+/g), theme: document.documentElement.dataset.wfTheme || null })`);
+    expect('a page the reader declines keeps the colour preference saved on Wikipedia', !declined.on && JSON.stringify(declined.cls) === '["skin-theme-clientpref-night"]' && declined.theme === null, declined);
+    await pref('day');
+    await browser.setSettings({ theme: 'light' });
+    await tab.nav(PAGE, 1500);
+
     // wide content
     const wide = await tab.ev(`(() => {
       const art = document.querySelector('.wf-article').getBoundingClientRect();
