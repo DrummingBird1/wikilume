@@ -1,8 +1,8 @@
 # WikiLume – agent guide
 
 WikiLume is a Manifest V3 browser extension (Chrome first) that replaces Wikipedia's page chrome with a clean reading layout:
-table of contents, infobox column, themes, link previews, bookmarks, multi-language search, timeline, on-device summary,
-cover photo, lightbox. Plain JavaScript, no build step, **no dependencies**. Reply in the language the user writes in
+table of contents, infobox column, themes, wide tables, link previews, library (bookmarks, read-later, history), reading place,
+multi-language search, key points, timeline, optional on-device summary, read-aloud, cover photo, lightbox. Plain JavaScript, no build step, **no dependencies**. Reply in the language the user writes in
 (the owner mostly writes Hebrew); code, comments and docs stay in English, with the README (English, `README.md`) also available in Hebrew (`README.he.md`).
 
 <!-- BEGIN core-rules v1 (generated from the shared core-rules.md; do not edit by hand) -->
@@ -25,7 +25,7 @@ cover photo, lightbox. Plain JavaScript, no build step, **no dependencies**. Rep
   and gadgets keep working. Never re-implement article rendering.
 - **Keep CC BY-SA attribution** (footer links to the source article and its history).
 - **Least privilege.** The only permission is `storage`. Any new permission or host permission needs a written reason.
-- **English and Hebrew UI, RTL must work.** Every new string goes into `src/i18n.js` for both languages.
+- **Interface in 8 languages, RTL must work.** Every new string goes into all files of `src/strings/` (`npm run verify` enforces it).
 - **Never download the AI model without an explicit click.** It is several GB (`src/summary.js` asks first).
 
 ## Commands
@@ -36,22 +36,28 @@ Node 22 or newer. Nothing to install (`npm install` is not needed; `pnpm run` wo
 | `npm run verify` | **Run before saying you are done.** Static checks (`tools/check.js`) plus all unit tests |
 | `npm run check` | Syntax of every JS file, manifest and popup references, version match, no machine-specific paths |
 | `npm test` | Unit tests only (`test/*.test.js`) |
-| `npm run e2e` | Starts the mock site and runs headless-Chrome checks with the real extension (needs Chrome; set `CHROME_PATH` if it is not found) |
-| `npm run pack` | Builds `dist/wikilume-<version>-chrome.zip` and `-firefox.zip` (`dist/` is git-ignored) |
+| `npm run e2e` | Starts the mock site and runs headless checks with the real extension (Chromium or Edge; set `CHROME_PATH` if it is not found, `MOCK_PORT` if 8765 is taken) |
+| `npm run e2e:firefox` | Runs the Firefox package in an installed Firefox |
+| `npm run canary` | By hand, needs internet: checks live articles (contrast, overflow, layout shift, fragments, requests) |
+| `npm run screenshots` | By hand, needs internet: store screenshots in 8 languages, credits, promo images |
+| `npm run pack` | Builds `dist/wikilume-<version>-{chrome,edge,firefox}.zip` and prints SHA-256 (`dist/` is git-ignored) |
 | `npm run icons` | Regenerates `icons/` |
 
 Load it manually: `chrome://extensions` → Developer mode → Load unpacked → this folder (the one with `manifest.json`).
 
 ## Where things are
-- `manifest.json` – content script order matters: `i18n.js` → `bookmarks.js` → `timeline.js` → `summary.js` → `content.js`
+- `manifest.json` – the order of the content scripts matters (`i18n.js` first, `content.js` last); the module table is in `docs/ARCHITECTURE.md`
 - `src/content.js` – the reader: page takeover, header, search, settings, hero, panels, lightbox, previews, TTS
 - `src/reader.css` – all styling; scoped by `html[data-wf-theme]`, `html.wf-on`, `#wf-root`; classes start with `wf-`
-- `src/i18n.js` – strings (en, he), `DEFAULTS` for settings, settings storage helpers, search-language list
+- `src/i18n.js` – `DEFAULTS` for settings, settings storage, search-language list; `src/strings/<code>.js` – the strings
+- `src/wiki-dom.js` – every selector that belongs to Wikipedia; `src/api.js` – every request
+- `src/theme.js`, `src/wide.js`, `src/anchor.js` – colours, wide tables, reading place
+- `library/` – the library page (bookmarks, read-later, history, backup)
 - `src/bookmarks.js` – bookmark storage, import/export, list rendering (shared with the popup)
-- `src/timeline.js`, `src/summary.js` – pure logic, unit-tested
+- `src/timeline.js`, `src/wikidata.js`, `src/keypoints.js`, `src/summary.js`, `src/backup.js` – pure logic, unit-tested
 - `popup/` – toolbar popup (bookmarks tab, settings tab)
 - `test/*.test.js` unit tests; `test/e2e/` mock MediaWiki site + headless-Chrome checks
-- `tools/` – `check.js`, `pack.js`, `make-icons.js`
+- `tools/` – `check.js`, `pack.js`, `canary.js`, `make-screenshots.js`, `make-promo.js`, `make-icons.js`
 - `docs/ARCHITECTURE.md` – how it works and why (read before changing `content.js`); `docs/BACKLOG.md` – open work and decisions
 
 ## Conventions
@@ -68,7 +74,7 @@ Load it manually: `chrome://extensions` → Developer mode → Load unpacked →
   goes in `*.local.md`, which git ignores. `npm run check` enforces the path rule.
 
 ## Testing rules
-- Pure logic → add a unit test. UI behaviour → extend `test/e2e/chrome-features.js` or `chrome-bookmarks.js` with an assertion.
+- Pure logic → add a unit test. UI behaviour → extend the matching script in `test/e2e/` with an assertion that fails without the change.
 - Tests must stay hermetic: requests to `*.wikipedia.org` are intercepted and answered locally. Never hit the real site from tests.
 - The e2e mock page is hand-written to mimic MediaWiki's DOM. It does **not** replace checking real articles (other skins,
   logged-in users, odd templates); see the checklist in `docs/BACKLOG.md`.
@@ -78,13 +84,15 @@ Load it manually: `chrome://extensions` → Developer mode → Load unpacked →
 - `node --test <directory>` fails on Node 24; use the glob (`npm test` already does).
 - Chrome 137+ only loads unpacked extensions from the command line with `--disable-features=DisableLoadExtensionCommandLineSwitch`
   (the e2e harness passes it).
-- Chrome's Summarizer API writes only English, Spanish and Japanese, so Hebrew articles fall back to the article's lead.
+- Chrome's Summarizer API writes English, Spanish, Japanese, German and French; for other languages (Hebrew too) we ask for English.
+- Wikipedia's style sheets load after ours: a tie in specificity is lost. Start such rules with `#wf-root`.
+- A background tab in headless Edge paints no frames, so `requestAnimationFrame` never fires there; the harness brings the tab to the front.
 - Wikimedia thumbnails exist only at standard widths (500, 960, 1280, 1920) and never above the original width (`data-file-width`);
   the lightbox falls back to the small image if the large one fails.
 - Wikipedia's own page-preview popups are suppressed in the capture phase on our links; do not stop other events there.
 
 ## Status
-WikiLume 1.0.0 is **published** in the Chrome Web Store (2026-11-10) and the repository is **public** (MIT).
+WikiLume is **published** in the Chrome Web Store (first release 2026-11-10) and the repository is **public** (MIT). Version 2.0.0 is prepared but not released.
 - Store listing: https://chromewebstore.google.com/detail/wikilume-%E2%80%93-clean-wikipedi/ijfhflgjhfnjfcjhcbfhgedpmgkikdlj
 - Repository and issues: https://github.com/DrummingBird1/wikilume (default branch `main`)
 - Project site and privacy policy: https://drummingbird1.github.io/wikilume/ (built from `site/` by `.github/workflows/pages.yml`)
@@ -110,8 +118,8 @@ WikiLume 1.0.0 is **published** in the Chrome Web Store (2026-11-10) and the rep
 ### Releasing a new version (the upload needs the owner)
 1. Bump `manifest.json` and `package.json` together.
 2. `npm run verify && npm run e2e && npm run pack && npm run check-store`.
-3. If the UI changed, regenerate the store screenshots (`npm run screenshots`) and update the listing text.
-4. Merge the PR; the owner uploads `dist/wikilume-<version>-chrome.zip` in the developer dashboard (see `store/PUBLISHING.md`).
+3. If the UI changed, regenerate the store screenshots (`npm run screenshots`), `npm run site`, and update the listing texts and `CHANGELOG.md`.
+4. Merge the PR; the owner uploads the package of each store (see `store/PUBLISHING.md`).
 
 ## Working with several agents
 - `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` all point back to this file; keep the real rules only here.

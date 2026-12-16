@@ -1,33 +1,34 @@
-O WikiLume transforma a Wikipédia em uma experiência de leitura tranquila e moderna. Tudo é grátis: sem conta, sem assinatura, sem anúncios e sem rastreamento.
+O WikiLume transforma a Wikipédia em uma leitura tranquila e moderna. Tudo é gratuito: sem conta, sem assinatura, sem anúncios e sem rastreamento.
 
 O QUE VOCÊ RECEBE
-• Um layout limpo: título grande, descrição curta, tempo de leitura e data da última edição
-• Um sumário flutuante que destaca a seção em que você está
-• A caixa de informações em uma coluna lateral, para o texto continuar legível
-• Temas: automático, claro, sépia e escuro, com tabelas, predefinições e fórmulas adaptadas a cada um
-• Fonte, tamanho do texto e largura de leitura à sua escolha
-• Pré-visualizações ao passar o mouse sobre links e citações
-• Busca com sugestões (pressione / para focá-la), botão de artigo aleatório e seletor de idioma
-• Busca em vários idiomas: marque outras Wikipédias ao lado da caixa de busca e compare os resultados lado a lado
-• Favoritos: salve artigos, filtre, exporte e importe como arquivo; disponíveis na página e no pop-up da barra de ferramentas
-• Linha do tempo: eventos com data extraídos do texto, mais datas de nascimento, morte e fundação do Wikidata
-• Histórico de leitura com o botão «Continuar lendo» (guardado só no seu dispositivo, pode ser desativado)
-• Atalhos de teclado (pressione ? em um artigo) e o comando Alt+Shift+W para alternar entre o leitor e a visualização original da Wikipédia
-• Resumo: escrito no seu próprio dispositivo pela IA integrada do Chrome. Ela pergunta antes de baixar o modelo uma única vez (vários GB) e, se a IA não estiver disponível, mostra o início do artigo. O modelo do Chrome escreve apenas em inglês, espanhol e japonês
-• Uma foto de capa panorâmica para imagens horizontais e um visualizador de imagens com legendas e navegação pelo teclado
-• Leitura em voz alta, suporte completo a escrita da direita para a esquerda, interface em inglês ou hebraico e «visualização original» com um clique em qualquer guia
+• Um layout limpo: título grande, descrição curta, tempo de leitura, data da última edição e um sumário que acompanha a leitura
+• A infocaixa em uma coluna lateral, para o texto continuar legível
+• Seis aparências: automática, clara, sépia, escura, preta e “como na Wikipédia”. Títulos, tabelas, predefinições e fórmulas são adaptados a cada uma
+• Sua fonte, tamanho do texto, espaçamento entre linhas e largura de leitura, além de um modo de foco que esconde as duas colunas laterais
+• Tabelas largas abrem na janela inteira, com a linha de cabeçalho e a primeira coluna sempre no lugar
+• Continuar lendo: volte ao parágrafo em que você parou (salvo só no seu dispositivo; dá para desativar)
+• Uma página de biblioteca para favoritos, ler depois e histórico: pesquise, ordene, salve tudo em um único arquivo de backup ou exporte uma lista em Markdown
+• Pontos principais: frases tiradas palavra por palavra do artigo, cada uma com um link para o trecho. Sem IA
+• Resumo opcional pela IA integrada ao navegador, escrito no seu próprio dispositivo. Precisa de um Chrome recente no computador e pergunta antes do download único do modelo (vários GB). Escreve em inglês, espanhol, japonês, alemão e francês; nos outros idiomas, inclusive português, o resumo sai em inglês
+• Linha do tempo: acontecimentos com data tirados do artigo, mais datas como nascimento, morte e fundação do Wikidata
+• Prévia ao passar o mouse sobre links, e notas que ficam abertas quando você clica
+• Busca com sugestões (tecle /) e resultados de várias Wikipédias lado a lado
+• Leitura em voz alta com pausa, salto de parágrafos, velocidade e voz, usando as vozes do seu dispositivo
+• Uma foto de capa larga, um visualizador de imagens com legendas e uma página limpa ao imprimir ou salvar em PDF
+• Atalhos de teclado (tecle ? em um artigo) e Alt+Shift+W para alternar entre o leitor e a visualização da própria Wikipédia
+• Interface em português (Brasil), inglês, hebraico, espanhol, francês, alemão, russo e japonês, com suporte completo da direita para a esquerda
 
-PRIVACIDADE POR PADRÃO
-• Sem conta, sem análises, sem anúncios, sem código remoto
-• O único tráfego de rede vai para os servidores da Wikimedia (Wikipédia e Wikidata), os mesmos que a página já usa
-• Suas configurações, favoritos e histórico de leitura ficam no seu navegador
-• A única permissão solicitada é «storage»
+PRIVADO POR PRINCÍPIO
+• Sem conta, sem análise de uso, sem anúncios e sem código remoto
+• O único tráfego de rede vai para os servidores da Wikimedia (Wikipédia, Wikidata e suas imagens)
+• Seus favoritos, histórico de leitura e backup ficam com você. As configurações podem ser sincronizadas entre os seus próprios navegadores pela sua conta do navegador
+• A única permissão solicitada é “storage”
 
 COMO FUNCIONA
-O WikiLume mantém o próprio conteúdo do artigo da Wikipédia (assim predefinições, tabelas e fórmulas continuam funcionando) e substitui apenas a moldura da página. Você pode desativá-lo a qualquer momento no pop-up da barra de ferramentas ou clicar em «visualização original» para ver a página normal.
+O WikiLume mantém o conteúdo do próprio artigo da Wikipédia (por isso predefinições, tabelas e fórmulas continuam funcionando) e troca apenas o que está em volta. Desative quando quiser na janela da barra de ferramentas ou clique em “Visualização original” para ver a página normal.
 
-Criada com a ajuda de IA e revisada pelo desenvolvedor.
+Criado com a ajuda de IA e revisado pelo desenvolvedor.
 
-Os artigos da Wikipédia estão disponíveis sob a licença CC BY-SA 4.0, e cada página mantém um link para o artigo original e seu histórico.
+Os artigos da Wikipédia estão disponíveis sob a licença CC BY-SA 4.0, e cada página mantém um link para o artigo de origem e seu histórico.
 
-O WikiLume é um projeto independente. Não é afiliado à Fundação Wikimedia nem endossado por ela. Wikipédia é uma marca da Fundação Wikimedia.
+O WikiLume é um projeto independente. Não é afiliado à Wikimedia Foundation nem endossado por ela. Wikipedia é uma marca registrada da Wikimedia Foundation.

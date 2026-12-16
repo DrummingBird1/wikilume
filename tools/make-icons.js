@@ -91,3 +91,5 @@ for (const s of [16, 32, 48, 128]) {
   fs.writeFileSync(path.join(out, `icon${s}.png`), render(s));
   console.log('wrote icon' + s + '.png');
 }
+fs.writeFileSync(path.join(__dirname, '..', 'store', 'edge-logo-300x300.png'), render(300)); // the Edge store asks for a larger logo
+console.log('wrote store/edge-logo-300x300.png');

@@ -10,3 +10,17 @@ Une lecture épurée et moderne de Wikipédia : thèmes, sommaire, favoris, rech
 
 ## Detailed description
 Moved out so it can be pasted whole: [`descriptions/fr.txt`](descriptions/fr.txt) (plain text, nothing else in the file).
+
+## Légendes des captures
+1. Une mise en page épurée avec sommaire et infobox
+2. Thème sombre, tableaux compris
+3. Les tableaux larges en pleine fenêtre
+4. Points clés, mot pour mot tirés de l’article
+5. Votre bibliothèque : favoris, à lire plus tard, historique
+
+## Nouveautés de la version 2.0.0
+- Mode sombre refait : titres, tableaux et modèles lisibles avec tous les réglages de couleur de Wikipédia
+- La reprise de lecture revient au paragraphe exact
+- Page bibliothèque avec lectures à venir et sauvegarde en un seul fichier
+- Tableaux larges en pleine fenêtre, points clés, thème noir, nouveau lecteur vocal et impression soignée
+- Interface en 8 langues

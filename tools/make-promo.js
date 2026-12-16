@@ -9,8 +9,8 @@ const { ROOT, sleep, startChrome } = require('../test/e2e/harness');
 const OUT = path.join(ROOT, 'store');
 const b64 = (f) => fs.readFileSync(path.join(ROOT, f)).toString('base64');
 const icon = 'data:image/png;base64,' + b64('icons/icon128.png');
-const shotA = 'data:image/png;base64,' + b64('store/screenshots/1-reader-light.png');
-const shotB = 'data:image/png;base64,' + b64('store/screenshots/2-dark-theme.png');
+const shotA = 'data:image/png;base64,' + b64('store/screenshots/en/1-reader.png');
+const shotB = 'data:image/png;base64,' + b64('store/screenshots/en/2-dark.png');
 const NAME = 'WikiLume';
 
 const base = `*{box-sizing:border-box;margin:0}body{font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden;color:#fff;
@@ -35,7 +35,7 @@ body{width:1400px;height:560px}
 .c2{right:210px;top:190px;transform:rotate(-4deg);background-image:url(${shotB})}
 .brand{left:80px;top:150px}.brand img{width:110px;height:110px}.brand b{font-size:84px}
 .tag{left:84px;top:300px;font-size:34px;line-height:1.3;width:520px}</style>
-<div class="brand"><img src="${icon}"><b>${NAME}</b></div><div class="tag">A clean, free reading layout for Wikipedia.</div><div class="card c2"></div><div class="card c1"></div>`;
+<div class="brand"><img src="${icon}"><b>${NAME}</b></div><div class="tag">A calm, free reading layout for Wikipedia.</div><div class="card c2"></div><div class="card c1"></div>`;
 
 (async () => {
   const browser = await startChrome({ real: true });

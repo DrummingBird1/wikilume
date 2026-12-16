@@ -1,15 +1,15 @@
-# Publishing to the Chrome Web Store
+# Publishing to the stores (Chrome, Firefox, Edge)
 
 Everything the store asks for is in this folder. What is left needs the owner (account, payment, name decision, URLs).
 
 ## What is ready
 | Item | File |
 |---|---|
-| Extension package | `npm run pack` → `dist/wikilume-<version>-chrome.zip` |
+| Extension packages | `npm run pack` → `dist/wikilume-<version>-chrome.zip`, `-edge.zip`, `-firefox.zip` (SHA-256 is printed) |
 | Icon 128×128 | `icons/icon128.png` (in the zip) |
-| 5 screenshots 1280×800 | `store/screenshots/` (real Wikipedia, real extension code; regenerate with `npm run screenshots`) |
-| 5 screenshots per listing language | `store/screenshots/<code>/` (that language's own Wikipedia; regenerate with `npm run screenshots:langs`, needs internet) |
+| 5 screenshots 1280×800 per listing language | `store/screenshots/<code>/` (that language's own Wikipedia and interface; regenerate with `npm run screenshots`, needs internet). Pictures come only from Wikimedia Commons; credits in `store/screenshots/CREDITS.md` |
 | Small promo tile 440×280, marquee 1400×560 | `store/promo-*.png` |
+| Edge store logo 300×300 | `store/edge-logo-300x300.png` |
 | **Detailed description per language, paste-ready** (plain text, the whole file is the description) | `store/descriptions/<code>.txt` for `en`, `he`, `es`, `fr`, `de`, `pt-BR`, `ru`, `ja` |
 | Notes per language (name, short description, category; no description text) | `store/listing.<code>.md`; name and short description also in `_locales/<code>/messages.json` |
 | Single purpose, permission reasons, data disclosures | `store/listing.en.md` |
@@ -34,6 +34,15 @@ Everything the store asks for is in this folder. What is left needs the owner (a
 3. **Privacy practices**: single purpose and permission reasons from `listing.en.md`; no remote code; data collected: none; tick the three certifications.
 4. **Distribution**: Public, all regions, free.
 5. Submit for review. First reviews of a new developer account typically take from a few days up to a few weeks; the in-page content script on `*.wikipedia.org` is a "specific host" pattern, not "all sites", which keeps review simple.
+
+## Firefox (addons.mozilla.org)
+Upload `dist/wikilume-<version>-firefox.zip` as a new version of the existing add-on (the id in the package must stay the same). No source
+code upload is needed: nothing is minified or generated. Release notes: "What is new" in `listing.<code>.md`. Description and screenshots as
+for Chrome. Data collection: none (the package declares it).
+
+## Microsoft Edge (Partner Center)
+Upload `dist/wikilume-<version>-edge.zip`. Description from `descriptions/<code>.txt`, logo `edge-logo-300x300.png`, promo tile 440×280,
+large tile 1400×560, screenshots 1280×800. Single purpose, permission reasons and privacy answers as for Chrome.
 
 ## Every later release
 Bump `manifest.json` and `package.json` together, `npm run verify && npm run e2e && npm run pack`, upload the new zip, add notes. Keep the privacy policy, permissions text, screenshots and **all eight listings** in step with the code (`check-store` guards the permission list and that every listing exists and matches `_locales`).

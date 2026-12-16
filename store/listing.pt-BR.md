@@ -10,3 +10,17 @@ Uma leitura limpa e moderna da Wikipédia: temas, sumário, favoritos e busca em
 
 ## Detailed description
 Moved out so it can be pasted whole: [`descriptions/pt-BR.txt`](descriptions/pt-BR.txt) (plain text, nothing else in the file).
+
+## Legendas das capturas
+1. Layout limpo com sumário e infocaixa
+2. Tema escuro, inclusive nas tabelas
+3. Tabelas largas na janela inteira
+4. Pontos principais, palavra por palavra do artigo
+5. Sua biblioteca: favoritos, ler depois e histórico
+
+## Novidades da versão 2.0.0
+- Modo escuro refeito: títulos, tabelas e predefinições legíveis em qualquer configuração de cor da Wikipédia
+- Continuar lendo volta ao parágrafo exato
+- Biblioteca com lista para ler depois e backup em um único arquivo
+- Tabelas largas na janela inteira, pontos principais, tema preto, novo player de leitura em voz alta e impressão limpa
+- Interface em 8 idiomas

@@ -28,9 +28,9 @@ function expectSize(rel, w, h) {
 expectSize('icons/icon128.png', 128, 128);
 expectSize('store/promo-small-440x280.png', 440, 280);
 expectSize('store/promo-marquee-1400x560.png', 1400, 560);
-const shots = fs.existsSync(path.join(root, 'store/screenshots')) ? fs.readdirSync(path.join(root, 'store/screenshots')).filter((f) => /\.png$/.test(f)) : [];
-if (shots.length < 1 || shots.length > 5) fail(`store/screenshots: ${shots.length} screenshots, the store wants 1 to 5`);
-shots.forEach((f) => expectSize('store/screenshots/' + f, 1280, 800));
+expectSize('store/edge-logo-300x300.png', 300, 300);
+const SHOTS = ['1-reader', '2-dark', '3-table', '4-key-points', '5-library'];
+const credits = fs.existsSync(path.join(root, 'store/screenshots/CREDITS.md')) ? fs.readFileSync(path.join(root, 'store/screenshots/CREDITS.md'), 'utf8') : '';
 
 // text limits
 // name and short description are localized (_locales); the store limits apply to every language
@@ -42,6 +42,10 @@ for (const [code, folder] of LISTING_LANGS) {
   } catch (e) {
     fail(`_locales/${folder}/messages.json is missing or invalid`);
     continue;
+  }
+  for (const n of SHOTS) {
+    expectSize(`store/screenshots/${code}/${n}.png`, 1280, 800);
+    if (!credits.includes(`${code}/${n}.png`)) fail(`store/screenshots/CREDITS.md: no line for ${code}/${n}.png`);
   }
   const name = msgs.extName && msgs.extName.message;
   const desc = msgs.extDescription && msgs.extDescription.message;

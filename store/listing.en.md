@@ -17,10 +17,10 @@ Productivity (alternative: Accessibility). Languages: English (default), Hebrew,
 Moved out so it can be pasted whole: [`descriptions/en.txt`](descriptions/en.txt) (plain text, nothing else in the file).
 
 ## Single purpose (dashboard → Privacy practices)
-Restyles Wikipedia article pages into a clean reading layout (table of contents, themes, previews, bookmarks) without changing the article text.
+Restyles Wikipedia article pages into a clean reading layout (table of contents, themes, previews, bookmarks, reading history) without changing the article text.
 
 ## Permission justification
-- `storage`: saves your reading settings (theme, font, language), your bookmarks and your reading history in the browser. Nothing is sent anywhere.
+- `storage`: saves your reading settings (theme, font, language), your bookmarks and read-later list, and your reading history with the place where you stopped, in the browser. Nothing is sent to us or to any third party.
 - Content script on `*://*.wikipedia.org/*`: this is the single purpose – it reads the Wikipedia article already on the page and re-lays it out. No other sites. Dates of the article's subject are read from `www.wikidata.org` with an anonymous cross-origin request (no host permission needed).
 - No remote code, no host permissions beyond that match pattern.
 
@@ -33,13 +33,22 @@ Use the published `privacy.html` of the site (see `PUBLISHING.md`).
 
 ## Images
 - Icon 128×128: `icons/icon128.png` (inside the zip)
-- Screenshots (1280×800): `store/screenshots/1…5-*.png`
+- Screenshots (1280×800): `store/screenshots/<code>/1…5-*.png`, one set per listing language (picture credits: `store/screenshots/CREDITS.md`)
 - Small promo tile (440×280): `store/promo-small-440x280.png`
 - Marquee (1400×560): `store/promo-marquee-1400x560.png`
+- Microsoft Edge logo (300×300): `store/edge-logo-300x300.png`
+- Microsoft Edge logo (300×300): `store/edge-logo-300x300.png`
 
-## Screenshot captions (if the dashboard asks)
-1. A clean reading layout with contents and infobox
-2. Dark theme
-3. Full right-to-left support in Hebrew
-4. Timeline of the article's dated events
-5. Search several language editions at once
+## Screenshot captions
+1. A clean layout with contents and infobox
+2. Dark theme, tables included
+3. Wide tables in the full window
+4. Key points, word for word from the article
+5. Your library: bookmarks, read-later, history
+
+## What is new in 2.0.0
+- Dark mode rebuilt: headings, tables and templates are readable on every Wikipedia colour setting
+- Continue reading returns to the exact paragraph
+- Library page with read-later lists and one backup file
+- Wide tables in the full window, key points, black theme, new read-aloud player, clean printing
+- Interface in 8 languages

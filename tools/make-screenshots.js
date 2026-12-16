@@ -13,16 +13,24 @@ const CODES = ['en', 'he', 'es', 'fr', 'de', 'pt-BR', 'ru', 'ja'];
 const wikiOf = (code) => (code === 'pt-BR' ? 'pt' : code);
 
 // English titles; the other languages are found through Wikipedia's own language links
-const MAIN = ['Giraffe', 'Polar bear', 'Lion', 'Tiger', 'Coral reef']; // a landscape lead photo, an infobox, a long text: the first that qualifies
+const MAIN = ['Giraffe', 'Polar bear', 'Lion', 'Tiger', 'Coral reef', 'Zebra', 'African bush elephant', 'Grand Canyon', 'Mount Fuji', 'Golden Gate Bridge', 'Iceberg']; // a landscape lead photo, an infobox, a long text: the first that qualifies
 const DARK = 'Mars'; // infobox, tables and diagrams in the dark theme
 const TABLE = 'List of highest mountains on Earth'; // a table worth a whole window
-const TABLE_ELSE = 'Mars';
+const TABLE_ELSE = 'Solar System'; // Spanish keeps its lists outside the article namespace ("Anexo:"), where the reader does not run
 const POINTS = 'Marie Curie'; // key points
 const SHELF = ['Polar bear', 'Mars', 'Marie Curie', 'Coral reef', 'Aurora', 'Leonardo da Vinci', 'Great Barrier Reef', 'Photosynthesis'];
 
 const api = async (lang, params) => {
   const q = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', ...params });
-  const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?${q}`, { headers: { 'User-Agent': 'WikiLume-screenshots/2.0 (https://github.com/DrummingBird1/wikilume)' } });
+  let r;
+  for (let left = 3; !r; ) {
+    try {
+      r = await fetch(`https://${lang}.wikipedia.org/w/api.php?${q}`, { headers: { 'User-Agent': 'WikiLume-screenshots/2.0 (https://github.com/DrummingBird1/wikilume)' } });
+    } catch (e) {
+      if (!--left) throw e;
+      await sleep(3000);
+    }
+  }
   return (await r.json()).query.pages;
 };
 
@@ -64,7 +72,7 @@ const PICTURES = `(() => {
 
 (async () => {
   const wanted = process.argv.slice(2).filter((c) => CODES.includes(c));
-  const titles = await localTitles([...new Set([...MAIN, DARK, TABLE, POINTS, ...SHELF])]);
+  const titles = await localTitles([...new Set([...MAIN, DARK, TABLE, TABLE_ELSE, POINTS, ...SHELF])]);
   const browser = await startChrome({ real: true });
   const creditsFile = path.join(OUT, 'CREDITS.md');
   const credits = new Map();
@@ -109,7 +117,7 @@ const PICTURES = `(() => {
       await tab.ev(`(() => { const tb = [...document.querySelectorAll('.wf-tb')].find((x) => x.offsetHeight > 160 && x.offsetHeight < 700); if (tb) window.scrollTo({ top: tb.getBoundingClientRect().top + scrollY - 250, behavior: 'instant' }); })()`);
       if (!(await shoot('2-dark', link(dark)))) need(`${code}/2-dark`);
 
-      const table = titles[TABLE][lang] || titles[TABLE_ELSE][lang];
+      const table = /^Anexo:/.test(titles[TABLE][lang] || 'Anexo:') ? titles[TABLE_ELSE][lang] : titles[TABLE][lang];
       await open(table, { theme: 'sepia' });
       await tab.ev(`(() => { const all = [...document.querySelectorAll('.wf-tb')].filter((x) => x.querySelector('.wf-tb-btn')); const big = all.sort((a, b) => b.querySelector('table').rows.length * b.querySelector('table').rows[0].cells.length - a.querySelector('table').rows.length * a.querySelector('table').rows[0].cells.length)[0]; if (big) { big.querySelector('.wf-tb-btn').click(); document.activeElement.blur(); } })()`);
       if (!(await shoot('3-table', link(table)))) need(`${code}/3-table`);

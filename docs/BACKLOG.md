@@ -1,45 +1,25 @@
 # Backlog
 
-Open work, known risks and decisions waiting for the owner. Update this file when you finish or discover something.
+Open work, known risks and decisions waiting for the owner. Update this file when you finish or discover something. What changed in each
+version is in `CHANGELOG.md`.
 
-## Before a release
-- [x] **Store assets prepared** (see `store/PUBLISHING.md`): screenshots, promo tiles, EN/HE listing text, privacy policy and project site in `site/`. Site is live at drummingbird1.github.io/wikilume. Published in the Chrome Web Store on 2026-11-10; the site links to the listing (license: MIT).
-- [x] **Branded Google Chrome 157 ignores `--load-extension`** (its log says "--load-extension is not allowed in Google Chrome"), so the extension never loaded there. Use Chrome for Testing (`CHROME_PATH=<...>/chrome-win64/chrome.exe`, e.g. from `~/.cache/puppeteer/chrome`). With it the extension runs on real articles (en, he, fr, ja, ar, Special:Random, Special:Search) with no script errors; Main Page and Talk pages are intentionally left alone. Still worth one look in the owner's normal Chrome.
-- [x] **Real Wikipedia, via a local test proxy** (done once, in an agent browser pane that serves real pages with the extension
-  scripts injected; not a real installed extension). Checked on en/he/ar/ja articles, stubs, disambiguation, redirects, math,
-  galleries, wide sports tables, Vector 2022 / legacy / Timeless / Monobook / Minerva skins, hover cards, lightbox, search in
-  other languages, bookmarks popup import/export, kill switch, UI language switch, RTL. It found and fixed: wide class-less
-  tables widening the page, modern `<figure typeof="mw:File/Thumb">` thumbnails staying white in dark mode, `#fragment` links
-  landing slightly low (wrong TOC highlight), reading time for Japanese/Chinese, English dates in a Hebrew UI, timeline
-  sentence splitting after initials and in Japanese.
-- [ ] **Still to do by hand in a real Chrome with the extension installed:** scroll behaviour with real frames (the agent pane
-  does not paint, so scroll-spy and smooth scrolling were only checked with a shim), print preview, logged-in sessions,
-  Wikipedia's own dark mode combined with the dark theme, and whether Wikipedia's own page previews ever appear next to ours.
-- [ ] Original checklist for that manual pass:
-  - a long English article with many templates (infobox, navboxes, hatnotes, references, math)
-  - a Hebrew article (RTL layout, TOC on the right, Hebrew UI)
-  - a disambiguation page, a redirect (`#contentSub` note), a very short stub (no TOC)
-  - a logged-in session with a non-default skin (Vector legacy, Timeless, Monobook) and Wikipedia's own dark mode
-  - dark theme on colourful tables (election results, sports tables), and print preview
-  - hover cards for links and citations while Wikipedia's own page previews are enabled
-  - lightbox on thumbnails, galleries and the infobox image; timeline on an article with many dates
-  - search with extra languages ticked
-- [ ] Test the package in **Edge** (same zip should work) and **Firefox** (`dist/…-firefox.zip`; the add-on id is a placeholder).
-  `npm run e2e` with `CHROME_PATH` pointing at headless Edge failed with the old harness (summary never settled, a bookmark
-  disappeared once a second tab opened). That harness ran two copies of the reader, and the summary check now has a time limit:
-  re-run it before drawing conclusions.
-- [ ] The CI workflow in `.github/workflows/ci.yml` has no run yet (pushes did not trigger it); it now also has `workflow_dispatch`,
-  so `gh workflow run ci.yml --ref <branch>` starts it. Confirm it is green once.
-- [ ] Install the published listing from the Web Store in a normal Chrome and open one article.
-- [ ] Store listings in the dashboard (paste `store/descriptions/<code>.txt` per language).
+## Before releasing 2.0.0
+- [ ] **By hand in a real browser, with the package installed** (not covered by the automated checks):
+  - a logged-in session, also with an older skin (Vector legacy, Timeless, Monobook)
+  - the optional on-device summary with the real model (the checks use a stand-in)
+  - printing on paper; a screen reader; read-aloud with the voices of a real system
+  - `Alt+Shift+W` and rebinding it; history and reading place after a browser restart
+- [ ] The upgrade from 1.1.1 was checked in Chromium and Edge with a filled profile; from 1.1.0 in Firefox it was not.
+- [ ] Publish the site together with the release: the privacy policy changed (reading place, backup, `Api-User-Agent`).
+- [ ] Paste the eight descriptions and upload the new screenshots in each store.
+
+## Open
+- [ ] `test/e2e/chrome-return.js` can fail now and then on a very busy machine (it waits for real scrolling). Rerun it alone before looking
+  for a cause in the code.
+- [ ] CI runs only `npm run verify`; the browser checks are run by hand.
+- [ ] `src/content.js` is still large. Storage, colours, requests, tables and text logic are in their own files; panels, player and lightbox
+  could follow.
 - [ ] Trademark registry search for "WikiLume" (USPTO, EUIPO, Israel Patent Office); see `store/NAME-CHECK.md`.
-
-## 1.1.0 (in progress)
-- Done: keyboard shortcuts + `toggle-reader` command, reading history, Wikidata dates in the timeline, permanent Firefox add-on id.
-- Done: Solvaris website and donation links at the bottom of the popup's Settings tab (plain links, no new permission).
-- [ ] Manual check in a real Chrome: Alt+Shift+W (and rebinding), history across restarts, Wikidata dates on a person, a company and an event article, Hebrew/RTL for the help card and the continue chip.
-- [ ] Store review: new `commands` + service worker; privacy policy and listing text were updated (re-publish the site with the release).
-- [ ] Store listings now exist in 8 languages (en, he, es, fr, de, pt-BR, ru, ja). Add each language in the dashboard (Store listing → add language) and paste `store/listing.<code>.md`.
 
 ## Decided
 - **License:** MIT (`LICENSE`), holder DrummingBird1. Wikipedia text stays CC BY-SA 4.0.
@@ -47,13 +27,17 @@ Open work, known risks and decisions waiting for the owner. Update this file whe
 - **Store release:** published 2026-11-10 (see `AGENTS.md` for the listing URL). Later releases: `AGENTS.md` → "Releasing a new version".
 
 ## Known limitations
-- Summary does not work for Hebrew (Chrome's model writes en/es/ja only) and needs desktop Chrome with on-device AI.
-- Timeline is a heuristic: it misses events and sometimes reads a quantity as a year (e.g. "1500 soldiers").
-- Mobile (`m.wikipedia.org`) and non-Wikipedia Wikimedia sites are excluded on purpose.
-- Bookmarks do not sync between devices (export/import only); `chrome.storage.sync` quotas are too small.
-- Import of bookmarks is only in the in-page popover (a file picker closes the toolbar popup).
+- Only the article namespace is restyled, so the list pages that Spanish Wikipedia keeps under `Anexo:` look as usual.
+- Key points and the timeline are heuristics: they pick sentences, they do not understand them. The timeline can miss events or pick a date
+  that belongs to a book or a source.
+- The on-device summary needs a recent desktop Chrome; for languages the model does not write, it is in English.
+- Read-aloud needs an installed voice for the language of the article.
+- Very colourful tables are inverted in the dark themes, so their colours shift.
+- Mobile (`m.wikipedia.org`) and other Wikimedia sites are excluded on purpose.
+- Bookmarks and history do not sync between devices (`storage.sync` quotas are too small); the backup file moves them.
 
 ## Ideas
-- "Ask about this article" and suggested questions via Chrome's Prompt API (same language limits) or an optional user-supplied API key.
-- Reading lists with folders; wider Wikidata use (BCE dates, more properties) if the first version proves useful.
-- More summary languages when Chrome adds them.
+- Highlights and notes on the same anchors as the reading place (left out of 2.0.0).
+- A Hebrew summary through on-device translation (left out of 2.0.0: the quality was not checked).
+- A link to Wikipedia's own notices for logged-in readers.
+- "Ask about this article" via Chrome's Prompt API.

@@ -20,18 +20,22 @@ const L = {
     featH: 'Everything you need to read comfortably',
     feats: [
       ['Clean layout', 'Large title, reading time, a floating table of contents and the infobox in a side column.'],
-      ['Themes', 'Automatic, light, sepia and dark, with tables, templates and formulas adapted. Your font, size and width.'],
+      ['Six looks', 'Automatic, light, sepia, dark, black, or as on Wikipedia, with headings, tables, templates and formulas adapted. Your font, size, line spacing and width.'],
+      ['Wide tables', 'Open a table in the full window; its header row and first column stay in place.'],
+      ['Continue reading', 'Come back to the paragraph where you stopped. Stored only on your device.'],
       ['Previews and search', 'Hover cards for links and citations, suggestions as you type, random article, language switcher.'],
       ['Multi-language search', 'Tick extra Wikipedias and compare their results side by side.'],
-      ['Bookmarks', 'Save articles, filter, export and import as a file. In the page and in the toolbar popup.'],
-      ['Timeline', 'Dated events picked out of the article text.'],
-      ['On-device summary', "Written on your own device by Chrome's built-in AI, only after you agree to the one-time model download."],
-      ['Right-to-left ready', 'Full Hebrew and RTL support, English or Hebrew interface, read-aloud, cover photo and lightbox.'],
+      ['Library', 'Bookmarks, read-later and history on one page, with search, sorting and one backup file.'],
+      ['Key points', 'Sentences taken word for word from the article, each with a link to its place. No AI involved.'],
+      ['Timeline', 'Dated events picked out of the article text, plus dates from Wikidata.'],
+      ['On-device summary', "Optional. Written on your own device by Chrome's built-in AI, only after you agree to the one-time model download."],
+      ['Read aloud', 'Pause, skip by paragraph, choose speed and voice. Uses the voices on your device.'],
+      ['8 languages', 'English, Hebrew, Spanish, French, German, Portuguese (Brazil), Russian and Japanese, with full right-to-left support.'],
     ],
     shotsH: 'See it',
-    caps: ['Light theme', 'Dark theme', 'Hebrew, right to left', 'Timeline', 'Search several languages at once'],
+    caps: ['Contents and infobox beside the text', 'Dark theme, tables included', 'Wide tables in the full window', 'Key points, word for word', 'Your library'],
     privH: 'Private by design',
-    priv1: 'No account, no analytics, no ads, no remote code. The only network traffic goes to Wikipedia itself. Settings and bookmarks stay in your browser. The only permission is "storage".',
+    priv1: 'No account, no analytics, no ads, no remote code. The only network traffic goes to Wikimedia\'s own servers. Bookmarks and reading history stay in your browser. The only permission is "storage".',
     priv2: 'Read the privacy policy',
     foot: 'WikiLume is an independent project. It is not affiliated with or endorsed by the Wikimedia Foundation. Wikipedia is a trademark of the Wikimedia Foundation. Article text is available under CC BY-SA 4.0 and every page links to the source article and its history.',
   },
@@ -44,18 +48,22 @@ const L = {
     featH: 'כל מה שצריך כדי לקרוא בנוחות',
     feats: [
       ['פריסה נקייה', 'כותרת גדולה, זמן קריאה, תוכן עניינים צף ותיבת המידע בעמודה צדדית.'],
-      ['ערכות נושא', 'אוטומטי, בהיר, ספיה וכהה, כולל התאמה של טבלאות, תבניות ונוסחאות. גופן, גודל ורוחב לבחירתכם.'],
+      ['שש ערכות נושא', 'אוטומטי, בהיר, ספיה, כהה, שחור או כמו בוויקיפדיה, כולל התאמה של כותרות, טבלאות, תבניות ונוסחאות. גופן, גודל, ריווח ורוחב לבחירתכם.'],
+      ['טבלאות רחבות', 'טבלה נפתחת על פני כל החלון, ושורת הכותרת והעמודה הראשונה נשארות במקומן.'],
+      ['המשך קריאה', 'חוזרים לפסקה שבה עצרתם. נשמר רק במכשיר שלכם.'],
       ['תצוגה מקדימה וחיפוש', 'כרטיסים בריחוף מעל קישורים והפניות, הצעות תוך כדי הקלדה, ערך אקראי ומעבר בין שפות.'],
       ['חיפוש רב-לשוני', 'מסמנים עוד ויקיפדיות ומשווים את התוצאות שלהן זו לצד זו.'],
-      ['סימניות', 'שמירת ערכים, סינון, ייצוא וייבוא לקובץ. בעמוד ובחלון התוסף.'],
-      ['ציר זמן', 'אירועים עם תאריכים שנשלפים מטקסט הערך.'],
-      ['סיכום במכשיר', 'נכתב אצלכם במכשיר בידי ה-AI המובנה של Chrome, ורק אחרי שהסכמתם להורדת המודל החד-פעמית.'],
-      ['מותאם לימין לשמאל', 'תמיכה מלאה בעברית וב-RTL, ממשק בעברית או באנגלית, הקראה בקול, תמונת כותרת ותצוגה מוגדלת.'],
+      ['ספרייה', 'סימניות, לקרוא אחר כך והיסטוריה בעמוד אחד, עם חיפוש, מיון וגיבוי לקובץ אחד.'],
+      ['עיקרי הערך', 'משפטים שנלקחים מילה במילה מהערך, וליד כל אחד קישור למקומו. בלי AI.'],
+      ['ציר זמן', 'אירועים עם תאריכים שנשלפים מטקסט הערך, ובנוסף תאריכים מוויקינתונים.'],
+      ['סיכום במכשיר', 'לבחירתכם. נכתב אצלכם במכשיר בידי ה-AI המובנה של Chrome, ורק אחרי שהסכמתם להורדת המודל החד-פעמית.'],
+      ['הקראה בקול', 'השהיה, דילוג בין פסקאות, מהירות ובחירת קול, בקולות שמותקנים במכשיר שלכם.'],
+      ['8 שפות', 'עברית, אנגלית, ספרדית, צרפתית, גרמנית, פורטוגזית (ברזיל), רוסית ויפנית, עם תמיכה מלאה מימין לשמאל.'],
     ],
     shotsH: 'איך זה נראה',
-    caps: ['ערכת נושא בהירה', 'ערכת נושא כהה', 'עברית, מימין לשמאל', 'ציר זמן', 'חיפוש בכמה שפות בבת אחת'],
+    caps: ['תוכן עניינים ותיבת מידע לצד הטקסט', 'ערכת נושא כהה, כולל הטבלאות', 'טבלאות רחבות על פני כל החלון', 'עיקרי הערך, מילה במילה', 'הספרייה שלכם'],
     privH: 'פרטיות מעצם התכנון',
-    priv1: 'בלי חשבון, בלי אנליטיקה, בלי פרסומות ובלי קוד מרוחק. התעבורה היחידה היא לוויקיפדיה עצמה. ההגדרות והסימניות נשארות בדפדפן. ההרשאה היחידה היא "storage".',
+    priv1: 'בלי חשבון, בלי אנליטיקה, בלי פרסומות ובלי קוד מרוחק. התעבורה היחידה היא לשרתים של ויקימדיה עצמה. הסימניות והיסטוריית הקריאה נשארות בדפדפן. ההרשאה היחידה היא "storage".',
     priv2: 'מדיניות הפרטיות',
     foot: 'WikiLume הוא פרויקט עצמאי. הוא אינו קשור לקרן ויקימדיה ואינו מאושר על ידה. Wikipedia הוא סימן מסחרי של קרן ויקימדיה. טקסט הערכים זמין ברישיון CC BY-SA 4.0, ובכל עמוד יש קישור לערך המקורי ולהיסטוריית העריכות שלו.',
   },
@@ -63,12 +71,12 @@ const L = {
 
 const P = {
   en: {
-    title: 'Privacy policy – WikiLume', h1: 'Privacy policy', upd: 'Last updated: 2026-11-16',
+    title: 'Privacy policy – WikiLume', h1: 'Privacy policy', upd: 'Last updated: 2026-12-16',
     sections: [
-      ['Summary', '<p>WikiLume does not collect, store on a server, sell or share any personal data. It has no account system, no analytics and no advertising. It talks only to Wikipedia.</p>'],
-      ['What the extension does with your data', '<ul><li><b>Pages you read.</b> WikiLume runs on Wikipedia article pages (<code>*.wikipedia.org</code>) and re-lays out the article that your browser already loaded. The page content is processed locally in your browser and is not sent to us or to anyone else.</li><li><b>Settings.</b> Your choices (theme, font, text size, width, interface language, extra search languages) are stored with <code>chrome.storage.sync</code>, so Chrome may sync them between your own devices through your Google account. We never receive them.</li><li><b>Bookmarks.</b> Saved articles are stored with <code>chrome.storage.local</code> on your device only. Export creates a file on your computer; import reads a file you choose.</li><li><b>Reading history.</b> The titles of articles you open and how far you scrolled (the newest 200) are stored with <code>chrome.storage.local</code> on your device only, to offer "continue reading". You can switch it off or clear it in the toolbar popup. It is never sent anywhere.</li></ul>'],
-      ['Network requests', '<p>The only requests made are to Wikimedia\'s own servers: Wikipedia (<code>*.wikipedia.org</code>) for search suggestions, link previews, article metadata and the images the page already uses, and Wikidata (<code>www.wikidata.org</code>) for the dates of the article\'s subject shown in the timeline (only the article\'s item id is sent). These requests go straight from your browser to Wikimedia, which receives them as it would from any reader and handles them under the <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikimedia Foundation privacy policy</a>. WikiLume contacts no other server.</p>'],
-      ['On-device summary', '<p>The summary feature uses the AI built into Chrome (the Summarizer API), which runs on your device. The article text is not sent to us. Chrome downloads its model once, only after you click to agree, and Chrome\'s own terms and privacy notice apply to that model.</p>'],
+      ['Summary', '<p>WikiLume does not collect, store on a server, sell or share any personal data. It has no account system, no analytics and no advertising. It talks only to Wikimedia\'s own servers.</p>'],
+      ['What the extension does with your data', '<ul><li><b>Pages you read.</b> WikiLume runs on Wikipedia article pages (<code>*.wikipedia.org</code>) and re-lays out the article that your browser already loaded. The page content is processed locally in your browser and is not sent to us or to anyone else.</li><li><b>Settings.</b> Your choices (theme, font, text size, spacing, width, reading voice and speed, interface language, extra search languages) are stored with the browser\'s <code>storage.sync</code>, so your browser may sync them between your own devices through your browser account. We never receive them.</li><li><b>Bookmarks.</b> Saved articles and your read-later list are stored with <code>storage.local</code> on your device only.</li><li><b>Reading history.</b> The titles of articles you open, how far you read and the place where you stopped (the section, the paragraph number and a short checksum of its text, not the text itself), for the newest 200 articles, are stored with <code>storage.local</code> on your device only, to offer "continue reading". You can switch it off or clear it at any time. It is never sent anywhere.</li><li><b>Backup.</b> When you ask for it, WikiLume writes a file with your bookmarks, reading history and settings to your computer, and reads a file you choose. The file goes nowhere else.</li></ul>'],
+      ['Network requests', '<p>The only requests made are to Wikimedia\'s own servers: Wikipedia (<code>*.wikipedia.org</code>) for search suggestions, link previews, article metadata and the images the page already uses, and Wikidata (<code>www.wikidata.org</code>) for the dates of the article\'s subject shown in the timeline (only the article\'s item id is sent). As Wikimedia asks of programs that use its services, requests to its data interface name the program and its version ("WikiLume/" and the version number, with the project\'s address); nothing in them identifies you. These requests go straight from your browser to Wikimedia, which receives them as it would from any reader and handles them under the <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikimedia Foundation privacy policy</a>. WikiLume contacts no other server.</p>'],
+      ['On-device summary', '<p>The optional summary uses the AI built into Chrome (the Summarizer API), which runs on your device. The article text is not sent to us. Chrome downloads its model once, only after you click to agree, and Chrome\'s own terms and privacy notice apply to that model.</p>'],
       ['Permissions', '<ul><li><code>storage</code>: to keep your settings, bookmarks and reading history.</li><li>Content script on <code>*://*.wikipedia.org/*</code>: to re-lay out Wikipedia articles. The extension requests no other site access.</li></ul>'],
       ['What we do not do', '<ul><li>No analytics, telemetry, crash reporting, advertising or tracking of any kind.</li><li>No remote code: everything that runs is inside the extension package.</li><li>No selling or transferring of user data to third parties.</li></ul>'],
       ['Children', '<p>The extension collects no data from anyone, including children.</p>'],
@@ -78,12 +86,12 @@ const P = {
     ],
   },
   he: {
-    title: 'מדיניות פרטיות – WikiLume', h1: 'מדיניות פרטיות', upd: 'עודכן לאחרונה: 2026-11-16',
+    title: 'מדיניות פרטיות – WikiLume', h1: 'מדיניות פרטיות', upd: 'עודכן לאחרונה: 2026-12-16',
     sections: [
-      ['בקצרה', '<p>WikiLume לא אוסף, לא שומר בשרת, לא מוכר ולא משתף שום מידע אישי. אין בו מערכת חשבונות, אין אנליטיקה ואין פרסומות. הוא מדבר רק עם ויקיפדיה.</p>'],
-      ['מה התוסף עושה עם המידע שלכם', '<ul><li><b>עמודים שאתם קוראים.</b> התוסף פועל בעמודי ערכים בוויקיפדיה (<code>*.wikipedia.org</code>) ומסדר מחדש את הערך שהדפדפן כבר טען. תוכן העמוד מעובד מקומית בדפדפן ואינו נשלח אלינו או לאף גורם אחר.</li><li><b>הגדרות.</b> הבחירות שלכם (ערכת נושא, גופן, גודל טקסט, רוחב, שפת ממשק, שפות חיפוש נוספות) נשמרות ב-<code>chrome.storage.sync</code>, כך ש-Chrome עשוי לסנכרן אותן בין המכשירים שלכם דרך חשבון Google שלכם. אנחנו אף פעם לא מקבלים אותן.</li><li><b>סימניות.</b> ערכים שמורים נשמרים ב-<code>chrome.storage.local</code> במכשיר שלכם בלבד. ייצוא יוצר קובץ במחשב שלכם; ייבוא קורא קובץ שבחרתם.</li><li><b>היסטוריית קריאה.</b> שמות הערכים שפתחתם ועד לאן גללתם (200 האחרונים) נשמרים ב-<code>chrome.storage.local</code> במכשיר שלכם בלבד, כדי להציע "המשך קריאה". אפשר לכבות או לנקות אותה בחלונית התוסף. היא לא נשלחת לשום מקום.</li></ul>'],
-      ['בקשות רשת', '<p>הבקשות היחידות נשלחות לשרתים של ויקימדיה עצמה: ויקיפדיה (<code>*.wikipedia.org</code>) להצעות חיפוש, תצוגה מקדימה של קישורים, מטא-נתונים של הערך והתמונות שהעמוד כבר משתמש בהן, וויקינתונים (<code>www.wikidata.org</code>) לתאריכי נושא הערך בציר הזמן (נשלח רק מזהה הפריט של הערך). הבקשות יוצאות ישירות מהדפדפן שלכם לוויקיפדיה, שמקבלת אותן כמו מכל קורא אחר ומטפלת בהן לפי <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">מדיניות הפרטיות של קרן ויקימדיה</a>. WikiLume לא פונה לשום שרת אחר.</p>'],
-      ['סיכום במכשיר', '<p>תכונת הסיכום משתמשת ב-AI המובנה של Chrome (Summarizer API), שרץ במכשיר שלכם. טקסט הערך לא נשלח אלינו. Chrome מוריד את המודל פעם אחת, רק אחרי שלחצתם להסכמה, ועל המודל חלים התנאים והודעת הפרטיות של Chrome.</p>'],
+      ['בקצרה', '<p>WikiLume לא אוסף, לא שומר בשרת, לא מוכר ולא משתף שום מידע אישי. אין בו מערכת חשבונות, אין אנליטיקה ואין פרסומות. הוא מדבר רק עם השרתים של ויקימדיה עצמה.</p>'],
+      ['מה התוסף עושה עם המידע שלכם', '<ul><li><b>עמודים שאתם קוראים.</b> התוסף פועל בעמודי ערכים בוויקיפדיה (<code>*.wikipedia.org</code>) ומסדר מחדש את הערך שהדפדפן כבר טען. תוכן העמוד מעובד מקומית בדפדפן ואינו נשלח אלינו או לאף גורם אחר.</li><li><b>הגדרות.</b> הבחירות שלכם (ערכת נושא, גופן, גודל טקסט, ריווח, רוחב, קול ומהירות ההקראה, שפת ממשק, שפות חיפוש נוספות) נשמרות ב-<code>storage.sync</code> של הדפדפן, כך שהדפדפן עשוי לסנכרן אותן בין המכשירים שלכם דרך חשבון הדפדפן שלכם. אנחנו אף פעם לא מקבלים אותן.</li><li><b>סימניות.</b> ערכים שמורים ורשימת "לקרוא אחר כך" נשמרים ב-<code>storage.local</code> במכשיר שלכם בלבד.</li><li><b>היסטוריית קריאה.</b> שמות הערכים שפתחתם, כמה קראתם והמקום שבו עצרתם (הסעיף, מספר הפסקה וסכום ביקורת קצר של הטקסט שלה, לא הטקסט עצמו), עבור 200 הערכים האחרונים, נשמרים ב-<code>storage.local</code> במכשיר שלכם בלבד, כדי להציע "המשך קריאה". אפשר לכבות או לנקות אותה בכל רגע. היא לא נשלחת לשום מקום.</li><li><b>גיבוי.</b> כשאתם מבקשים, WikiLume כותב למחשב שלכם קובץ עם הסימניות, היסטוריית הקריאה וההגדרות, וקורא קובץ שבחרתם. הקובץ לא מגיע לשום מקום אחר.</li></ul>'],
+      ['בקשות רשת', '<p>הבקשות היחידות נשלחות לשרתים של ויקימדיה עצמה: ויקיפדיה (<code>*.wikipedia.org</code>) להצעות חיפוש, תצוגה מקדימה של קישורים, מטא-נתונים של הערך והתמונות שהעמוד כבר משתמש בהן, וויקינתונים (<code>www.wikidata.org</code>) לתאריכי נושא הערך בציר הזמן (נשלח רק מזהה הפריט של הערך). כפי שוויקימדיה מבקשת מתוכנות שמשתמשות בשירותיה, הבקשות לממשק הנתונים שלה מציינות את שם התוכנה וגרסתה ("WikiLume/" ומספר הגרסה, עם כתובת הפרויקט); אין בהן שום דבר שמזהה אתכם. הבקשות יוצאות ישירות מהדפדפן שלכם לוויקימדיה, שמקבלת אותן כמו מכל קורא אחר ומטפלת בהן לפי <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">מדיניות הפרטיות של קרן ויקימדיה</a>. WikiLume לא פונה לשום שרת אחר.</p>'],
+      ['סיכום במכשיר', '<p>הסיכום, שהוא לבחירתכם, משתמש ב-AI המובנה של Chrome (Summarizer API), שרץ במכשיר שלכם. טקסט הערך לא נשלח אלינו. Chrome מוריד את המודל פעם אחת, רק אחרי שלחצתם להסכמה, ועל המודל חלים התנאים והודעת הפרטיות של Chrome.</p>'],
       ['הרשאות', '<ul><li><code>storage</code>: לשמירת ההגדרות, הסימניות והיסטוריית הקריאה.</li><li>סקריפט תוכן על <code>*://*.wikipedia.org/*</code>: לסידור מחדש של ערכי ויקיפדיה. התוסף לא מבקש גישה לאף אתר אחר.</li></ul>'],
       ['מה אנחנו לא עושים', '<ul><li>בלי אנליטיקה, טלמטריה, דיווח קריסות, פרסום או מעקב מכל סוג.</li><li>בלי קוד מרוחק: כל מה שרץ נמצא בתוך חבילת התוסף.</li><li>בלי מכירה או העברה של מידע משתמשים לצדדים שלישיים.</li></ul>'],
       ['ילדים', '<p>התוסף לא אוסף מידע משום אדם, כולל ילדים.</p>'],
@@ -94,7 +102,7 @@ const P = {
   },
 };
 
-const shots = ['1-reader-light', '2-dark-theme', '3-hebrew-rtl', '4-timeline', '5-search-languages'];
+const shots = ['1-reader', '2-dark', '3-table', '4-key-points', '5-library'];
 
 const head = (t, title, desc) => `<!doctype html>
 <html lang="${t.lang}" dir="${t.dir}">
@@ -118,9 +126,8 @@ const foot = (t) => `<footer><div class="wrap">${t.foot}</div></footer>
 // the files in site/img are copies of the icon and the store screenshots
 fs.mkdirSync(path.join(root, 'site', 'img'), { recursive: true });
 fs.copyFileSync(path.join(root, 'icons', 'icon128.png'), path.join(root, 'site', 'img', 'icon.png'));
-for (const s of shots) {
-  const src = path.join(root, 'store', 'screenshots', s + '.png');
-  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(root, 'site', 'img', s + '.png'));
+for (const code of ['en', 'he']) {
+  for (const s of shots) fs.copyFileSync(path.join(root, 'store', 'screenshots', code, s + '.png'), path.join(root, 'site', 'img', `${code}-${s}.png`));
 }
 
 for (const k of ['en', 'he']) {
@@ -130,14 +137,14 @@ for (const k of ['en', 'he']) {
   write(dir + 'index.html', head(t, t.title, t.desc) + `<section class="hero"><div class="wrap"><h1>${t.hero[0]}</h1><p>${t.hero[1]}</p>
 <a class="btn" href="https://chromewebstore.google.com/detail/wikilume-%E2%80%93-clean-wikipedi/ijfhflgjhfnjfcjhcbfhgedpmgkikdlj">${t.cta[0]}</a><a class="btn ghost" href="#features">${t.cta[1]}</a></div></section>
 <div class="wrap">
-<img class="shot" src="${t.pre}img/${k === 'he' ? '3-hebrew-rtl' : '1-reader-light'}.png" width="1280" height="800" alt="${t.title}">
+<img class="shot" src="${t.pre}img/${k}-1-reader.png" width="1280" height="800" alt="${t.title}">
 <h2 id="features">${t.featH}</h2>
 <div class="grid">
 ${t.feats.map(([h, d]) => `<div class="card"><h3>${h}</h3><p>${d}</p></div>`).join('\n')}
 </div>
 <h2>${t.shotsH}</h2>
 <div class="gallery">
-${shots.map((s, i) => `<figure><img class="shot" loading="lazy" src="${t.pre}img/${s}.png" width="1280" height="800" alt="${t.caps[i]}"><figcaption>${t.caps[i]}</figcaption></figure>`).join('\n')}
+${shots.map((s, i) => `<figure><img class="shot" loading="lazy" src="${t.pre}img/${k}-${s}.png" width="1280" height="800" alt="${t.caps[i]}"><figcaption>${t.caps[i]}</figcaption></figure>`).join('\n')}
 </div>
 <h2>${t.privH}</h2>
 <p>${t.priv1} <a href="${t.priv}">${t.priv2}</a></p>
