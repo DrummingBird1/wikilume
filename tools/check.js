@@ -3,6 +3,7 @@
 //  2. manifest.json is valid MV3 and every file it (and the popup) references exists
 //  3. package.json and manifest.json agree on the version
 //  4. no machine-specific paths in tracked-style files (the repo may be public, see AGENTS.md)
+//  5-7. icons and strings in use exist, everything that ships is in git, and site/ matches its generator
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -116,6 +117,14 @@ const ls = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-stan
 if (ls.status === 0) {
   const known = new Set(ls.stdout.split('\n'));
   for (const f of all.filter((x) => /^(src|popup|library|icons|_locales)\//.test(x))) if (!known.has(f)) fail(`${f} ships but git ignores it (see .gitignore)`);
+}
+
+// 7. the project site is exactly what its generator makes, and every page names its maker
+const site = spawnSync(process.execPath, [path.join(root, 'tools', 'build-site.js'), '--check'], { encoding: 'utf8' });
+if (site.status !== 0) fail(`site/ differs from tools/build-site.js: change the script, then run "npm run site"\n${site.stderr.trim()}`);
+for (const f of all.filter((x) => /^site\/.*\.html$/.test(x))) {
+  const link = f.startsWith('site/he/') ? 'https://solvaris-website.pages.dev/he/' : 'https://solvaris-website.pages.dev';
+  if (!/<footer>.*Solvaris.*<\/footer>/.test(read(f)) || !read(f).includes(`<a href="${link}">`)) fail(`${f} lacks the "Made by Solvaris" line in its footer`);
 }
 
 if (problems.length) {

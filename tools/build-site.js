@@ -1,14 +1,26 @@
 // Generates the static project site in site/ (English at the root, Hebrew in site/he/). No dependencies.
-// Run: node tools/build-site.js. Placeholders in [[DOUBLE_BRACKETS]] must be replaced before publishing (npm run check-store lists them).
+// Run: node tools/build-site.js. Never edit the pages in site/ by hand: the next run would undo it. With --check nothing is written and
+// the exit code is 1 when a page or picture differs from what this script makes (npm run check does that).
+// Placeholders in [[DOUBLE_BRACKETS]] must be replaced before publishing (npm run check-store lists them).
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const write = (rel, text) => {
-  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-  fs.writeFileSync(path.join(root, rel), text);
+const checking = process.argv.includes('--check');
+const stale = [];
+const put = (rel, data) => {
+  const file = path.join(root, rel);
+  if (checking) {
+    const text = (b) => String(b).replace(/\r\n/g, '\n'); // git may check text out with Windows line ends
+    const same = fs.existsSync(file) && (Buffer.isBuffer(data) ? data.equals(fs.readFileSync(file)) : text(data) === text(fs.readFileSync(file)));
+    if (!same) stale.push(rel);
+    return;
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, data);
 };
+const copy = (from, rel) => put(rel, fs.readFileSync(path.join(root, from)));
 
 const L = {
   en: {
@@ -38,6 +50,7 @@ const L = {
     priv1: 'No account, no analytics, no ads, no remote code. The only network traffic goes to Wikimedia\'s own servers. Bookmarks and reading history stay in your browser. The only permission is "storage".',
     priv2: 'Read the privacy policy',
     foot: 'WikiLume is an independent project. It is not affiliated with or endorsed by the Wikimedia Foundation. Wikipedia is a trademark of the Wikimedia Foundation. Article text is available under CC BY-SA 4.0 and every page links to the source article and its history.',
+    by: 'Made by Solvaris · <a href="https://solvaris-website.pages.dev">More games, extensions and tools</a>',
   },
   he: {
     dir: 'rtl', lang: 'he', pre: '../', other: ['../', 'English'], priv: 'privacy.html', home: './',
@@ -66,6 +79,7 @@ const L = {
     priv1: 'בלי חשבון, בלי אנליטיקה, בלי פרסומות ובלי קוד מרוחק. התעבורה היחידה היא לשרתים של ויקימדיה עצמה. הסימניות והיסטוריית הקריאה נשארות בדפדפן. ההרשאה היחידה היא "storage".',
     priv2: 'מדיניות הפרטיות',
     foot: 'WikiLume הוא פרויקט עצמאי. הוא אינו קשור לקרן ויקימדיה ואינו מאושר על ידה. Wikipedia הוא סימן מסחרי של קרן ויקימדיה. טקסט הערכים זמין ברישיון CC BY-SA 4.0, ובכל עמוד יש קישור לערך המקורי ולהיסטוריית העריכות שלו.',
+    by: 'נוצר על ידי Solvaris · <a href="https://solvaris-website.pages.dev/he/">עוד משחקים, תוספים וכלים</a>',
   },
 };
 
@@ -120,23 +134,22 @@ const head = (t, title, desc) => `<!doctype html>
 <div class="wrap"><header class="top"><a class="brand" href="${t.home}"><img src="${t.pre}img/icon.png" alt="">WikiLume</a>
 <nav><a href="${t.home}#features">${t.nav[0]}</a><a href="${t.priv}">${t.nav[1]}</a><a href="${t.other[0]}" hreflang="${t.lang === 'en' ? 'he' : 'en'}">${t.other[1]}</a></nav></header></div>
 `;
-const foot = (t) => `<footer><div class="wrap">${t.foot}</div></footer>
+const foot = (t) => `<footer><div class="wrap">${t.foot}<br>${t.by}</div></footer>
 </body>
 </html>
 `;
 
 // the files in site/img are copies of the icon and the store screenshots
-fs.mkdirSync(path.join(root, 'site', 'img'), { recursive: true });
-fs.copyFileSync(path.join(root, 'icons', 'icon128.png'), path.join(root, 'site', 'img', 'icon.png'));
+copy('icons/icon128.png', 'site/img/icon.png');
 for (const code of ['en', 'he']) {
-  for (const s of shots) fs.copyFileSync(path.join(root, 'store', 'screenshots', code, s + '.png'), path.join(root, 'site', 'img', `${code}-${s}.png`));
+  for (const s of shots) copy(`store/screenshots/${code}/${s}.png`, `site/img/${code}-${s}.png`);
 }
 
 for (const k of ['en', 'he']) {
   const t = L[k];
   const p = P[k];
   const dir = k === 'en' ? 'site/' : 'site/he/';
-  write(dir + 'index.html', head(t, t.title, t.desc) + `<section class="hero"><div class="wrap"><h1>${t.hero[0]}</h1><p>${t.hero[1]}</p>
+  put(dir + 'index.html', head(t, t.title, t.desc) + `<section class="hero"><div class="wrap"><h1>${t.hero[0]}</h1><p>${t.hero[1]}</p>
 <a class="btn" href="https://chromewebstore.google.com/detail/wikilume-%E2%80%93-clean-wikipedi/ijfhflgjhfnjfcjhcbfhgedpmgkikdlj">${t.cta[0]}</a><a class="btn ghost" href="#features">${t.cta[1]}</a></div></section>
 <div class="wrap">
 <img class="shot" src="${t.pre}img/${k}-1-reader.png" width="1280" height="800" alt="${t.title}">
@@ -152,9 +165,13 @@ ${shots.map((s, i) => `<figure><img class="shot" loading="lazy" src="${t.pre}img
 <p>${t.priv1} <a href="${t.priv}">${t.priv2}</a></p>
 </div>
 ` + foot(t));
-  write(dir + 'privacy.html', head(t, p.title, p.title) + `<main class="wrap doc"><h1>${p.h1}</h1><p>${p.upd}</p>
+  put(dir + 'privacy.html', head(t, p.title, p.title) + `<main class="wrap doc"><h1>${p.h1}</h1><p>${p.upd}</p>
 ${p.sections.map(([h, b]) => `<h2>${h}</h2>\n${b}`).join('\n')}
 </main>
 ` + foot(t));
 }
-console.log('site written');
+if (stale.length) {
+  console.error(stale.join('\n'));
+  process.exit(1);
+}
+console.log(checking ? 'site is up to date' : 'site written');
