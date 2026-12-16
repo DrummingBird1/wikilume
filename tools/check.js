@@ -65,8 +65,8 @@ if (manifest) {
     }
   }
 
-  const popup = (manifest.action || {}).default_popup;
-  if (popup && exists(popup)) {
+  for (const popup of [(manifest.action || {}).default_popup, 'library/library.html']) {
+    if (!popup || !exists(popup)) { fail(`missing page: ${popup}`); continue; }
     const dir = path.posix.dirname(popup);
     for (const m of read(popup).matchAll(/(?:src|href)="([^"#?]+)"/g)) {
       if (/^(https?:|data:|\/\/)/.test(m[1])) fail(`${popup} loads a remote resource: ${m[1]}`);
@@ -97,11 +97,19 @@ const shipped = js.filter((f) => /^(src|popup|library)\//.test(f));
 const code = new Map(shipped.map((f) => [f, read(f)]));
 const iconNames = new Set([...read('src/content.js').split('const ICONS = {')[1].split('\n  };')[0].matchAll(/^ {4}(\w+): '/gm)].map((m) => m[1]));
 require('../src/i18n.js');
+for (const [c] of globalThis.WF.UI_LANGS) require(`../src/strings/${c}.js`);
+const used = new Set();
+const mentioned = new Set(); // labels that reach t() through a variable
 for (const [f, text] of code) {
+  if (f.startsWith('src/strings/')) continue;
   if (/\.(innerHTML|outerHTML)\b|insertAdjacentHTML/.test(text)) fail(`${f} writes HTML; build elements instead`);
   if (f === 'src/content.js') for (const m of text.matchAll(/\b(?:icon|menuWithPopover)\('(\w+)'/g)) if (!iconNames.has(m[1])) fail(`${f} uses an icon that does not exist: ${m[1]}`);
+  for (const m of text.matchAll(/\bt\('(\w+)'/g)) used.add(m[1]);
+  for (const m of text.matchAll(/'(\w+)'/g)) mentioned.add(m[1]);
   for (const m of text.matchAll(/\bt\('(\w+)'/g)) if (globalThis.WF.STRINGS.en[m[1]] == null) fail(`${f} uses a string that does not exist: ${m[1]}`);
 }
+
+for (const k of Object.keys(globalThis.WF.STRINGS.en)) if (!used.has(k) && !mentioned.has(k)) fail(`string "${k}" is never used`);
 
 if (problems.length) {
   console.error(`\ncheck FAILED (${problems.length}):`);

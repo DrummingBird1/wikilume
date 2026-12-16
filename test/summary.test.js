@@ -29,12 +29,6 @@ test('articleText adds headings and respects the size limit', () => {
   assert.ok(S.articleText(blocks, 40).length <= 40);
 });
 
-test('leadSummary takes the first sentences of the lead, or of the article if there is no lead', () => {
-  assert.equal(S.leadSummary(blocks, 2), 'Ada Example was a fictional mathematician. She wrote notes.');
-  assert.equal(S.leadSummary([{ text: 'Only section. Second one. Third.', section: 'X' }], 2), 'Only section. Second one.');
-  assert.equal(S.leadSummary([], 3), '');
-});
-
 test('mdToItems strips markdown and never keeps markup', () => {
   const items = S.mdToItems('# Title\n* **First** point\n- second `point`\n1. third\n\nplain line');
   assert.deepEqual(items.map((i) => i.text), ['Title', 'First point', 'second point', 'third', 'plain line']);

@@ -2,7 +2,7 @@
    Storage: one chrome.storage.local key per bookmark ("bm:<host>|<Title>"), so saving from two tabs at once never
    overwrites each other and there is no size cap beyond the browser's local quota (10 MB, tens of thousands of entries).
    Falls back to localStorage / memory when chrome.storage is missing (plain-page testing, unit tests).
-   Shared by the content script and the toolbar popup. */
+   Shared by the content script, the toolbar popup and the library page. */
 (function (global) {
   'use strict';
 
@@ -94,13 +94,14 @@
       if (!THUMB_RE.test(thumb)) thumb = '';
     }
     const added = Number(raw.added);
-    return {
+    const lists = Array.isArray(raw.lists) ? Array.from(new Set(raw.lists.map((l) => clip(l, 40)).filter(Boolean))).slice(0, 20) : [];
+    return Object.assign({
       host, key,
       title: clip(raw.title || key.replace(/_/g, ' '), 200),
       desc: clip(raw.desc, 300),
       thumb,
       added: Number.isFinite(added) && added > 0 ? added : Date.now(),
-    };
+    }, lists.length ? { lists } : {}); // entries without lists look exactly as they did in version 1
   }
 
   const urlFor = (e) => 'https://' + e.host + '/wiki/' + encodeURIComponent(e.key);
@@ -126,8 +127,19 @@
 
   const remove = (id) => store.remove(id);
 
+  /** Put a saved article on a list ('later' is "read later") or take it off. Reads the stored entry first, so nothing else changes. */
+  async function setList(id, name, on) {
+    const row = (await store.all()).find(([k]) => k === id);
+    const e = row && toEntry(row[1], false);
+    if (!e) return;
+    const lists = new Set(e.lists || []);
+    on ? lists.add(name) : lists.delete(name);
+    await store.set({ [id]: toEntry(Object.assign({}, e, { lists: Array.from(lists) }), false) });
+  }
+  const onList = (e, name) => (e.lists || []).includes(name);
+
   function exportJSON(entries) {
-    return JSON.stringify({ app: 'WikiLume', version: 1, exported: new Date().toISOString(), bookmarks: entries.map(({ host, key, title, desc, thumb, added }) => ({ host, key, title, desc, thumb, added })) }, null, 2);
+    return JSON.stringify({ app: 'WikiLume', version: 2, exported: new Date().toISOString(), bookmarks: entries }, null, 2);
   }
 
   /** Merge a previously exported file. Existing bookmarks are kept; the file is untrusted, so every entry is re-validated. */
@@ -153,8 +165,8 @@
 
   /* ------------------------------------------------------------------ small DOM helpers (page + popup) */
 
-  function download(filename, text) {
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  function download(filename, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type: type || 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
@@ -183,9 +195,9 @@
     });
   }
 
-  const matches = (e, q) => !q || (e.title + ' ' + e.desc + ' ' + e.host).toLowerCase().includes(q.toLowerCase());
+  const matches = (e, q) => !q || (e.title + ' ' + (e.desc || '') + ' ' + e.host).toLowerCase().includes(q.toLowerCase());
 
-  /** Fill `container` (a <ul>) with the bookmark rows. opts: { t, onRemove(entry), newTab } */
+  /** Fill `container` (a <ul>) with the bookmark rows. opts: { t, onRemove(entry), newTab, extra(entry) → one more control } */
   function renderList(container, entries, opts) {
     container.replaceChildren();
     for (const e of entries) {
@@ -226,11 +238,11 @@
       rm.setAttribute('aria-label', opts.t('bmRemove') + ': ' + e.title);
       rm.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); opts.onRemove(e); });
 
-      li.append(a, rm);
+      li.append(a, ...(opts.extra ? [opts.extra(e)] : []), rm);
       container.append(li);
     }
   }
 
   global.WF = global.WF || {};
-  global.WF.bookmarks = { idFor, idOf, urlFor, toEntry, list, has, add, remove, onChange, exportJSON, importJSON, download, pickFile, matches, renderList };
+  global.WF.bookmarks = { idFor, idOf, urlFor, toEntry, list, has, add, remove, setList, onList, onChange, exportJSON, importJSON, download, pickFile, matches, renderList };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

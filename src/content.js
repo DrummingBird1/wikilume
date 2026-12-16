@@ -53,6 +53,11 @@
     expand: '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/>',
     copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+    play: '<path d="m6 4 14 8-14 8z"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    quote: '<path d="M9 7H5a1 1 0 0 0-1 1v5h5V7Zm0 6c0 2-1 4-4 4"/><path d="M20 7h-4a1 1 0 0 0-1 1v5h5V7Zm0 6c0 2-1 4-4 4"/>',
+    library: '<path d="M4 4v16M9 4v16M14 4.5l5 15"/>',
     book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
@@ -90,6 +95,16 @@
     document.readyState !== 'loading'
       ? Promise.resolve()
       : new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
+
+  const motion = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+
+  /** Scroll to where `top()` says. Long smooth scrolls take seconds and are dropped half way when the layout changes under them, so a far
+      target is approached in one step and only the last bit is animated. */
+  function travel(top) {
+    const far = top() - window.scrollY;
+    if (Math.abs(far) > innerHeight * 1.5) window.scrollTo({ top: top() - Math.sign(far) * innerHeight * 0.4, behavior: 'instant' });
+    window.scrollTo({ top: top(), behavior: motion() });
+  }
 
   const debounce = (fn, ms) => {
     let id;
@@ -165,6 +180,20 @@
     if (!native && built) document.querySelectorAll('#wf-root .wf-article, #wf-root .wf-aside').forEach(markInverted);
   }
 
+  /** Wikipedia's modules bring style sheets of their own after the page is up: look at the colours again when that happens. */
+  function watchStyleSheets() {
+    const again = debounce(() => {
+      repairedFor = '';
+      applyDisplay();
+    }, 700);
+    const mo = new MutationObserver((list) => {
+      if (list.some((m) => [...m.addedNodes].some((n) => /^(STYLE|LINK)$/.test(n.nodeName)))) again();
+    });
+    mo.observe(document.head, { childList: true });
+    window.addEventListener('load', again, { once: true });
+    setTimeout(() => mo.disconnect(), 60000);
+  }
+
   let undoRepair = null;
   let repairedFor = '';
   function repairColours(theme) {
@@ -197,17 +226,23 @@
     const theme = resolvedTheme();
     html.dataset.wfTheme = theme;
     applyWikiColours(theme);
+    if (places) places.settle();
     if (classWatch) classWatch.takeRecords(); // our own change is not news
     repairColours(theme);
     html.dataset.wfFont = settings.font;
     html.dataset.wfWidth = settings.width;
     html.dataset.wfCover = settings.cover === false ? 'off' : 'on';
+    html.dataset.wfLine = settings.line;
+    html.classList.toggle('wf-justify', !!settings.justify);
+    html.classList.toggle('wf-focus', !!settings.focus);
+    html.classList.toggle('wf-no-navboxes', settings.navboxes === false);
     html.style.setProperty('--wf-fs', settings.size + 'px');
     if (ui.themeBtn) ui.themeBtn.replaceChildren(icon(TH.isDark(theme) ? 'sun' : 'moon'));
   }
 
   function release() {
-    html.classList.remove('wf-pending', 'wf-on');
+    html.classList.remove('wf-pending', 'wf-on', 'wf-justify', 'wf-focus', 'wf-no-navboxes');
+    delete html.dataset.wfLine;
     if (classWatch) {
       classWatch.disconnect();
       classWatch = null;
@@ -470,7 +505,9 @@
     ui.root = root;
 
     /* ---- header ---- */
-    root.append(buildHeader(title));
+    const skip = h('a', 'wf-skip', t('skipToArticle'));
+    skip.href = '#wf-article';
+    root.append(skip, buildHeader(title));
 
     /* ---- layout ---- */
     const layout = h('div', 'wf-layout');
@@ -492,7 +529,8 @@
       aside = h('aside', 'wf-aside');
       const toggle = h('button', 'wf-aside-toggle', h('span', null, t('quickFacts')), icon('chevron'));
       toggle.type = 'button';
-      toggle.addEventListener('click', () => aside.classList.toggle('open'));
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(aside.classList.toggle('open'))));
       const abody = h('div', 'wf-aside-body');
       aside.append(toggle, abody);
       layout.append(aside);
@@ -501,6 +539,8 @@
     }
 
     const article = h('article', 'wf-article');
+    article.id = 'wf-article';
+    article.tabIndex = -1;
     layout.append(article);
 
     const footer = h('footer', 'wf-footer');
@@ -510,7 +550,7 @@
     top.type = 'button';
     top.title = t('backToTop');
     top.setAttribute('aria-label', t('backToTop'));
-    top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    top.addEventListener('click', () => travel(() => 0));
     root.append(top);
     ui.top = top;
 
@@ -549,6 +589,7 @@
     wireKeys();
     BM.onChange(refreshBookmarkChip);
     refreshBookmarkChip();
+    part('place in the text', wirePlaces);
     wireHistory();
     wireLightbox();
     scheduleTimeline();
@@ -556,6 +597,7 @@
 
     part('wide content', () => ui.wide && ui.wide.start());
     part('pictures', markPictures);
+    part('late style sheets', watchStyleSheets);
     part('formulas', wireFormulas);
     keepHashInPlace();
     return true;
@@ -635,10 +677,12 @@
   }
 
   function closePops() {
-    document.querySelectorAll('#wf-root .wf-pop').forEach((p) => {
-      p.hidden = true;
+    document.querySelectorAll('#wf-root .wf-pop:not([hidden])').forEach((p) => {
       const b = p.parentElement && p.parentElement.querySelector('.wf-btn');
+      const inside = p.contains(document.activeElement);
+      p.hidden = true;
       if (b) b.setAttribute('aria-expanded', 'false');
+      if (b && inside) b.focus({ preventScroll: true });
     });
   }
 
@@ -651,7 +695,9 @@
     menuBtn.type = 'button';
     menuBtn.title = t('contents');
     menuBtn.setAttribute('aria-label', t('contents'));
+    menuBtn.setAttribute('aria-expanded', 'false');
     menuBtn.addEventListener('click', () => toggleDrawer());
+    ui.menuBtn = menuBtn;
     inner.append(menuBtn);
 
     const brand = h('a', 'wf-brand', logo(), h('span', null, t('brand')));
@@ -817,7 +863,12 @@
     input.autocomplete = 'off';
     input.spellcheck = false;
     const list = h('ul', 'wf-suggest');
+    list.id = 'wf-suggest';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', t('search'));
     list.hidden = true;
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('aria-autocomplete', 'list');
     wrap.append(icon('search'), input, list, buildSearchLangMenu());
     ui.search = input;
 
@@ -833,7 +884,14 @@
     const goSearch = (q) => {
       location.href = location.origin + '/w/index.php?title=Special%3ASearch&go=Go&search=' + encodeURIComponent(q);
     };
-    const mark = () => items().forEach((a, i) => a.classList.toggle('sel', i === sel));
+    const mark = () => {
+      items().forEach((a, i) => {
+        a.classList.toggle('sel', i === sel);
+        a.setAttribute('aria-selected', String(i === sel));
+      });
+      if (sel >= 0) input.setAttribute('aria-activedescendant', 'wf-option-' + sel);
+      else input.removeAttribute('aria-activedescendant');
+    };
 
     const run = debounce(async (q) => {
       const my = ++token;
@@ -864,7 +922,13 @@
       gi.style.justifyContent = 'center';
       q2.append(gi, h('div', 'wf-st', h('b', null, t('searchGo', { q }))));
       list.append(h('li', null, q2));
+      items().forEach((a, i) => {
+        a.id = 'wf-option-' + i;
+        a.setAttribute('role', 'option');
+        a.parentElement.setAttribute('role', 'presentation');
+      });
       sel = -1;
+      mark();
       list.hidden = false;
       input.setAttribute('aria-expanded', 'true');
     }, 140);
@@ -912,7 +976,9 @@
   function seg(options, key, labelKey) {
     const row = h('div', 'wf-row');
     row.append(h('span', 'wf-label', t(labelKey)));
-    const box = h('div', 'wf-seg');
+    const box = h('div', 'wf-seg' + (options.length > 4 ? ' wf-seg-3' : ''));
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', t(labelKey));
     const btns = options.map(([val, label]) => {
       const b = h('button', null, t(label));
       b.type = 'button';
@@ -925,7 +991,7 @@
     return row;
   }
 
-  const uiDir = () => (uiLang === 'he' ? 'rtl' : 'ltr');
+  const uiDir = () => WF.dirOf(uiLang);
 
   function buildSettings() {
     // The popover keeps the page direction (so it opens towards the screen); its content follows the interface language.
@@ -934,7 +1000,7 @@
     pop.dir = uiDir();
     outer.append(pop);
     pop.append(
-      seg([['auto', 'themeAuto'], ['light', 'themeLight'], ['sepia', 'themeSepia'], ['dark', 'themeDark']], 'theme', 'theme'),
+      seg([['auto', 'themeAuto'], ['light', 'themeLight'], ['sepia', 'themeSepia'], ['dark', 'themeDark'], ['black', 'themeBlack'], ['wiki', 'themeWiki']], 'theme', 'theme'),
       seg([['serif', 'fontSerif'], ['sans', 'fontSans']], 'font', 'font')
     );
 
@@ -945,6 +1011,7 @@
     range.min = '14';
     range.max = '28';
     range.step = '1';
+    range.setAttribute('aria-label', t('textSize'));
     const out = h('span');
     range.addEventListener('input', () => {
       out.textContent = range.value + 'px';
@@ -958,8 +1025,9 @@
     pop.append(sizeRow);
 
     pop.append(seg([['narrow', 'widthNarrow'], ['medium', 'widthMedium'], ['wide', 'widthWide']], 'width', 'width'));
+    pop.append(seg([['compact', 'lineCompact'], ['normal', 'lineNormal'], ['relaxed', 'lineRelaxed']], 'line', 'line'));
 
-    for (const key of ['previews', 'cover']) {
+    for (const key of ['previews', 'cover', 'navboxes', 'justify', 'focus', 'keys']) {
       const swRow = h('div', 'wf-row');
       const sw = h('label', 'wf-switch', h('span', null, t(key)));
       const cb = h('input');
@@ -967,14 +1035,15 @@
       cb.addEventListener('change', () => update({ [key]: cb.checked }));
       sw.append(cb);
       swRow.append(sw);
-      syncFns.push(() => (cb.checked = settings[key] !== false));
+      syncFns.push(() => (cb.checked = !!settings[key]));
       pop.append(swRow);
     }
 
     const langRow = h('div', 'wf-row');
     langRow.append(h('span', 'wf-label', t('uiLanguage')));
     const sel = h('select');
-    [['auto', t('langAuto')], ['en', 'English'], ['he', 'עברית']].forEach(([v, l]) => {
+    sel.setAttribute('aria-label', t('uiLanguage'));
+    [['auto', t('langAuto')], ...WF.UI_LANGS].forEach(([v, l]) => {
       const o = h('option', null, l);
       o.value = v;
       sel.append(o);
@@ -987,14 +1056,7 @@
     const links = h('div', 'wf-link-row');
     const orig = h('button', null, icon('external'), t('original'));
     orig.type = 'button';
-    orig.addEventListener('click', () => {
-      try {
-        sessionStorage.setItem(BYPASS_KEY, '1');
-      } catch (e) {
-        /* ignore */
-      }
-      location.reload();
-    });
+    orig.addEventListener('click', goOriginal);
     const print = h('button', null, icon('printer'), t('print'));
     print.type = 'button';
     print.addEventListener('click', () => {
@@ -1004,7 +1066,13 @@
     const off = h('button', null, icon('power'), t('disable'));
     off.type = 'button';
     off.addEventListener('click', () => update({ enabled: false }));
-    links.append(print, orig, off);
+    const reset = h('button', null, icon('undo'), t('resetSettings'));
+    reset.type = 'button';
+    reset.addEventListener('click', () => {
+      const keep = ['enabled', 'uiLang', 'searchLangs', 'history', 'voice', 'rate'];
+      update(Object.fromEntries(Object.entries(WF.DEFAULTS).filter(([k]) => !keep.includes(k))));
+    });
+    links.append(print, orig, reset, off);
     pop.append(links);
 
     syncControls();
@@ -1056,7 +1124,20 @@
     importBtn.type = 'button';
     foot.append(exportBtn, importBtn);
     const msg = h('p', 'wf-bm-msg');
-    box.append(head, input, list, empty, foot, msg);
+    msg.setAttribute('role', 'status');
+    const later = h('button', 'wf-bm-later', icon('clock'), t('readLater'));
+    later.type = 'button';
+    later.addEventListener('click', async () => {
+      const id = BM.idFor(pageBm.host, pageBm.key);
+      const e = all.find((x) => BM.idOf(x) === id);
+      if (!e) await toggleBookmark();
+      await BM.setList(id, 'later', !(e && BM.onList(e, 'later')));
+    });
+    const lib = h('button', null, icon('library'), t('openLibrary'));
+    lib.type = 'button';
+    lib.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'wf-library' }));
+    const top = h('div', 'wf-bm-foot wf-bm-top', later, lib);
+    box.append(head, top, input, list, empty, foot, msg);
 
     let all = [];
     const render = async () => {
@@ -1069,6 +1150,8 @@
       exportBtn.disabled = !all.length;
       empty.hidden = !!shown.length;
       empty.textContent = all.length ? t('noResults') : t('bmEmpty');
+      const here = pageBm && all.find((x) => BM.idOf(x) === BM.idFor(pageBm.host, pageBm.key));
+      later.setAttribute('aria-pressed', String(!!here && BM.onList(here, 'later')));
     };
     input.addEventListener('input', render);
     exportBtn.addEventListener('click', () => {
@@ -1118,6 +1201,20 @@
     meta.append(ui.edited);
     text.append(meta);
 
+    part('status row', () => {
+      const row = h('div', 'wf-status');
+      const marks = document.querySelector(WIKI.SEL.indicators) && document.querySelector('.mw-indicators');
+      if (marks) row.append(marks); // Wikipedia's own element: good-article star, protection lock, coordinates, spoken version
+      for (const [sel, key] of [[WIKI.SEL.talk, 'talk'], [WIKI.SEL.watch, document.querySelector('#ca-unwatch') ? 'unwatch' : 'watch']]) {
+        const a = document.querySelector(sel);
+        if (!a) continue;
+        const link = h('a', null, t(key));
+        link.href = a.href;
+        row.append(link);
+      }
+      if (row.childNodes.length) text.append(row);
+    });
+
     const actions = h('div', 'wf-actions');
     ui.actions = actions;
     const bm = h('button', 'wf-chip wf-bm-chip', icon('bookmark'), h('span', null, t('save')));
@@ -1126,7 +1223,7 @@
     bm.addEventListener('click', toggleBookmark);
     actions.append(bm);
     ui.bmChip = bm;
-    const sum = h('button', 'wf-chip wf-sum-chip', icon('sparkles'), h('span', null, t('summary')));
+    const sum = h('button', 'wf-chip wf-sum-chip', icon('sparkles'), h('span', null, t('keyPoints')));
     sum.type = 'button';
     sum.setAttribute('aria-expanded', 'false');
     sum.addEventListener('click', toggleSummary);
@@ -1162,7 +1259,7 @@
   const TL = WF.timeline;
   let blocksCache = null;
   let tlEvents = [];
-  const panels = { sum: null, tl: null, sumDone: false, sumRunning: false };
+  const panels = { sum: null, tl: null };
 
   function getBlocks() {
     if (!blocksCache) {
@@ -1194,89 +1291,98 @@
     p.chip.classList.toggle('on', open);
   }
 
-  /* ---- summary (Chrome's on-device AI when present, the article's own opening otherwise) ---- */
+  /* ---- key points: the article's own sentences, in every language and browser; on request a summary by the browser's on-device AI ---- */
+
+  const KP = WF.keypoints;
 
   function toggleSummary() {
-    if (!panels.sum) panels.sum = makePanel('wf-sum', 'sparkles', t('summary'), ui.sumChip);
-    const open = panels.sum.el.hidden;
-    setPanel(panels.sum, open);
-    if (open && !panels.sumDone && !panels.sumRunning) runSummary(panels.sum);
+    if (!panels.sum) {
+      panels.sum = makePanel('wf-sum', 'sparkles', t('keyPoints'), ui.sumChip);
+      buildKeyPoints(panels.sum);
+    }
+    setPanel(panels.sum, panels.sum.el.hidden);
   }
 
-  function renderItems(out, items) {
-    out.replaceChildren();
-    let ul = null;
-    for (const it of items) {
-      if (it.bullet) {
-        if (!ul) { ul = h('ul'); out.append(ul); }
-        ul.append(h('li', null, it.text));
-      } else {
-        ul = null;
-        out.append(h('p', null, it.text));
-      }
-    }
+  /** "where it says so": jump to the sentence a point comes from. */
+  function sourceButton(src, label) {
+    if (!src || !src.el) return null;
+    const b = h('button', 'wf-src', icon('quote'), h('span', null, label || src.section || t('intro')));
+    b.type = 'button';
+    b.title = t('whereItSays');
+    b.setAttribute('aria-label', t('whereItSays') + ': ' + (src.section || t('intro')));
+    b.addEventListener('click', () => jumpTo(src.el));
+    return b;
   }
 
-  /** What we show when the on-device model can't be used: the article's own opening, plus a short explanation. */
-  function summaryFallback(p, msg) {
-    p.body.replaceChildren(h('p', 'wf-panel-msg', msg), h('h4', null, t('leadHeading')), h('p', 'wf-lead', SUM.leadSummary(getBlocks(), 3) || '—'));
-    panels.sumDone = true;
-  }
-
-  async function runSummary(p) {
-    panels.sumRunning = true;
-    p.body.replaceChildren(h('p', 'wf-panel-status', t('summaryLoading')));
-    let chk;
-    try {
-      chk = await SUM.check(pageLang);
-    } catch (e) {
-      chk = { state: 'unavailable' };
-    }
-    if (!['available', 'downloadable', 'downloading'].includes(chk.state)) {
-      panels.sumRunning = false;
-      const noAnswer = chk.state === 'no-answer';
-      summaryFallback(p, t(noAnswer ? 'summaryFailed' : 'summaryUnsupported'));
-      if (noAnswer) panels.sumDone = false; // ask again the next time the panel is opened
-      return;
-    }
-    if (chk.state === 'downloadable') {
-      // The model is several GB: never download it without an explicit click (which also provides the user activation Chrome requires).
-      const go = h('button', 'wf-chip', icon('download'), t('summaryDownloadGo'));
-      go.type = 'button';
-      go.addEventListener('click', () => summarize(p, chk));
-      p.body.replaceChildren(h('p', 'wf-panel-msg', t('summaryDownloadAsk')), go);
-      panels.sumRunning = false;
-      return;
-    }
-    return summarize(p, chk);
-  }
-
-  async function summarize(p, chk) {
-    panels.sumRunning = true;
+  function buildKeyPoints(p) {
     const blocks = getBlocks();
+    const sections = [];
+    for (const b of blocks) if (b.section && !TL.SKIP_SECTIONS.test(b.section) && !sections.includes(b.section)) sections.push(b.section);
+
+    const list = h('ul', 'wf-kp');
+    const ai = h('div', 'wf-ai');
+    const note = h('p', 'wf-panel-note');
+    const render = (section) => {
+      const points = KP.pick(blocks, { title: pageBm ? pageBm.title : '', section, max: section == null ? 6 : 4 });
+      list.replaceChildren(...points.map((x) => h('li', null, h('span', null, x.text), sourceButton(x))));
+      note.textContent = t(points.length ? 'keyPointsNote' : 'keyPointsNone');
+      offerAi(ai, section);
+    };
+    if (sections.length > 1) {
+      const sel = h('select', 'wf-kp-scope', h('option', null, t('wholeArticle')), ...sections.map((x) => h('option', null, x)));
+      sel.setAttribute('aria-label', t('keyPoints'));
+      sel.addEventListener('change', () => render(sel.selectedIndex ? sections[sel.selectedIndex - 1] : undefined));
+      p.sub.append(sel);
+    }
+    p.body.append(list, note, ai);
+    render();
+  }
+
+  let aiRun = null; // cancels the AI summary of the previous scope
+
+  /** A button only where the browser really has the feature: not a word about it anywhere else. */
+  async function offerAi(box, section) {
+    if (aiRun) aiRun.abort();
+    const run = (aiRun = new AbortController());
+    box.replaceChildren();
+    const chk = await SUM.check(pageLang);
+    if (run.signal.aborted || !['available', 'downloadable', 'downloading'].includes(chk.state)) return;
+    const ready = chk.state === 'available';
+    const go = h('button', 'wf-chip', icon(ready ? 'sparkles' : 'download'), t(ready ? 'summaryGo' : 'summaryDownloadGo'));
+    go.type = 'button';
+    // The model is several GB: never download it without an explicit click (which also provides the user activation the browser requires).
+    go.addEventListener('click', () => summarize(box, chk, section, run.signal));
+    box.append(...(ready ? [go] : [h('p', 'wf-panel-msg', t('summaryDownloadAsk')), go]));
+  }
+
+  async function summarize(box, chk, section, signal) {
+    const blocks = getBlocks().filter((b) => section == null || b.section === section);
     const status = h('p', 'wf-panel-status', t('summaryLoading'));
-    const out = h('div', 'wf-sum-out');
-    const note = h('p', 'wf-panel-note', t('summaryNote'));
-    p.body.replaceChildren(status, out);
-    const fallback = (msg) => summaryFallback(p, msg);
+    status.setAttribute('role', 'status');
+    const out = h('ul', 'wf-kp wf-sum-out');
+    out.lang = chk.opts.outputLanguage;
+    out.dir = 'ltr'; // every language the model writes reads left to right
+    box.replaceChildren(status, out);
+    const show = (text, sources) =>
+      out.replaceChildren(...SUM.mdToItems(text).map((x) => h('li', null, h('span', null, x.text), sources && sourceButton(KP.source(x.text, blocks), t('whereItSays')))));
     try {
-      out.lang = chk.opts.outputLanguage;
-      out.dir = 'ltr';
       const text = await SUM.run(SUM.articleText(blocks, 24000), {
         opts: chk.opts,
         context: pageBm ? pageBm.title : '',
+        signal,
         onProgress: (f) => { status.hidden = false; status.textContent = t('summaryDownloading', { p: Math.round((f || 0) * 100) }); },
-        onChunk: (acc) => { status.hidden = true; renderItems(out, SUM.mdToItems(acc)); },
+        onChunk: (acc) => { status.hidden = true; show(acc); },
       });
-      if (!text.trim()) return fallback(t('summaryFailed'));
+      if (!text.trim()) throw new Error('empty');
       status.hidden = true;
-      p.body.append(note);
-      panels.sumDone = true;
+      show(text, chk.opts.outputLanguage === SUM.baseLang(pageLang));
+      box.append(h('p', 'wf-panel-note', t('summaryNote')));
     } catch (e) {
+      if (signal.aborted) return;
       console.warn('[WikiLume] summary failed', e);
-      fallback(t('summaryFailed'));
-    } finally {
-      panels.sumRunning = false;
+      out.remove();
+      status.hidden = false;
+      status.textContent = t('summaryFailed');
     }
   }
 
@@ -1313,12 +1419,32 @@
     else setTimeout(go, 300);
   }
 
+  let toastTimer = 0;
+  function toast(message) {
+    if (!ui.toast) {
+      ui.toast = h('div', 'wf-toast');
+      ui.toast.setAttribute('role', 'status');
+      ui.toast.dir = uiDir();
+      ui.root.append(ui.toast);
+    }
+    ui.toast.textContent = message;
+    ui.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 5000);
+  }
+
   function jumpTo(el) {
     if (!el || !el.isConnected) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    travel(() => {
+      const r = el.getBoundingClientRect();
+      return Math.max(0, window.scrollY + r.top - Math.max(HEAD_OFFSET, (innerHeight - r.height) / 2));
+    });
     el.classList.add('wf-flash');
     setTimeout(() => el.classList.remove('wf-flash'), 2200);
   }
+
+  const dateLabel = (ev) =>
+    ev.kind === 'decade' ? t('decade', { y: ev.year }) : ev.kind === 'range' ? ev.year + '–' + ev.end : ev.kind === 'bce' ? t('bce', { y: -ev.year }) : String(ev.year);
 
   function renderTimeline(p) {
     const events = WF.wikidata ? WF.wikidata.mergeEvents(tlEvents, wdEvents) : tlEvents;
@@ -1326,7 +1452,7 @@
     const ol = h('ol', 'wf-tl');
     for (const ev of events) {
       const wd = ev.source === 'wikidata';
-      const btn = h('button', null, h('span', 'wf-tl-year', String(ev.year)), h('span', 'wf-tl-text', wd ? t(ev.kind) : ev.text), wd ? h('small', 'wf-tl-sec', t('wdSource')) : ev.section ? h('small', 'wf-tl-sec', ev.section) : null);
+      const btn = h('button', null, h('span', 'wf-tl-year', dateLabel(ev)), h('span', 'wf-tl-text', wd ? t(ev.label) : ev.text), wd ? h('small', 'wf-tl-sec', t('wdSource')) : ev.section ? h('small', 'wf-tl-sec', ev.section) : null);
       btn.type = 'button';
       btn.addEventListener('click', () => jumpTo(ev.el));
       ol.append(h('li', 'wf-tl-item', btn));
@@ -1425,6 +1551,8 @@
     el.append(fig, lb.close, lb.left, lb.right);
     el.addEventListener('click', (e) => { if (e.target === el) closeLightbox(); });
     el.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+    el.setAttribute('aria-label', t('picture'));
+    trapFocus(el);
     ui.root.append(el);
     lb.el = el;
   }
@@ -1560,7 +1688,14 @@
       if (!a) return;
       if (a === introA) {
         e.preventDefault();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        travel(() => 0);
+      } else {
+        const item = items.find((x) => x.li.firstElementChild === a);
+        if (item && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+          e.preventDefault();
+          if (location.hash !== a.hash) history.pushState(null, '', a.hash);
+          travel(() => window.scrollY + item.el.getBoundingClientRect().top - HEAD_OFFSET);
+        }
       }
       closeDrawer();
     });
@@ -1574,15 +1709,34 @@
     if (!nav) return;
     if (nav.classList.contains('open')) return closeDrawer();
     nav.classList.add('open');
+    ui.menuBtn.setAttribute('aria-expanded', 'true');
     scrim = h('div', 'wf-scrim');
     scrim.addEventListener('click', closeDrawer);
     ui.root.append(scrim);
+    nav.querySelector('a').focus({ preventScroll: true });
   }
   function closeDrawer() {
+    if (!scrim) return;
     const nav = document.querySelector('#wf-root .wf-toc');
-    if (nav) nav.classList.remove('open');
-    if (scrim) scrim.remove();
+    const inside = nav.contains(document.activeElement);
+    nav.classList.remove('open');
+    scrim.remove();
     scrim = null;
+    ui.menuBtn.setAttribute('aria-expanded', 'false');
+    if (inside) ui.menuBtn.focus({ preventScroll: true });
+  }
+
+  /** Keep the Tab key inside an open dialog. */
+  function trapFocus(el) {
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const all = Array.from(el.querySelectorAll('a[href], button, input, select, [tabindex="0"]')).filter((x) => !x.hidden && !x.disabled && x.getClientRects().length);
+      if (!all.length) return;
+      const edge = e.shiftKey ? all[0] : all[all.length - 1];
+      if (document.activeElement !== edge && el.contains(document.activeElement) && document.activeElement !== el) return;
+      e.preventDefault();
+      all[e.shiftKey ? all.length - 1 : 0].focus();
+    });
   }
 
   /* ---------------------------------------------------------------- scroll: progress, scroll-spy, back-to-top */
@@ -1635,37 +1789,87 @@
     frame();
   }
 
+  /* ---- the reader's place in the text (src/anchor.js), measured and found again ---- */
+
+  let places = null;
+
+  function wirePlaces() {
+    let blocks = null;
+    const getPlaces = () => blocks || (blocks = WF.anchor.collect(ui.root.querySelector('.wf-article')));
+    const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+    const pctNow = () => (maxScroll() > 0 ? WF.history.clampPct((window.scrollY / maxScroll()) * 100) : 0);
+
+    /** The block under the header line: the blocks run down the page, so a binary search needs only a dozen measurements. */
+    const placeNow = () => {
+      const all = getPlaces();
+      let lo = 0;
+      let hi = all.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (all[mid].el.getBoundingClientRect().bottom > HEAD_OFFSET) hi = mid;
+        else lo = mid + 1;
+      }
+      if (!all[lo]) return null;
+      const r = all[lo].el.getBoundingClientRect();
+      return WF.anchor.describe(all, lo, r.height ? (HEAD_OFFSET - r.top) / r.height : 0);
+    };
+    /** Where a saved record points today, as a scroll position. Records from before 2.0 know only the percentage. */
+    const positionOf = (rec) => {
+      const hit = rec.anchor && WF.anchor.locate(getPlaces(), rec.anchor);
+      if (!hit) return (maxScroll() * rec.pct) / 100;
+      const r = getPlaces()[hit.i].el.getBoundingClientRect();
+      return Math.max(0, window.scrollY + r.top + r.height * hit.f - HEAD_OFFSET);
+    };
+    places = { placeNow, positionOf, maxScroll, pctNow };
+
+    // A new window width, font or size moves every line: put the paragraph being read back under the header.
+    let here = null;
+    const remember = debounce(() => {
+      here = window.scrollY > 40 ? placeNow() : null;
+    }, 150);
+    window.addEventListener('scroll', remember, { passive: true });
+    const article = ui.root.querySelector('.wf-article');
+    let shape = '';
+    const shapeNow = () => article.clientWidth + '|' + getComputedStyle(article).font + getComputedStyle(article).lineHeight;
+    shape = shapeNow();
+    places.settle = () => {
+      const now = shapeNow();
+      if (now === shape) return;
+      shape = now;
+      if (here && !printing && !(ui.wide && ui.wide.isOpen())) window.scrollTo({ top: positionOf({ anchor: here, pct: pctNow() }), behavior: 'instant' });
+    };
+    new ResizeObserver(places.settle).observe(article);
+  }
+
   /* ---- reading history: remember the article and how far you got; offer to continue next time ---- */
 
   async function wireHistory() {
     const HI = WF.history;
-    if (!HI || !pageBm || settings.history === false) return;
+    if (!HI || !pageBm || !places || settings.history === false) return;
     let prev = null;
     try {
       prev = await HI.get(pageBm.host, pageBm.key);
     } catch (e) {
       return; // storage unavailable: no history, nothing else breaks
     }
-    const pctNow = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      return max > 0 ? HI.clampPct((window.scrollY / max) * 100) : 0;
-    };
+    const { placeNow, positionOf, maxScroll, pctNow } = places;
     let last = prev ? prev.pct : 0;
-    const save = (pct) => {
+    let lastY = 0;
+    const save = (pct, anchor) => {
+      if (settings.history === false) return; // switched off while this page is open
       last = pct;
-      HI.record({ host: pageBm.host, key: pageBm.key, title: pageBm.title, pct }).catch(() => {});
+      HI.record({ host: pageBm.host, key: pageBm.key, title: pageBm.title, pct, anchor }).catch(() => {});
     };
-    save(last); // refreshes the timestamp and keeps the old position until the reader moves
+    save(last, prev && prev.anchor); // refreshes the timestamp and keeps the old position until the reader moves
 
-    if (prev && prev.pct >= 10 && prev.pct <= 95 && !location.hash && ui.actions) {
+    if (prev && prev.pct >= (prev.anchor ? 3 : 10) && prev.pct <= 95 && !location.hash && ui.actions) {
       const chip = h('button', 'wf-chip wf-continue-chip', icon('book'), h('span', null, t('continueReading', { n: prev.pct })));
       chip.type = 'button';
       chip.addEventListener('click', () => {
-        const max = document.documentElement.scrollHeight - innerHeight;
-        window.scrollTo({ top: (max * prev.pct) / 100, behavior: 'smooth' });
         chip.remove();
+        travel(() => positionOf(prev));
       });
-      ui.actions.append(chip);
+      ui.root.append(chip); // floats over the page: it arrives after the first paint and must not push the text
       ui.continueChip = chip;
     }
 
@@ -1675,7 +1879,9 @@
       const p = pctNow();
       if (ui.continueChip && p >= (prev ? prev.pct : 0) - 2) ui.continueChip.remove();
       const pending = ui.continueChip && ui.continueChip.isConnected; // keep the old position until the reader picks
-      if (!pending && window.scrollY > 40 && p !== last) save(p); // a page that was never scrolled keeps its saved position
+      if (pending || window.scrollY <= 40 || Math.abs(window.scrollY - lastY) < 8) return; // never scrolled: the saved position stays
+      lastY = window.scrollY;
+      save(p, placeNow());
     };
     window.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(flush, 700); }, { passive: true });
     window.addEventListener('pagehide', flush);
@@ -1694,21 +1900,23 @@
       }
       const tag = (e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
-      const plain = !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+      const plain = settings.keys !== false && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
       if (e.key === '/' && plain) {
         e.preventDefault();
         ui.search.focus();
         ui.search.select();
       } else if (e.key === 'Escape') {
         if (ui.wide && ui.wide.close()) return;
+        if (helpEl && !helpEl.hidden) return closeHelp();
         closePops();
         closeDrawer();
-        hideCard();
-        closeHelp();
+        hideCard(true);
       } else if (plain && e.key === 'b') {
         toggleBookmark();
       } else if (plain && e.key === 't') {
         cycleTheme();
+      } else if (plain && e.key === 'f') {
+        update({ focus: !settings.focus });
       } else if (plain && e.key === 'o') {
         goOriginal();
       } else if (plain && e.key === 's') {
@@ -1734,26 +1942,34 @@
   }
 
   let helpEl = null;
+  let helpFrom = null;
   function closeHelp() {
-    if (helpEl) helpEl.hidden = true;
+    if (!helpEl || helpEl.hidden) return;
+    helpEl.hidden = true;
+    if (helpFrom && helpFrom.isConnected) helpFrom.focus({ preventScroll: true });
   }
   function toggleHelp() {
+    if (helpEl && !helpEl.hidden) return closeHelp();
     if (!helpEl) {
       const rows = [
-        ['/', 'keySearch'], ['b', 'keyBookmark'], ['t', 'keyTheme'], ['o', 'keyOriginal'], ['s', 'keySummary'], ['?', 'keyHelp'], ['Esc', 'keyClose'],
+        ['/', 'keySearch'], ['b', 'keyBookmark'], ['t', 'keyTheme'], ['f', 'focus'], ['s', 'keyPoints'], ['o', 'keyOriginal'], ['?', 'keyHelp'], ['Esc', 'keyClose'],
       ];
       const list = h('dl', 'wf-help-list');
       for (const [k, label] of rows) list.append(h('dt', null, h('kbd', null, k)), h('dd', null, t(label)));
       const close = h('button', 'wf-chip', t('closeHelp'));
       close.type = 'button';
       close.addEventListener('click', closeHelp);
-      helpEl = h('div', 'wf-help', h('h2', null, t('shortcuts')), list, close);
+      helpEl = h('div', 'wf-help', h('h2', null, t('shortcuts')), list, h('p', 'wf-panel-note', t('keysOffHint')), close);
       helpEl.setAttribute('role', 'dialog');
+      helpEl.setAttribute('aria-modal', 'true');
       helpEl.setAttribute('aria-label', t('shortcuts'));
-      helpEl.hidden = true;
+      helpEl.dir = uiDir();
+      trapFocus(helpEl);
       ui.root.append(helpEl);
     }
-    helpEl.hidden = !helpEl.hidden;
+    helpFrom = document.activeElement;
+    helpEl.hidden = false;
+    helpEl.querySelector('button').focus({ preventScroll: true });
   }
 
   /* ---------------------------------------------------------------- API metadata: description, hero image, languages, last edit */
@@ -1850,12 +2066,60 @@
   let hideT = 0;
   let curLink = null;
 
-  function hideCard() {
+  let pinned = null; // the citation link whose note was opened with a click: it stays until closed
+  function hideCard(force) {
+    if (pinned && force !== true) return;
     clearTimeout(showT);
     clearTimeout(hideT);
+    if (pinned) {
+      const back = ui.card.contains(document.activeElement) ? pinned : null;
+      pinned = null;
+      ui.card.classList.remove('wf-pinned');
+      ui.card.removeAttribute('role');
+      ui.card.removeAttribute('aria-label');
+      if (back && back.isConnected) back.focus({ preventScroll: true });
+    }
     if (ui.card) ui.card.hidden = true;
     restoreTitle();
     curLink = null;
+  }
+
+  /** The text of a footnote, as a copy without back-links and ids. */
+  function noteBox(ref) {
+    const box = h('div', 'wf-card-ref');
+    Array.from(ref.childNodes).forEach((n) => box.append(n.cloneNode(true)));
+    box.querySelectorAll('.mw-cite-backlink, style').forEach((n) => n.remove());
+    box.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    return box;
+  }
+
+  /** Click, Enter or tap on [1]: read the note here, instead of being thrown to the end of the page. */
+  function pinNote(a, ref, e) {
+    hideCard(true);
+    pinned = a;
+    const go = h('a', null, t('goToNote'));
+    go.href = a.href;
+    go.addEventListener('click', () => hideCard(true));
+    const close = h('button', 'wf-panel-x', icon('x'));
+    close.type = 'button';
+    close.title = t('close');
+    close.setAttribute('aria-label', t('close'));
+    close.addEventListener('click', () => hideCard(true));
+    const foot = h('div', 'wf-card-foot', go, close);
+    foot.dir = uiDir();
+    ui.card.replaceChildren(noteBox(ref), foot);
+    ui.card.classList.add('wf-pinned');
+    ui.card.setAttribute('role', 'dialog');
+    ui.card.setAttribute('aria-label', t('note') + ' ' + a.textContent.trim());
+    placeCard(e.clientY ? e : { clientY: a.getBoundingClientRect().top + 4 }, a);
+    close.focus({ preventScroll: true });
+    const y = window.scrollY;
+    const onScroll = () => {
+      if (pinned === a && Math.abs(window.scrollY - y) <= 160) return;
+      window.removeEventListener('scroll', onScroll);
+      if (pinned === a) hideCard(true);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
   }
 
   let strippedTitle = null;
@@ -1916,6 +2180,21 @@
     const root = ui.root;
     const card = ui.card;
 
+    root.addEventListener(
+      'click',
+      (e) => {
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest && e.target.closest('sup.reference a');
+        const ref = a && !a.closest('.wf-card') && refTarget(a);
+        if (ref) {
+          e.preventDefault();
+          e.stopPropagation();
+          pinNote(a, ref, e);
+        } else if (pinned && !card.contains(e.target)) hideCard(true);
+      },
+      true
+    );
+
     card.addEventListener('mouseenter', () => clearTimeout(hideT));
     card.addEventListener('mouseleave', () => {
       clearTimeout(hideT);
@@ -1925,7 +2204,7 @@
     root.addEventListener(
       'mouseover',
       (e) => {
-        if (!settings.previews) return;
+        if (!settings.previews || pinned) return;
         const a = e.target.closest && e.target.closest('a');
         if (!a || !a.closest('.wf-article, .wf-aside')) return;
 
@@ -1944,16 +2223,12 @@
         showT = setTimeout(async () => {
           if (curLink !== a) return;
           if (ref) {
-            card.replaceChildren();
-            const box = h('div', 'wf-card-ref');
-            Array.from(ref.childNodes).forEach((n) => box.append(n.cloneNode(true)));
-            box.querySelectorAll('.mw-cite-backlink, style').forEach((n) => n.remove());
-            card.append(box);
+            card.replaceChildren(noteBox(ref));
             placeCard(e, a);
             return;
           }
           const j = await getSummary(title);
-          if (curLink !== a || !j || !j.extract) return;
+          if (curLink !== a || pinned || !j || !j.extract) return;
           card.replaceChildren();
           if (j.thumbnail && j.thumbnail.source) {
             const img = h('img', 'wf-card-img');
@@ -1990,11 +2265,11 @@
 
   /* ---------------------------------------------------------------- text-to-speech */
 
-  const tts = { active: false, token: 0, items: [], i: 0, cur: null };
+  const tts = { active: false, paused: false, token: 0, items: [], i: 0, cur: null, voice: null };
 
   function speechText(el) {
     const c = el.cloneNode(true);
-    c.querySelectorAll('sup.reference, .mw-editsection, style, script, .noprint, .mwe-math-element, .mw-cite-backlink').forEach((n) => n.remove());
+    c.querySelectorAll('sup.reference, .mw-editsection, style, script, .noprint, math, .mw-cite-backlink').forEach((n) => n.remove());
     return c.textContent.replace(/\s+/g, ' ').trim();
   }
 
@@ -2013,65 +2288,142 @@
     return out;
   }
 
+  /** Voices for the language of the article. Browsers load the list late, so give it a moment the first time. */
+  async function voicesFor(lang) {
+    const base = SUM.baseLang(lang);
+    if (!speechSynthesis.getVoices().length) {
+      await new Promise((r) => {
+        speechSynthesis.addEventListener('voiceschanged', r, { once: true });
+        setTimeout(r, 1500);
+      });
+    }
+    return speechSynthesis.getVoices().filter((v) => SUM.baseLang(v.lang.replace('_', '-').replace(/^iw\b/i, 'he')) === base);
+  }
+
   function setListenUi(on) {
     const b = ui.listen;
     if (!b) return;
     b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
     b.replaceChildren(icon(on ? 'stop' : 'volume'), h('span', null, on ? t('stopListening') : t('listen')));
   }
 
   function stopTTS() {
-    tts.active = false;
+    tts.active = tts.paused = false;
     tts.token++;
     speechSynthesis.cancel();
     if (tts.cur) tts.cur.classList.remove('wf-speaking');
     tts.cur = null;
+    if (ui.player) ui.player.hidden = true;
     setListenUi(false);
   }
 
-  function speakNext(token) {
-    if (!tts.active || token !== tts.token) return;
-    if (tts.i >= tts.items.length) return stopTTS();
-    const el = tts.items[tts.i++];
-    const text = speechText(el);
-    if (text.length < 2) return speakNext(token);
+  /** Read block `i`, then the next ones. A new token makes whatever was still speaking give up. */
+  function speakFrom(i) {
+    const token = ++tts.token;
+    speechSynthesis.cancel();
     if (tts.cur) tts.cur.classList.remove('wf-speaking');
-    tts.cur = el;
+    if (i >= tts.items.length) return stopTTS();
+    tts.i = Math.max(0, i);
+    tts.paused = false;
+    syncPlayer();
+    const el = (tts.cur = tts.items[tts.i]);
+    const chunks = chunkText(speechText(el));
     el.classList.add('wf-speaking');
     const r = el.getBoundingClientRect();
-    if (r.top < 90 || r.bottom > innerHeight - 40) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-
-    const chunks = chunkText(text);
+    if (r.top < 90 || r.bottom > innerHeight - 100) el.scrollIntoView({ block: 'center', behavior: motion() });
     let n = 0;
     const run = () => {
       if (!tts.active || token !== tts.token) return;
-      if (n >= chunks.length) return speakNext(token);
+      if (n >= chunks.length) return speakFrom(tts.i + 1);
       const u = new SpeechSynthesisUtterance(chunks[n++]);
-      u.lang = pageLang;
+      u.lang = (tts.voice && tts.voice.lang) || pageLang;
+      if (tts.voice) u.voice = tts.voice;
+      u.rate = settings.rate || 1;
       u.onend = run;
       u.onerror = (ev) => {
-        if (ev.error === 'interrupted' || ev.error === 'canceled') return;
-        run();
+        if (ev.error !== 'interrupted' && ev.error !== 'canceled') run();
       };
       speechSynthesis.speak(u);
     };
     run();
   }
 
-  function toggleListen() {
-    if (tts.active) return stopTTS();
-    const all = Array.from(document.querySelectorAll('#wf-root .wf-article .mw-parser-output p, #wf-root .wf-article h2, #wf-root .wf-article h3')).filter(
-      (el) => !el.closest('table, .navbox, .infobox, .thumb, .reflist, .hatnote')
-    );
-    let start = all.findIndex((el) => el.getBoundingClientRect().bottom > 100);
-    if (start < 0) start = 0;
-    tts.items = all;
-    tts.i = start;
-    tts.active = true;
-    const token = ++tts.token;
+  /** Pausing stops the voice and remembers the paragraph: browsers drop a paused utterance after a while. */
+  function togglePause() {
+    if (tts.paused) return speakFrom(tts.i);
+    tts.paused = true;
+    tts.token++;
     speechSynthesis.cancel();
+    syncPlayer();
+  }
+
+  function syncPlayer() {
+    if (!ui.player) return;
+    ui.playBtn.replaceChildren(icon(tts.paused ? 'play' : 'pause'));
+    ui.playBtn.title = t(tts.paused ? 'resume' : 'pause');
+    ui.playBtn.setAttribute('aria-label', ui.playBtn.title);
+  }
+
+  function buildPlayer(voices) {
+    const rtl = ui.root.dir === 'rtl';
+    const btn = (ic, label, fn) => {
+      const b = h('button', 'wf-btn', icon(ic));
+      b.type = 'button';
+      b.title = t(label);
+      b.setAttribute('aria-label', t(label));
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const choose = (label, options, value, fn) => {
+      const el = h('select', null, ...options.map(([v, l]) => Object.assign(h('option', null, l), { value: v })));
+      el.setAttribute('aria-label', t(label));
+      el.title = t(label);
+      el.value = value;
+      el.addEventListener('change', () => {
+        fn(el.value);
+        if (!tts.paused) speakFrom(tts.i);
+      });
+      return el;
+    };
+    ui.playBtn = btn('pause', 'pause', togglePause);
+    const bar = h('div', 'wf-player',
+      btn(rtl ? 'chevR' : 'chevL', 'prevParagraph', () => speakFrom(tts.i - 1)),
+      ui.playBtn,
+      btn(rtl ? 'chevL' : 'chevR', 'nextParagraph', () => speakFrom(tts.i + 1)),
+      choose('speed', [0.75, 1, 1.25, 1.5, 1.75, 2].map((x) => [String(x), x + '×']), String(settings.rate || 1), (v) => update({ rate: Number(v) })),
+      voices.length > 1
+        ? choose('voice', voices.map((v) => [v.name, v.name.replace(/^(Microsoft|Google)\s+/, '').slice(0, 40)]), tts.voice.name, (name) => {
+            tts.voice = voices.find((v) => v.name === name);
+            update({ voice: name });
+          })
+        : null,
+      btn('x', 'stopListening', stopTTS));
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', t('listen'));
+    ui.root.append(bar);
+    ui.player = bar;
+  }
+
+  async function toggleListen() {
+    if (tts.active) return stopTTS();
+    tts.active = true;
     setListenUi(true);
-    speakNext(token);
+    const voices = await voicesFor(pageLang);
+    if (!tts.active) return; // stopped while waiting
+    if (!voices.length) {
+      // an English voice reading Hebrew letters helps nobody
+      stopTTS();
+      return toast(t('noVoice'));
+    }
+    tts.voice = voices.find((v) => v.name === settings.voice) || voices.find((v) => v.default) || voices.find((v) => v.localService) || voices[0];
+    if (!ui.player) buildPlayer(voices);
+    ui.player.hidden = false;
+    tts.items = Array.from(document.querySelectorAll('#wf-root .wf-article .mw-parser-output :is(p, li, h2, h3)')).filter(
+      (el) => !el.closest('table, .navbox, .infobox, .thumb, figure, .reflist, .references, .hatnote, .gallery') && el.textContent.trim().length > 1
+    );
+    const start = tts.items.findIndex((el) => el.getBoundingClientRect().bottom > 100);
+    speakFrom(start < 0 ? 0 : start);
   }
   window.addEventListener('pagehide', () => {
     if (tts.active && 'speechSynthesis' in window) speechSynthesis.cancel();

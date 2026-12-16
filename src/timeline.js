@@ -28,16 +28,38 @@
     return text.split(SENTENCE_BREAK).map((p) => p.trim()).filter(Boolean);
   }
 
-  /** First plausible year in a sentence: { year, index, prep, quant } or null. */
+  // "44 BC", "356 a. C.", "44 v. Chr.", "52 av. J.-C.", "44 до н. э.", "332 לפנה״ס"; Japanese and Chinese put the era first: 紀元前44年
+  const BCE_RE = /(?<![\d.,])(\d{1,4})\s?(?:BCE?\b|B\.C\.|a\.\s?C\.|v\.\s?Chr\.|av\.\s?J\.-C\.|до н\.\s?э\.|לפנה["״”]ס|לפני הספירה|ق\.?\s?م)|(?:紀元前|公元前)(\d{1,4})年/;
+  const DECADE_AFTER = /^(?:['’]?s|ern?|-[хеі]|-ті)(?!\p{L})|^年代/u;
+  const DECADE_BEFORE = /(années|décennie|década de|años|anni|anos|שנות ה[-־]?|عقد|ثلاثينيات)\s?$/i;
+  const RANGE_AFTER = /^\s?[–—-]\s?(\d{4}|\d{2})(?![\d.,]*\d|[-–]\d)/;
+
+  /**
+   * First plausible date in a sentence: { year, index, prep, quant, kind, end } or null. kind: 'year' | 'decade' ("the 1930s") |
+   * 'range' ("1918–1919", end 1919) | 'bce' (year is negative).
+   */
   function findYear(sentence) {
+    const old = sentence.match(BCE_RE);
     YEAR_RE.lastIndex = 0;
     let m;
     while ((m = YEAR_RE.exec(sentence))) {
-      const before = sentence.slice(Math.max(0, m.index - 14), m.index);
+      if (old && old.index <= m.index) break;
+      const before = sentence.slice(Math.max(0, m.index - 16), m.index);
       if (MONEY_BEFORE.test(before)) continue;
-      return { year: Number(m[1]), index: m.index, prep: PREP_BEFORE.test(before), quant: QUANT_BEFORE.test(before) };
+      const year = Number(m[1]);
+      const after = sentence.slice(m.index + 4, m.index + 14);
+      const hit = { year, index: m.index, prep: PREP_BEFORE.test(before), quant: QUANT_BEFORE.test(before), kind: 'year' };
+      const r = after.match(RANGE_AFTER);
+      if (year % 10 === 0 && (DECADE_AFTER.test(after) || DECADE_BEFORE.test(before))) hit.kind = 'decade';
+      else if (r) {
+        const end = r[1].length === 2 ? Math.floor(year / 100) * 100 + Number(r[1]) : Number(r[1]);
+        if (end > year && end <= 2099 && end - year <= 150) Object.assign(hit, { kind: 'range', end });
+      }
+      return hit;
     }
-    return null;
+    if (!old) return null;
+    const year = -Number(old[1] || old[2]);
+    return year ? { year, index: old.index, prep: true, quant: false, kind: 'bce' } : null;
   }
 
   function score(sentence, hit) {
@@ -77,7 +99,7 @@
         const key = hit.year + '|' + raw.slice(0, 40).toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
-        const ev = { year: hit.year, text: trim(raw, 220), section: b.section || '', el: b.el || null, score: sc, order: order++ };
+        const ev = { year: hit.year, kind: hit.kind, end: hit.end, text: trim(raw, 220), section: b.section || '', el: b.el || null, score: sc, order: order++ };
         const list = bySection.get(ev.section) || [];
         list.push(ev);
         bySection.set(ev.section, list);
@@ -134,5 +156,5 @@
   }
 
   global.WF = global.WF || {};
-  global.WF.timeline = { extractEvents, splitSentences, findYear, collectBlocks, clean, readingMinutes };
+  global.WF.timeline = { SKIP_SECTIONS, extractEvents, splitSentences, findYear, collectBlocks, clean, readingMinutes };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,16 +1,16 @@
 /* WikiLume – article summaries.
    Free path: Chrome's built-in on-device Summarizer API (Gemini Nano). No account, no API key, nothing leaves the computer.
-   It only exists in recent desktop Chrome, needs a one-time model download, and (as of writing) summarises English, Spanish
-   and Japanese. Everything here degrades gracefully: when it is missing we fall back to the article's own lead sentences.
+   It only exists in recent desktop Chrome, needs a one-time model download, and writes the languages in
+   OUT_LANGS. It is an extra: the key points (src/keypoints.js) need none of this and are always there.
    Pure helpers + a thin wrapper around the API – no DOM, so it is unit-testable with a fake Summarizer. */
 (function (global) {
   'use strict';
 
-  const OUT_LANGS = ['en', 'es', 'ja'];
+  const OUT_LANGS = ['en', 'es', 'ja', 'de', 'fr']; // what Chrome's model writes (December 2026)
   const baseLang = (l) => String(l || 'en').toLowerCase().split('-')[0];
   const outputLanguage = (pageLang) => (OUT_LANGS.includes(baseLang(pageLang)) ? baseLang(pageLang) : 'en');
 
-  function baseOptions(pageLang) {
+  function baseOptions(pageLang, outLang) {
     const b = baseLang(pageLang);
     return {
       type: 'key-points',
@@ -19,7 +19,7 @@
       sharedContext: 'This is an encyclopedia article from Wikipedia.',
       expectedInputLanguages: [b],
       expectedContextLanguages: [b],
-      outputLanguage: outputLanguage(pageLang),
+      outputLanguage: outLang || outputLanguage(pageLang),
     };
   }
 
@@ -36,22 +36,6 @@
       if (out.length >= maxChars) break;
     }
     return out.slice(0, maxChars).trim();
-  }
-
-  /** The no-AI fallback: the first few sentences of the lead. */
-  function leadSummary(blocks, maxSentences) {
-    const n = maxSentences || 3;
-    const lead = blocks.filter((b) => !b.section);
-    const src = lead.length ? lead : blocks;
-    const split = global.WF && global.WF.timeline ? global.WF.timeline.splitSentences : (s) => s.split(/(?<=[.!?])\s+/);
-    const out = [];
-    for (const b of src) {
-      for (const s of split(b.text)) {
-        out.push(s);
-        if (out.length >= n) return out.join(' ');
-      }
-    }
-    return out.join(' ');
   }
 
   /** Markdown list from the model → plain items (we never inject model output as HTML). */
@@ -77,11 +61,17 @@
   async function check(pageLang, timeoutMs) {
     const S = global.Summarizer;
     if (!S || typeof S.availability !== 'function') return { state: 'no-api' };
-    const opts = baseOptions(pageLang);
+    let opts = baseOptions(pageLang);
     let timer;
     try {
       const late = new Promise((resolve) => { timer = setTimeout(resolve, timeoutMs || CHECK_TIMEOUT_MS, 'no-answer'); });
-      return { state: await Promise.race([S.availability(opts), late]), opts };
+      let state = await Promise.race([S.availability(opts), late]);
+      if (state === 'unavailable' && opts.outputLanguage !== 'en') {
+        // an older model that does not write this language yet may still summarise it in English
+        opts = baseOptions(pageLang, 'en');
+        state = await Promise.race([S.availability(opts), late]);
+      }
+      return { state, opts };
     } catch (e) {
       return { state: 'unavailable', opts, error: String((e && e.message) || e) };
     } finally {
@@ -122,5 +112,5 @@
   }
 
   global.WF = global.WF || {};
-  global.WF.summary = { OUT_LANGS, outputLanguage, baseOptions, articleText, leadSummary, mdToItems, check, run };
+  global.WF.summary = { OUT_LANGS, baseLang, outputLanguage, baseOptions, articleText, mdToItems, check, run };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -41,6 +41,7 @@
     BM.renderList($('bmList'), shown, { t, newTab: true, onRemove: (e) => BM.remove(BM.idOf(e)) });
     $('bmEmpty').hidden = !!shown.length;
     $('bmEmpty').textContent = all.length ? t('noResults') : t('bmEmpty');
+    $('bmLibrary').textContent = t('openLibrary');
     const ex = $('bmExport');
     ex.textContent = t('bmExport');
     ex.disabled = !all.length;
@@ -61,7 +62,7 @@
     const t = T();
     const lang = WF.resolveLang(settings.uiLang, '');
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+    document.documentElement.dir = WF.dirOf(lang);
 
     $('free').textContent = t('popupFree');
     renderTabs(t);
@@ -87,7 +88,7 @@
 
     const seg = $('theme');
     seg.replaceChildren();
-    [['auto', 'themeAuto'], ['light', 'themeLight'], ['sepia', 'themeSepia'], ['dark', 'themeDark']].forEach(([val, key]) => {
+    [['auto', 'themeAuto'], ['light', 'themeLight'], ['sepia', 'themeSepia'], ['dark', 'themeDark'], ['black', 'themeBlack'], ['wiki', 'themeWiki']].forEach(([val, key]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = t(key);
@@ -98,7 +99,7 @@
 
     const sel = $('uiLang');
     sel.replaceChildren();
-    [['auto', t('langAuto')], ['en', 'English'], ['he', 'עברית']].forEach(([v, l]) => {
+    [['auto', t('langAuto')], ...WF.UI_LANGS].forEach(([v, l]) => {
       const o = document.createElement('option');
       o.value = v;
       o.textContent = l;
@@ -125,6 +126,10 @@
   $('previews').addEventListener('change', (e) => save({ previews: e.target.checked }));
   $('uiLang').addEventListener('change', (e) => save({ uiLang: e.target.value }));
   $('bmFilter').addEventListener('input', () => renderSaved(T()));
+  $('bmLibrary').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('library/library.html') });
+    window.close();
+  });
   $('bmExport').addEventListener('click', () => {
     BM.download('wikilume-bookmarks-' + new Date().toISOString().slice(0, 10) + '.json', BM.exportJSON(all));
   });

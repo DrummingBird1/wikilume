@@ -131,7 +131,7 @@
       tables.forEach((it) => late.observe(it.table));
     }
 
-    return { start, close: () => (current ? (toggle(current), true) : false) };
+    return { start, close: () => (current ? (toggle(current), true) : false), isOpen: () => !!current };
   }
 
   /** The LaTeX source of a formula, or ''. */

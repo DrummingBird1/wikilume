@@ -33,10 +33,11 @@ function findChrome() {
 }
 
 /** Copy only what ships in the extension, and let it run on the local mock site instead of wikipedia.org. */
-function prepareExtension(dest, real) {
+function prepareExtension(dest, real, from = ROOT) {
+  fs.rmSync(dest, { recursive: true, force: true });
   fs.mkdirSync(dest, { recursive: true });
-  for (const name of EXT_DIRS.filter((d) => fs.existsSync(path.join(ROOT, d)))) fs.cpSync(path.join(ROOT, name), path.join(dest, name), { recursive: true });
-  const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+  for (const name of EXT_DIRS.filter((d) => fs.existsSync(path.join(from, d)))) fs.cpSync(path.join(from, name), path.join(dest, name), { recursive: true });
+  const mf = JSON.parse(fs.readFileSync(path.join(from, 'manifest.json'), 'utf8'));
   if (!real) {
     mf.content_scripts[0].matches = ['http://127.0.0.1/*'];
     delete mf.content_scripts[0].exclude_matches;
@@ -57,12 +58,13 @@ const offline = (req) => {
   return { status: req.method === 'OPTIONS' ? 200 : 404, headers: cors, body: '' };
 };
 
-async function startChrome({ intercept, real, extensionDir } = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wikilume-e2e-'));
+/** `from`: another copy of the extension's source. `home`: the folder of an earlier browser closed with close(true), to go on with its profile. */
+async function startChrome({ intercept, real, from, home } = {}) {
+  const tmp = home || fs.mkdtempSync(path.join(os.tmpdir(), 'wikilume-e2e-'));
+  fs.rmSync(path.join(tmp, 'profile', 'DevToolsActivePort'), { force: true });
   const extDir = path.join(tmp, 'ext');
   const profile = path.join(tmp, 'profile');
-  if (extensionDir) fs.cpSync(extensionDir, extDir, { recursive: true });
-  else prepareExtension(extDir, real);
+  prepareExtension(extDir, real, from);
   const args = [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--load-extension=${extDir}`,
     '--disable-features=DisableLoadExtensionCommandLineSwitch', '--no-first-run', '--no-default-browser-check', '--window-size=1400,900',
@@ -160,7 +162,18 @@ async function startChrome({ intercept, real, extensionDir } = {}) {
   }
   const setSettings = (patch) => ext(`chrome.storage.sync.set(${JSON.stringify(patch)}).then(() => true)`);
 
-  async function close() {
+  async function close(keep) {
+    if (keep) {
+      // a clean exit, so that the profile is written out
+      const v = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+      const ws = new WebSocket(v.webSocketDebuggerUrl);
+      await new Promise((r) => (ws.onopen = r));
+      const gone = new Promise((r) => chrome.once('exit', r));
+      ws.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+      await Promise.race([gone, sleep(8000)]);
+      await sleep(500);
+      return;
+    }
     chrome.kill();
     await sleep(500);
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* ignore */ }

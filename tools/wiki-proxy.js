@@ -8,8 +8,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const SCRIPTS = JSON.parse(read('manifest.json')).content_scripts[0].js.map((f) => path.basename(f, '.js'));
-const INJECT = '<link rel="stylesheet" href="/__wf/reader.css">' + SCRIPTS.map((f) => `<script src="/__wf/${f}.js"></script>`).join('');
+const SCRIPTS = JSON.parse(read('manifest.json')).content_scripts[0].js;
+const INJECT = '<link rel="stylesheet" href="/__wf/reader.css">' + SCRIPTS.map((f) => `<script src="/__wf/${f}"></script>`).join('');
 const DROP = ['content-encoding', 'content-length', 'transfer-encoding', 'content-security-policy', 'strict-transport-security', 'set-cookie'];
 
 function start(wiki, port) {
@@ -21,10 +21,10 @@ function start(wiki, port) {
           r.writeHead(200, { 'content-type': 'text/css', 'cache-control': 'no-store' });
           return r.end(read('src/reader.css'));
         }
-        if (!SCRIPTS.includes(name.replace(/\.js$/, ''))) { r.writeHead(404); return r.end(); }
+        if (!SCRIPTS.includes(name)) { r.writeHead(404); return r.end(); }
         // the scripts read location.hostname to know which wiki they are on; the proxy answers on 127.0.0.1
         r.writeHead(200, { 'content-type': 'application/javascript', 'cache-control': 'no-store' });
-        return r.end(read('src/' + name).replace(/location\.hostname/g, `'${wiki}'`));
+        return r.end(read(name).replace(/location\.hostname/g, `'${wiki}'`));
       }
       const resp = await fetch(new URL('https://' + wiki + q.url), {
         headers: { 'user-agent': 'WikiLume-dev-proxy/1.0 (local screenshots)', accept: q.headers.accept || '*/*', 'accept-language': q.headers['accept-language'] || 'en' },

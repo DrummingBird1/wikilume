@@ -3,19 +3,25 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../src/i18n.js');
 const WF = globalThis.WF;
+for (const [code] of WF.UI_LANGS) require('../src/strings/' + code + '.js');
 
-test('English and Hebrew define exactly the same keys', () => {
+test('every interface language defines exactly the same keys, none of them empty', () => {
   const en = Object.keys(WF.STRINGS.en).sort();
-  const he = Object.keys(WF.STRINGS.he).sort();
-  assert.deepEqual(he.filter((k) => !en.includes(k)), [], 'keys only in Hebrew');
-  assert.deepEqual(en.filter((k) => !he.includes(k)), [], 'keys only in English');
+  for (const [code] of WF.UI_LANGS) {
+    assert.deepEqual(Object.keys(WF.STRINGS[code]).sort(), en, code);
+    for (const k of en) assert.ok(WF.STRINGS[code][k].trim(), `${code}.${k}`);
+  }
 });
 
-test('placeholders such as {n} or {date} match between the two languages', () => {
+test('placeholders such as {n} or {date} match in every language', () => {
   const vars = (s) => (s.match(/\{[a-zA-Z]+\}/g) || []).sort().join(',');
-  for (const k of Object.keys(WF.STRINGS.en)) {
-    assert.equal(vars(WF.STRINGS.he[k]), vars(WF.STRINGS.en[k]), `placeholders differ for "${k}"`);
-  }
+  for (const [code] of WF.UI_LANGS) for (const k of Object.keys(WF.STRINGS.en)) assert.equal(vars(WF.STRINGS[code][k]), vars(WF.STRINGS.en[k]), `${code}.${k}`);
+});
+
+test('the interface languages and the store languages are the same eight', () => {
+  const fs = require('node:fs');
+  const store = fs.readdirSync(__dirname + '/../_locales').map((d) => d.replace('_', '-')).sort();
+  assert.deepEqual(WF.UI_LANGS.map((l) => l[0]).sort(), store);
 });
 
 test('makeT substitutes variables and falls back to English, then to the key', () => {
@@ -25,10 +31,21 @@ test('makeT substitutes variables and falls back to English, then to the key', (
   assert.equal(WF.makeT('en')('no-such-key'), 'no-such-key');
 });
 
-test('resolveLang prefers an explicit choice, then the page language', () => {
+test('resolveLang: an explicit choice, then the browser, then the page, then English', () => {
+  const nav = (language) => Object.defineProperty(globalThis, 'navigator', { value: { language }, configurable: true });
+  nav('en-US');
   assert.equal(WF.resolveLang('he', 'en'), 'he');
   assert.equal(WF.resolveLang('en', 'he'), 'en');
   assert.equal(WF.resolveLang('auto', 'he'), 'he');
+  assert.equal(WF.resolveLang('auto', 'fr'), 'en');
+  nav('pt-PT');
+  assert.equal(WF.resolveLang('auto', 'en'), 'pt-BR');
+  nav('iw');
+  assert.equal(WF.resolveLang('auto', 'en'), 'he');
+  nav('nl-NL');
+  assert.equal(WF.resolveLang('auto', 'de'), 'de');
+  assert.equal(WF.resolveLang('auto', 'nl'), 'en');
+  assert.equal(WF.resolveLang('xx', 'ja'), 'ja');
 });
 
 test('search languages are valid, unique wiki codes', () => {

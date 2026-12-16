@@ -104,6 +104,12 @@ const PAGE = BASE + '/wiki/Wide_Test';
     const dup = await tab.ev(`(() => { const n = {}; document.querySelectorAll('[id]').forEach((e) => (n[e.id] = (n[e.id] || 0) + 1)); return Object.keys(n).filter((k) => n[k] > 1); })()`);
     expect('no id appears twice', dup.filter((d) => !d.startsWith('cite_')).length === 0, dup);
 
+    const far = await tab.ev(`(async () => {
+      const links = [...document.querySelectorAll('.wf-toc a')]; const a = links.find((x) => x.textContent === 'History section 6'); a.click();
+      await new Promise((r) => setTimeout(r, 1200));
+      return { top: Math.round(document.getElementById('History_6').getBoundingClientRect().top), hash: location.hash }; })()`);
+    expect('a click in the contents lands on a far section and updates the address', Math.abs(far.top - 78) <= 3 && far.hash === '#History_6', far);
+
     // wide content
     const wide = await tab.ev(`(() => {
       const art = document.querySelector('.wf-article').getBoundingClientRect();
@@ -122,7 +128,7 @@ const PAGE = BASE + '/wiki/Wide_Test';
     expect('a table opens in the full window and Escape brings it back in place', full.open.w && full.open.moved === 0 && full.open.expanded === 'true' && full.closed && full.y === 0 && full.focus, full);
 
     // settings: a moving slider writes once
-    await browser.ext(`(window.writes = 0, chrome.storage.onChanged.addListener(() => window.writes++), true)`);
+    await browser.ext(`(window.writes = 0, chrome.storage.onChanged.addListener((c, area) => area === 'sync' && window.writes++), true)`);
     await tab.ev(`(() => { const r = document.querySelector('.wf-range-row input'); for (let v = 15; v <= 26; v++) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
     const live = await tab.ev(`document.documentElement.style.getPropertyValue('--wf-fs')`);
     await sleep(700);
