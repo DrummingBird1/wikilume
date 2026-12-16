@@ -12,7 +12,7 @@ WikiLume is built with the help of AI and reviewed by the developer.
 ## Features
 - **Layout:** large title, description, reading time, last-edited date, contents that follow you, infobox in a side column
 - **Six looks:** auto, light, sepia, dark, black and "as on Wikipedia"; font, text size, line spacing, width, focus mode
-- **Wide tables** in the full window, with the header row (and, where the table allows it, the first column) kept in view; copy formulas as LaTeX
+- **Wide tables** in the full window, with the header row and first column kept in view where the table allows it; copy formulas as LaTeX
 - **Continue reading** at the paragraph where you stopped (stored only in your browser, newest 200 articles, can be switched off)
 - **Library:** bookmarks, read-later and history on one page; search, sorting, one backup file, Markdown export
 - **Key points:** sentences taken word for word from the article, each linked to its place; no AI

@@ -5,7 +5,7 @@ O QUE VOCÊ RECEBE
 • A infocaixa em uma coluna lateral, para o texto continuar legível
 • Seis aparências: automática, clara, sépia, escura, preta e “como na Wikipédia”. Títulos, tabelas, predefinições e fórmulas são adaptados a cada uma
 • Sua fonte, tamanho do texto, espaçamento entre linhas e largura de leitura, além de um modo de foco que esconde as duas colunas laterais
-• Tabelas largas abrem na janela inteira, com a linha de cabeçalho sempre visível e, quando a tabela permite, também a primeira coluna
+• Tabelas largas abrem na janela inteira, e, quando a tabela permite, a linha de cabeçalho e a primeira coluna continuam visíveis
 • Continuar lendo: volte ao parágrafo em que você parou (salvo só no seu dispositivo; dá para desativar)
 • Uma página de biblioteca para favoritos, ler depois e histórico: pesquise, ordene, salve tudo em um único arquivo de backup ou exporte uma lista em Markdown
 • Pontos principais: frases tiradas palavra por palavra do artigo, cada uma com um link para o trecho. Sem IA

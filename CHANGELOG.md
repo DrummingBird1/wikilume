@@ -14,7 +14,7 @@
 ### New
 - **Continue reading** returns to the paragraph where you stopped, also after the article was edited.
 - **Library page:** bookmarks, read-later and history with search and sorting, one backup file for everything, export as a Markdown list.
-- **Wide tables** open in the full window; the header row stays in view, and where the table allows it the first column too. Formulas can be copied as LaTeX.
+- **Wide tables** open in the full window; where the table allows it, the header row and the first column stay in view. Formulas can be copied as LaTeX.
 - **Key points:** sentences taken word for word from the article, each linked to its place. No AI.
 - **Themes** "Black" and "As on Wikipedia"; line spacing, justified text and a focus mode.
 - **Read-aloud player:** pause, previous and next paragraph, speed, voice.

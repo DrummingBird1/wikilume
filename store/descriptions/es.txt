@@ -5,7 +5,7 @@ QUÉ OFRECE
 • La ficha del artículo en una columna lateral, para que el texto siga siendo legible
 • Seis aspectos: automático, claro, sepia, oscuro, negro y «como en Wikipedia». Títulos, tablas, plantillas y fórmulas se adaptan a cada uno
 • Tu fuente, tamaño de texto, interlineado y ancho de lectura, y un modo de concentración que oculta las dos columnas laterales
-• Las tablas anchas se abren a ventana completa, con la fila de encabezado siempre a la vista y, si la tabla lo permite, también la primera columna
+• Las tablas anchas se abren a ventana completa, y, si la tabla lo permite, la fila de encabezado y la primera columna quedan a la vista
 • Seguir leyendo: vuelve al párrafo donde lo dejaste (se guarda solo en tu dispositivo; puedes desactivarlo)
 • Una página de biblioteca con marcadores, «Leer después» e historial: busca, ordena, guarda todo en un único archivo de copia de seguridad o exporta una lista en Markdown
 • Puntos clave: frases tomadas palabra por palabra del artículo, cada una con un enlace al lugar donde aparece. Sin IA

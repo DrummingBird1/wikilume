@@ -154,6 +154,11 @@ const PAGE = BASE + '/wiki/Wide_Test';
       const box = tb.querySelector('.wf-tw'); box.style.bottom = 'auto'; box.style.height = '50px'; box.scrollTop = 65; await new Promise((r) => setTimeout(r, 60));
       const out = { scrolled: box.scrollTop, gap: Math.round(tb.querySelector('tr').getBoundingClientRect().top - box.getBoundingClientRect().top) }; box.style.bottom = box.style.height = ''; tb.classList.remove('wf-open'); return out; })()`);
     expect('the header row of a table without <thead> stays in view in the full window', head && head.scrolled > 30 && Math.abs(head.gap) <= 1, head);
+    // the target of a key point or a date may sit in a closed box
+    const shut = await tab.ev(`(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const list = document.querySelector('.wf-tl-item'); if (!list) { document.querySelector('.wf-tl-chip').click(); await wait(600); }
+      const btn = [...document.querySelectorAll('.wf-tl-item button')].pop(); btn.click(); const el = document.querySelector('.wf-flash'); await wait(2500);
+      el.style.display = 'none'; btn.click(); await wait(1500); const y = scrollY; await wait(1200); const out = { y, moved: Math.round(scrollY - y) }; el.style.display = ''; window.scrollTo(0, 0); await wait(300); return out; })()`);
+    expect('a jump to something inside a closed box comes to rest', shut && shut.y > 0 && shut.moved === 0, shut);
     expect('"Skip to the article" stops below the header', (await tab.ev(`getComputedStyle(document.getElementById('wf-article')).scrollMarginTop`)) === '78px', null);
 
     // settings: a moving slider writes once

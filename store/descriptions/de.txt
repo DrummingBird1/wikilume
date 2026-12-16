@@ -5,7 +5,7 @@ WAS DU BEKOMMST
 • Die Infobox in einer Seitenspalte, damit der Text gut lesbar bleibt
 • Sechs Darstellungen: automatisch, hell, sepia, dunkel, schwarz und „wie in Wikipedia“. Überschriften, Tabellen, Vorlagen und Formeln sind jeweils angepasst
 • Deine Schriftart, Textgröße, Zeilenabstand und Lesebreite, dazu ein Fokusmodus, der beide Seitenspalten ausblendet
-• Breite Tabellen öffnen sich im ganzen Fenster; die Kopfzeile bleibt sichtbar und, wo es die Tabelle zulässt, auch die erste Spalte
+• Breite Tabellen öffnen sich im ganzen Fenster; wo es die Tabelle zulässt, bleiben Kopfzeile und erste Spalte sichtbar
 • Weiterlesen: zurück zu dem Absatz, an dem du aufgehört hast (nur auf deinem Gerät gespeichert, abschaltbar)
 • Eine Bibliothek für Lesezeichen, „Später lesen“ und Verlauf: suchen, sortieren, alles in einer Sicherungsdatei speichern oder als Markdown-Liste exportieren
 • Kernpunkte: Sätze, die Wort für Wort aus dem Artikel stammen, jeweils mit Link zur Stelle im Text. Ohne KI

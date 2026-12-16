@@ -1482,6 +1482,7 @@
   }
 
   function jumpTo(el) {
+    while (el && !el.getClientRects().length) el = el.parentElement; // inside a closed box: go to the box
     if (!el || !el.isConnected) return;
     travel(() => {
       const r = el.getBoundingClientRect();

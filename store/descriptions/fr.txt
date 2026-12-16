@@ -5,7 +5,7 @@ CE QUE VOUS OBTENEZ
 • L’infobox dans une colonne latérale, pour que le texte reste lisible
 • Six apparences : automatique, claire, sépia, sombre, noire et « comme sur Wikipédia ». Titres, tableaux, modèles et formules sont adaptés à chacune
 • Votre police, taille de texte, interligne et largeur de lecture, plus un mode concentration qui masque les deux colonnes latérales
-• Les tableaux larges s’ouvrent en pleine fenêtre, la ligne d’en-tête reste visible, et la première colonne aussi quand le tableau le permet
+• Les tableaux larges s’ouvrent en pleine fenêtre, et, quand le tableau le permet, la ligne d’en-tête et la première colonne restent visibles
 • Reprendre la lecture : revenez au paragraphe où vous vous êtes arrêté (enregistré uniquement sur votre appareil ; désactivable)
 • Une page bibliothèque pour les favoris, « Lire plus tard » et l’historique : recherche, tri, sauvegarde complète dans un seul fichier ou export d’une liste en Markdown
 • Points clés : des phrases reprises mot pour mot de l’article, chacune avec un lien vers l’endroit où elle figure. Sans IA

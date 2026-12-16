@@ -31,6 +31,8 @@ version is in `CHANGELOG.md`.
 - Key points and the timeline are heuristics: they pick sentences, they do not understand them. The timeline can miss events or pick a date
   that belongs to a book or a source.
 - The on-device summary needs a recent desktop Chrome; whether it can read articles in languages it does not write (Hebrew) was not checked.
+- When the browser blocks site data, the original view opens as `?action=view`; the shortcut and the pill do not lead back from there, the browser's Back does.
+- Read-aloud in Firefox on Linux was not checked: voices that the browser does not mark as local are refused.
 - Read-aloud needs an installed on-device voice for the language of the article; online voices are refused on purpose.
 - Very colourful tables are inverted in the dark themes, so their colours shift.
 - Mobile (`m.wikipedia.org`) and other Wikimedia sites are excluded on purpose.

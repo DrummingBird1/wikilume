@@ -510,7 +510,11 @@ html:is([data-wf-theme="dark"], [data-wf-theme="black"]):not([data-wf-dark="inve
 /* ---------- dark theme on skins without a night mode (Monobook, Timeless, legacy Vector) ----------
    Vector 2022 and Minerva use Wikipedia's own night colours instead, see src/theme.js.
    The classic invert + hue-rotate trick: boxes with their own (light) colours are inverted, and images inside get inverted back. */
-html[data-wf-dark="invert"] .wf-inv { filter: invert(1) hue-rotate(180deg); color: #202122; --wf-link: #0645ad; --wf-link-new: #ba0000; --wf-text: #202122; --wf-muted: #54595d; }
+html[data-wf-dark="invert"] .wf-inv { filter: invert(1) hue-rotate(180deg); color: #202122; --wf-link: #0645ad; --wf-link-new: #ba0000; --wf-text: #202122; --wf-muted: #54595d;
+  /* the tokens were filled in on #wf-root with the dark palette: inside these boxes everything is drawn light and then inverted */
+  --color-base: #202122; --color-emphasized: #202122; --color-subtle: #54595d; --color-progressive: #0645ad; --color-visited: #0645ad; --color-destructive: #ba0000;
+  --background-color-base: #fff; --background-color-neutral: #eaecf0; --background-color-neutral-subtle: #f8f9fa;
+  --background-color-interactive: #eaecf0; --background-color-interactive-subtle: #f8f9fa; --border-color-base: #a2a9b1; --border-color-subtle: #c8ccd1; --border-color-muted: #dadde3; }
 /* Wikipedia's near-white boxes would invert to pure black; start from a slightly darker grey so they land close to the page surface. */
 html[data-wf-dark="invert"] .wf-inv:is(.infobox, .wikitable, .navbox, .sidebar, .ambox, .tmbox, .cmbox, .ombox, .fmbox, .imbox, .mbox-small, .messagebox, .toccolours, .quotebox):not([style*="background"]) { background-color: #e2e4e9 !important; }
 html[data-wf-dark="invert"] .wf-inv a, html[data-wf-dark="invert"] .wf-article .wf-inv a { color: #0645ad; }
