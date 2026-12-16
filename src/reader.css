@@ -131,6 +131,7 @@ html.wf-on .wf-hide { display: none !important; }
 .wf-pop .wf-label { display: block; margin-bottom: 7px; font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--wf-muted); }
 .wf-seg { display: flex; gap: 3px; padding: 3px; background: var(--wf-surface); border-radius: 11px; }
 .wf-seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.wf-seg.wf-seg-3 button { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
 .wf-seg button {
   flex: 1; min-width: 0; border: 0; background: transparent; color: var(--wf-text); border-radius: 8px; padding: 7px 6px;
   font-size: 13px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -582,6 +583,10 @@ html[data-wf-dark="invert"] .wf-inv :is(img.mwe-math-fallback-image-inline, img.
   .wf-aside-body { display: block !important; border: 0 !important; }
   .wf-article :is(table, .wf-tw) { overflow: visible !important; max-width: 100% !important; }
   .wf-article table.wikitable { display: table !important; width: auto !important; font-size: 8pt; }
+  /* no scrolling on paper: let long words and nowrap cells break, so that every table fits the sheet */
+  .wf-article .wf-tw :is(td, th), .wf-aside .infobox :is(td, th, div, span) { white-space: normal !important; overflow-wrap: anywhere; }
+  .wf-aside .infobox { font-size: 8pt !important; width: 100% !important; box-sizing: border-box; }
+  .wf-tw table.wikitable > thead { position: static; }
   .wf-article :is(figure, .thumb, img, tr) { break-inside: avoid; }
   .wf-article :is(h2, h3, h4) { break-after: avoid; }
 }

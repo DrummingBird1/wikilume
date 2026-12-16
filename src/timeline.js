@@ -17,6 +17,8 @@
   const clean = (s) =>
     String(s || '')
       .replace(/\[[^\]]{1,24}\]/g, '') // [1], [a], [citation needed]
+      .replace(/[\u24d8\u24be\u{1f6c8}\u{1f509}\u{1f50a}]/gu, '') // the little marks of audio and pronunciation templates
+      .replace(/\s*\((?:\s|[;,])*\)/g, '') // … and the brackets they leave empty
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -30,6 +32,7 @@
 
   // "44 BC", "356 a. C.", "44 v. Chr.", "52 av. J.-C.", "44 до н. э.", "332 לפנה״ס"; Japanese and Chinese put the era first: 紀元前44年
   const BCE_RE = /(?<![\d.,])(\d{1,4})\s?(?:BCE?\b|B\.C\.|a\.\s?C\.|v\.\s?Chr\.|av\.\s?J\.-C\.|до н\.\s?э\.|לפנה["״”]ס|לפני הספירה|ق\.?\s?م)|(?:紀元前|公元前)(\d{1,4})年/;
+  const CENTURY_BEFORE = /(מאה ה[-־]?|القرن|siglo|siècle|век[а]?|millenni\p{L}*|אלף ה[-־]?)\s?$/iu; // "the 19th century BCE" is not the year 19
   const DECADE_AFTER = /^(?:['’]?s|ern?|-[хеі]|-ті)(?!\p{L})|^年代/u;
   const DECADE_BEFORE = /(années|décennie|década de|años|anni|anos|שנות ה[-־]?|عقد|ثلاثينيات)\s?$/i;
   const RANGE_AFTER = /^\s?[–—-]\s?(\d{4}|\d{2})(?![\d.,]*\d|[-–]\d)/;
@@ -39,7 +42,8 @@
    * 'range' ("1918–1919", end 1919) | 'bce' (year is negative).
    */
   function findYear(sentence) {
-    const old = sentence.match(BCE_RE);
+    let old = sentence.match(BCE_RE);
+    if (old && CENTURY_BEFORE.test(sentence.slice(Math.max(0, old.index - 16), old.index))) old = null;
     YEAR_RE.lastIndex = 0;
     let m;
     while ((m = YEAR_RE.exec(sentence))) {

@@ -18,6 +18,7 @@ const PAGE = BASE + '/wiki/Ada_Example';
       const r = p.getBoundingClientRect();
       window.scrollTo({ top: scrollY + r.top + r.height * 0.3 - 78, behavior: 'instant' });
       await new Promise((r) => setTimeout(r, 1200)); return p.textContent.slice(0, 40); })()`;
+    const chipThere = `!!document.querySelector('.wf-continue-chip')`; // the saved place is read after the first paint
     const back = `(async () => {
       const chip = document.querySelector('.wf-continue-chip'); if (!chip) return null;
       chip.click(); await new Promise((r) => setTimeout(r, 1500));
@@ -44,7 +45,9 @@ const PAGE = BASE + '/wiki/Ada_Example';
     for (const [what, w, settings] of [['the same window', 1500, {}], ['a narrow window', 900, {}], ['a phone-sized window', 420, {}], ['another font and size', 1500, { font: 'sans', size: 24 }], ['wide lines and a relaxed spacing', 1300, { font: 'serif', size: 15, width: 'wide', line: 'relaxed' }]]) {
       await browser.setSettings(settings);
       await size(w);
+      await sleep(500); // the open page settles before it is left
       await go();
+      await tab.until(chipThere);
       const off = await tab.ev(back);
       expect(`continue reading lands on the same line in ${what}`, off !== null && Math.abs(off) <= 40, off);
       await sleep(900); // the new position is the same place again
@@ -55,11 +58,13 @@ const PAGE = BASE + '/wiki/Ada_Example';
     // a record written by version 1.x has only a percentage
     await browser.ext(`chrome.storage.local.set({ 'hist:127.0.0.1|Wide_Test': { host: '127.0.0.1', key: 'Wide_Test', title: 'Wide Test', ts: 5, pct: 50 } }).then(() => true)`);
     await go(BASE + '/wiki/Wide_Test');
+    await tab.until(chipThere);
     const old = await tab.ev(`(async () => { const c = document.querySelector('.wf-continue-chip'); if (!c) return null; c.click(); await new Promise((r) => setTimeout(r, 1500)); return Math.round(100 * scrollY / (document.documentElement.scrollHeight - innerHeight)); })()`);
     expect('a 1.x record still continues at its percentage', old !== null && Math.abs(old - 50) <= 2, old);
 
     // history switched off: nothing is written
     await browser.ext(`chrome.storage.local.clear().then(() => chrome.storage.sync.set({ history: false })).then(() => true)`);
+    await sleep(500);
     await go();
     await tab.ev(stop);
     const none = await browser.ext(`chrome.storage.local.get(null).then((x) => Object.keys(x).length)`);
@@ -70,7 +75,7 @@ const PAGE = BASE + '/wiki/Ada_Example';
     await go();
     await tab.ev(`[...document.querySelectorAll('.wf-menu .wf-btn')].find((b) => b.parentElement.querySelector('.wf-bm-pop')).click()`);
     await tab.ev(`document.querySelector('.wf-bm-later').click()`);
-    await sleep(700);
+    await tab.until(`document.querySelector('.wf-bm-later').getAttribute('aria-pressed') === 'true'`);
     const later = await tab.ev(`({ pressed: document.querySelector('.wf-bm-later').getAttribute('aria-pressed'), saved: document.querySelector('.wf-bm-chip').classList.contains('saved') })`);
     expect('"read later" saves the article and marks it', later.pressed === 'true' && later.saved, later);
 
@@ -84,12 +89,12 @@ const PAGE = BASE + '/wiki/Ada_Example';
       const s = document.getElementById('sort'); s.value = 'old'; s.dispatchEvent(new Event('change')); const oldest = document.querySelector('#rows b').textContent; return { one, oldest }; })()`);
     expect('search and sorting work in the library', found.one === 1 && found.oldest === 'Page 0', found);
     await lib.ev(`document.querySelector('#rows .later').click()`);
-    await sleep(500);
+    await lib.until(`document.querySelector('#rows .later').getAttribute('aria-pressed') === 'true'`);
     const marked = await lib.ev(`(() => { document.querySelectorAll('#tabs button')[1].click(); return [...document.querySelectorAll('#rows b')].map((b) => b.textContent); })()`);
     expect('an article can be put on "read later" in the library', marked.includes('Page 0') && marked.length === 2, marked);
     const visits = await lib.ev(`(() => { document.querySelectorAll('#tabs button')[2].click(); const p = document.querySelector('#rows progress'); return { n: document.querySelectorAll('#rows li').length, pct: p && p.value }; })()`);
     expect('the history shows how far each article was read', visits.n === 1 && visits.pct === 42, visits);
-    const asked = await lib.ev(`(async () => { document.getElementById('clear').click(); const ask = !document.getElementById('ask').hidden; document.getElementById('askNo').click(); const kept = document.querySelectorAll('#rows li').length; document.getElementById('clear').click(); document.getElementById('askYes').click(); await new Promise((r) => setTimeout(r, 400)); return { ask, kept, left: document.querySelectorAll('#rows li').length }; })()`);
+    const asked = await lib.ev(`(async () => { document.getElementById('clear').click(); const ask = !document.getElementById('ask').hidden; document.getElementById('askNo').click(); const kept = document.querySelectorAll('#rows li').length; document.getElementById('clear').click(); document.getElementById('askYes').click(); for (let i = 0; i < 40 && document.querySelector('#rows li'); i++) await new Promise((r) => setTimeout(r, 100)); return { ask, kept, left: document.querySelectorAll('#rows li').length }; })()`);
     expect('clearing the history asks first', asked.ask && asked.kept === 1 && asked.left === 0, asked);
     await lib.ev(`document.querySelectorAll('#tabs button')[3].click()`);
     expect('the backup tab opens', await lib.ev(`!document.getElementById('panelBackup').hidden && document.getElementById('save').textContent.length > 3`));

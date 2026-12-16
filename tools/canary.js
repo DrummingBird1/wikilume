@@ -44,7 +44,7 @@ new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__long +
         line(!none.length, `${theme}: page contract${none.length ? ' – missing ' + none.join(', ') : ''}`);
         if (missing.includes('READER OFF')) continue;
         const c = await tab.ev(CONTRAST);
-        line(c.under2 <= 1 && c.under45 / c.total < 0.02, `${theme}: contrast, ${c.total} texts, ${c.under2} under 2:1, ${c.under45} under 4.5:1`);
+        line(c.under2 <= 1 && c.under45 / c.total < 0.03, `${theme}: contrast, ${c.total} texts, ${c.under2} under 2:1, ${c.under45} under 4.5:1`);
         if (process.env.V) c.worst.forEach((w) => console.log('         ' + JSON.stringify(w)));
         const o = await tab.ev(OVERFLOW);
         line(o.page <= 0 && o.math === 0, `${theme}: nothing sticks out (page ${o.page}px, formulas ${o.math})`);

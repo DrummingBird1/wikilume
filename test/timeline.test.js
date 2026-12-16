@@ -110,5 +110,11 @@ test('findYear tells decades, ranges and years before the common era apart', () 
   assert.equal(f('אלכסנדר כבש את הארץ ב־332 לפנה״ס.'), 'bce -332');
   assert.equal(f('紀元前44年に暗殺された。'), 'bce -44');
   assert.equal(f('Er starb 44 v. Chr. in Rom.'), 'bce -44');
+  assert.equal(f('במאה ה־19 לפנה״ס נחרט על קערה השם.'), null);
   assert.equal(f('Nothing here.'), null);
+});
+
+test('clean drops the marks of audio templates and the brackets they leave', () => {
+  assert.equal(TL.clean('Berlin ( \u24d8 ) ist die Hauptstadt.'), 'Berlin ist die Hauptstadt.');
+  assert.equal(TL.clean('A (kept) word.[3]'), 'A (kept) word.');
 });

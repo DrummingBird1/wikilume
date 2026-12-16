@@ -112,7 +112,8 @@ async function startChrome({ intercept, real, from, home } = {}) {
       if (d.method === 'Runtime.exceptionThrown') {
         problems.push('EXCEPTION ' + JSON.stringify(d.params.exceptionDetails.exception && d.params.exceptionDetails.exception.description));
       } else if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) {
-        problems.push(d.params.type + ' ' + d.params.args.map((a) => a.value || a.description).join(' '));
+        const text = d.params.args.map((a) => a.value || a.description).join(' ');
+        if (!/Datadog Browser SDK/.test(text)) problems.push(d.params.type + ' ' + text); // Edge's own new-tab page
       } else if (d.method === 'Fetch.requestPaused') {
         requests.push({ url: d.params.request.url, method: d.params.request.method, headers: d.params.request.headers });
         const res = (d.params.request.method !== 'OPTIONS' && intercept && intercept(d.params.request)) || offline(d.params.request);
@@ -142,6 +143,12 @@ async function startChrome({ intercept, real, from, home } = {}) {
       ev: async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result.result.value,
       // a tab in the background gets no animation frames, so the one being checked always comes first
       nav: async (u, waitMs = 3500) => { if (!u.startsWith('chrome-extension:')) front = send; await send('Page.bringToFront'); await send('Page.navigate', { url: u }); await sleep(waitMs); },
+      /** Wait until `expr` is truthy (up to `ms`), and return its last value either way. */
+      until: async (expr, ms = 6000) => {
+        let v;
+        for (const end = Date.now() + ms; Date.now() < end; await sleep(120)) if ((v = await tab.ev(expr))) break;
+        return v;
+      },
       close: () => ws.close(),
     };
     if (url !== 'about:blank') await tab.nav(url);

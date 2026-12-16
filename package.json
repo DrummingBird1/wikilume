@@ -13,6 +13,7 @@
     "verify": "node tools/check.js && node --test test/*.test.js",
     "canary": "node tools/canary.js",
     "e2e": "node test/e2e/run.js",
+    "e2e:firefox": "node test/e2e/firefox.js",
     "pack": "node tools/pack.js",
     "icons": "node tools/make-icons.js",
     "site": "node tools/build-site.js",
