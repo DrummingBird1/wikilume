@@ -169,7 +169,23 @@ async function startChrome({ intercept, real, from, home } = {}) {
   }
   const setSettings = (patch) => ext(`chrome.storage.sync.set(${JSON.stringify(patch)}).then(() => true)`);
 
+  // Some seconds after its start Edge opens tabs of its own (new tab page, sign-in). They cover the page under test, which then gets no
+  // frames: smooth scrolls stop half way and timers crawl. Close them and put our page back in front.
+  let watching = true;
+  const watch = (async () => {
+    while (watching) {
+      try {
+        const own = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).filter((x) => x.type === 'page' && /^(edge|chrome):\/\/|^https:\/\/ntp\.msn\.com\//.test(x.url));
+        for (const x of own) await fetch(`http://127.0.0.1:${port}/json/close/${x.id}`);
+        if (own.length && front) await front('Page.bringToFront');
+      } catch (e) { /* the browser is closing */ }
+      await sleep(400);
+    }
+  })();
+
   async function close(keep) {
+    watching = false;
+    await watch;
     if (keep) {
       // a clean exit, so that the profile is written out
       const v = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();

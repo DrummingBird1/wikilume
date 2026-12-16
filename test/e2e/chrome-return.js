@@ -18,10 +18,12 @@ const PAGE = BASE + '/wiki/Ada_Example';
       const r = p.getBoundingClientRect();
       window.scrollTo({ top: scrollY + r.top + r.height * 0.3 - 78, behavior: 'instant' });
       await new Promise((r) => setTimeout(r, 1200)); return p.textContent.slice(0, 40); })()`;
+    // a busy machine may stop drawing the page for seconds: wait until it draws again and the scroll has come to rest
+    const rest = `(async () => { const frame = () => new Promise((r) => requestAnimationFrame(r)); let y = -1; for (let same = 0; same < 5;) { await frame(); await new Promise((r) => setTimeout(r, 100)); same = scrollY === y ? same + 1 : 0; y = scrollY; } })()`;
     const chipThere = `!!document.querySelector('.wf-continue-chip')`; // the saved place is read after the first paint
     const back = `(async () => {
       const chip = document.querySelector('.wf-continue-chip'); if (!chip) return null;
-      chip.click(); await new Promise((r) => setTimeout(r, 1500));
+      chip.click(); await ${rest};
       let p = document.getElementById('History_4').parentElement; for (let i = 0; i < 3; i++) p = p.nextElementSibling;
       const r = p.getBoundingClientRect();
       return Math.round(r.top + r.height * 0.3 - 78); })()`; // how far from where the reader was, in px
@@ -39,6 +41,11 @@ const PAGE = BASE + '/wiki/Ada_Example';
     await browser.setSettings({ size: 26 });
     await sleep(500);
     const bigger = await tab.ev(here);
+    // a timer may come before the browser's next frame: the place has to be right as soon as the new size is on the page
+    const atOnce = await tab.ev(`(() => { const r = [...document.querySelectorAll('.wf-range-row input')][0]; r.value = 16; r.dispatchEvent(new Event('input', { bubbles: true })); return ${here}; })()`);
+    expect('changing the size from the menu moves nothing, not even for one frame', Math.abs(atOnce) <= 40, atOnce);
+    await browser.setSettings({ size: 26 });
+    await sleep(700);
     expect('a bigger text keeps the line being read in place', Math.abs(bigger) <= 40, bigger);
     await browser.setSettings({ size: 18 });
     await sleep(900);
@@ -59,12 +66,13 @@ const PAGE = BASE + '/wiki/Ada_Example';
     await browser.ext(`chrome.storage.local.set({ 'hist:127.0.0.1|Wide_Test': { host: '127.0.0.1', key: 'Wide_Test', title: 'Wide Test', ts: 5, pct: 50 } }).then(() => true)`);
     await go(BASE + '/wiki/Wide_Test');
     await tab.until(chipThere);
-    const old = await tab.ev(`(async () => { const c = document.querySelector('.wf-continue-chip'); if (!c) return null; c.click(); await new Promise((r) => setTimeout(r, 1500)); return Math.round(100 * scrollY / (document.documentElement.scrollHeight - innerHeight)); })()`);
+    const old = await tab.ev(`(async () => { const c = document.querySelector('.wf-continue-chip'); if (!c) return null; c.click(); await ${rest}; return Math.round(100 * scrollY / (document.documentElement.scrollHeight - innerHeight)); })()`);
     expect('a 1.x record still continues at its percentage', old !== null && Math.abs(old - 50) <= 2, old);
 
     // history switched off: nothing is written
-    await browser.ext(`chrome.storage.local.clear().then(() => chrome.storage.sync.set({ history: false })).then(() => true)`);
-    await sleep(500);
+    await browser.setSettings({ history: false });
+    await sleep(1000); // the open page may still be finishing a save from before the switch
+    await browser.ext(`chrome.storage.local.clear().then(() => true)`);
     await go();
     await tab.ev(stop);
     const none = await browser.ext(`chrome.storage.local.get(null).then((x) => Object.keys(x).length)`);
@@ -79,10 +87,21 @@ const PAGE = BASE + '/wiki/Ada_Example';
     const later = await tab.ev(`({ pressed: document.querySelector('.wf-bm-later').getAttribute('aria-pressed'), saved: document.querySelector('.wf-bm-chip').classList.contains('saved') })`);
     expect('"read later" saves the article and marks it', later.pressed === 'true' && later.saved, later);
 
+    // the same button pressed before the saved list has been read: the bookmark must stay
+    const early = await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver((r, o) => { const b = document.querySelector('.wf-bm-later'); if (b) { o.disconnect(); window.wfEarly = true; b.click(); } }).observe(document, { childList: true, subtree: true })` });
+    await go();
+    const kept = { clicked: await tab.ev('window.wfEarly === true'), bm: await browser.ext(`chrome.storage.local.get('bm:127.0.0.1|Ada_Example').then((x) => Object.values(x))`) };
+    await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: (early.result || early).identifier });
+    expect('pressing "read later" while the page is still loading never removes the bookmark', kept.clicked && kept.bm.length === 1 && !(kept.bm[0].lists || []).includes('later'), kept);
+    await browser.ext(`chrome.storage.local.remove('bm:127.0.0.1|Ada_Example').then(() => true)`);
+    await tab.ev(`document.querySelector('.wf-bm-later').click()`);
+    await tab.until(`document.querySelector('.wf-bm-later').getAttribute('aria-pressed') === 'true'`);
+
     // the library
     await browser.ext(`chrome.storage.local.set(Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['bm:en.wikipedia.org|Page_' + i, { host: 'en.wikipedia.org', key: 'Page_' + i, title: 'Page ' + i, desc: 'Number ' + i, thumb: '', added: 1000 + i }]).concat([['hist:he.wikipedia.org|ירח', { host: 'he.wikipedia.org', key: 'ירח', title: 'ירח', ts: 9, pct: 42 }]]))).then(() => true)`);
     const lib = await browser.newTab();
     await lib.nav(`chrome-extension://${browser.extId}/library/library.html`, 900);
+    await lib.until(`document.querySelectorAll('#rows li').length > 0 && document.querySelectorAll('#tabs button').length > 1`);
     const first = await lib.ev(`({ tabs: [...document.querySelectorAll('#tabs button')].map((b) => b.textContent), rows: document.querySelectorAll('#rows li').length, top: document.querySelector('#rows b').textContent })`);
     expect('the library lists everything that was saved', first.rows === 61 && /61/.test(first.tabs[0]) && /1/.test(first.tabs[1]), first);
     const found = await lib.ev(`(async () => { const q = document.getElementById('q'); q.value = 'number 42'; q.dispatchEvent(new Event('input')); const one = document.querySelectorAll('#rows li').length; q.value = ''; q.dispatchEvent(new Event('input'));

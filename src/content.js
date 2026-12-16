@@ -104,6 +104,29 @@
     const far = top() - window.scrollY;
     if (Math.abs(far) > innerHeight * 1.5) window.scrollTo({ top: top() - Math.sign(far) * innerHeight * 0.4, behavior: 'instant' });
     window.scrollTo({ top: top(), behavior: motion() });
+    arrive(top);
+  }
+
+  /** Browsers sometimes drop a smooth scroll on the way (seen in Edge). Once the page stands still short of its goal, go the rest at once,
+      unless the reader has taken over in the meantime. */
+  let trip = 0;
+  function arrive(top) {
+    const me = ++trip;
+    const own = new AbortController();
+    const over = () => own.abort();
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, over, { passive: true, signal: own.signal });
+    let last = -1;
+    let looks = 0;
+    const look = () => {
+      if (own.signal.aborted) return;
+      const y = window.scrollY;
+      const goal = Math.max(0, Math.min(top(), document.documentElement.scrollHeight - innerHeight));
+      if (me !== trip || ++looks > 25 || Math.abs(y - goal) <= 2) return over();
+      if (y === last) window.scrollTo({ top: goal, behavior: 'instant' }); // looked at once more: a late frame of the old scroll may undo it
+      last = y;
+      setTimeout(look, 160);
+    };
+    setTimeout(look, 160);
   }
 
   const debounce = (fn, ms) => {
@@ -231,7 +254,6 @@
     const theme = resolvedTheme();
     html.dataset.wfTheme = theme;
     applyWikiColours(theme);
-    if (places) places.settle();
     if (classWatch) classWatch.takeRecords(); // our own change is not news
     repairColours(theme);
     html.dataset.wfFont = settings.font;
@@ -243,6 +265,7 @@
     html.classList.toggle('wf-no-navboxes', settings.navboxes === false);
     html.style.setProperty('--wf-fs', settings.size + 'px');
     if (ui.themeBtn) ui.themeBtn.replaceChildren(icon(TH.isDark(theme) ? 'sun' : 'moon'));
+    if (places) places.settle(); // after everything that moves lines, and before the browser's next frame
   }
 
   function release() {
@@ -1102,16 +1125,22 @@
     return im ? im.src : '';
   }
 
+  const addBookmark = () =>
+    BM.add({ host: pageBm.host, key: pageBm.key, title: pageBm.title, desc: ui.desc ? ui.desc.textContent : '', thumb: bestThumb(), added: Date.now() });
+
   async function toggleBookmark() {
     if (!pageBm) return;
     const id = BM.idFor(pageBm.host, pageBm.key);
     if (await BM.has(id)) await BM.remove(id);
-    else await BM.add({ host: pageBm.host, key: pageBm.key, title: pageBm.title, desc: ui.desc ? ui.desc.textContent : '', thumb: bestThumb(), added: Date.now() });
+    else await addBookmark();
   }
 
+  let chipTurn = 0;
   async function refreshBookmarkChip() {
     if (!pageBm || !ui.bmChip) return;
+    const mine = ++chipTurn;
     const saved = await BM.has(BM.idFor(pageBm.host, pageBm.key));
+    if (mine !== chipTurn) return;
     ui.bmChip.classList.toggle('saved', saved);
     ui.bmChip.setAttribute('aria-pressed', String(saved));
     ui.bmChip.replaceChildren(icon('bookmark'), h('span', null, t(saved ? 'saved' : 'save')));
@@ -1144,8 +1173,8 @@
     later.type = 'button';
     later.addEventListener('click', async () => {
       const id = BM.idFor(pageBm.host, pageBm.key);
-      const e = all.find((x) => BM.idOf(x) === id);
-      if (!e) await toggleBookmark();
+      const e = (await BM.list()).find((x) => BM.idOf(x) === id); // what is stored now, not what was drawn: an old list would remove the bookmark
+      if (!e) await addBookmark();
       await BM.setList(id, 'later', !(e && BM.onList(e, 'later')));
     });
     const lib = h('button', null, icon('library'), t('openLibrary'));
@@ -1155,8 +1184,12 @@
     box.append(head, top, input, list, empty, foot, msg);
 
     let all = [];
+    let turn = 0;
     const render = async () => {
-      all = await BM.list();
+      const mine = ++turn;
+      const now = await BM.list();
+      if (mine !== turn) return; // a newer change is being drawn already
+      all = now;
       heading.textContent = t('bookmarks') + (all.length ? ' (' + all.length + ')' : '');
       const q = input.value.trim();
       const shown = all.filter((e) => BM.matches(e, q));
@@ -1836,6 +1869,7 @@
     // A new window width, font or size moves every line: put the paragraph being read back under the header.
     let here = null;
     const remember = debounce(() => {
+      places.settle(); // a busy page may get here before the observer below: do not take the place the new layout left us at for the reader's
       here = window.scrollY > 40 ? placeNow() : null;
     }, 150);
     window.addEventListener('scroll', remember, { passive: true });

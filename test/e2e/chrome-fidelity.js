@@ -160,7 +160,8 @@ const PAGE = BASE + '/wiki/Wide_Test';
     await browser.ext(`(window.writes = 0, chrome.storage.onChanged.addListener((c, area) => area === 'sync' && window.writes++), true)`);
     await tab.ev(`(() => { const r = document.querySelector('.wf-range-row input'); for (let v = 15; v <= 26; v++) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); } })()`);
     const live = await tab.ev(`document.documentElement.style.getPropertyValue('--wf-fs')`);
-    await sleep(700);
+    for (let i = 0; i < 30 && !(await browser.ext('window.writes > 0')); i++) await sleep(100); // a busy machine may take a while
+    await sleep(500); // … and a second write would show up by now
     const late = await browser.ext(`chrome.storage.sync.get('size').then((s) => ({ size: s.size, writes: window.writes }))`);
     expect('the size slider shows at once and is saved when it rests', live === '26px' && late.size === 26 && late.writes === 1, { live, late });
 

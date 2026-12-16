@@ -144,8 +144,12 @@
     }
   });
 
+  let turn = 0;
   async function reload() {
-    [saved, visits] = await Promise.all([BM.list(), HI.list()]);
+    const mine = ++turn;
+    const now = await Promise.all([BM.list(), HI.list()]);
+    if (mine !== turn) return; // a newer change is being drawn already
+    [saved, visits] = now;
     render();
   }
 

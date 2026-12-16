@@ -129,6 +129,7 @@ WikiLume is **published** in the Chrome Web Store (first release 2026-11-10) and
 - Two agents should not edit the same files at once: use a separate branch or `git worktree` per task.
 - Automated e2e needs Chrome for Testing or Chromium (branded Chrome ignores `--load-extension`, and the harness stops with an
   error); set `CHROME_PATH`. The mock site leaves out its own copy of the scripts when the harness asks (a cookie), so the
-  checks exercise the installed extension only. If a check fails now and then, find out why and report it.
+  checks exercise the installed extension only. If a check fails now and then, find out why and report it. (Edge opens tabs of its own
+  some seconds after its start, which hide the tested page and stop its frames; the harness closes them.)
 
 If a `HANDOFF.local.md` exists next to this file, read it first: it is a local, untracked snapshot of the current state.

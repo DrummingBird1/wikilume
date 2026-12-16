@@ -114,8 +114,12 @@
     render();
   }
 
+  let turn = 0;
   async function reloadList() {
-    all = await BM.list();
+    const mine = ++turn;
+    const now = await BM.list();
+    if (mine !== turn) return; // a newer change is being drawn already
+    all = now;
     if (settings) render();
   }
 
