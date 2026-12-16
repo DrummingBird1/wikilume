@@ -149,6 +149,12 @@ const PAGE = BASE + '/wiki/Wide_Test';
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 100));
       return { open, closed: !tb.classList.contains('wf-open'), y: scrollY - y, focus: document.activeElement === tb.querySelector('.wf-tb-btn') }; })()`);
     expect('a table opens in the full window and Escape brings it back in place', full.open.w && full.open.moved === 0 && full.open.expanded === 'true' && full.closed && full.y === 0 && full.focus, full);
+    // this table fits its column and has no button, so the full-window state is set by hand
+    const head = await tab.ev(`(async () => { const tb = [...document.querySelectorAll('.wf-tb')].find((x) => x.querySelector('table.wikitable caption') && !x.querySelector('thead')); tb.classList.add('wf-open');
+      const box = tb.querySelector('.wf-tw'); box.style.bottom = 'auto'; box.style.height = '50px'; box.scrollTop = 65; await new Promise((r) => setTimeout(r, 60));
+      const out = { scrolled: box.scrollTop, gap: Math.round(tb.querySelector('tr').getBoundingClientRect().top - box.getBoundingClientRect().top) }; box.style.bottom = box.style.height = ''; tb.classList.remove('wf-open'); return out; })()`);
+    expect('the header row of a table without <thead> stays in view in the full window', head && head.scrolled > 30 && Math.abs(head.gap) <= 1, head);
+    expect('"Skip to the article" stops below the header', (await tab.ev(`getComputedStyle(document.getElementById('wf-article')).scrollMarginTop`)) === '78px', null);
 
     // settings: a moving slider writes once
     await browser.ext(`(window.writes = 0, chrome.storage.onChanged.addListener((c, area) => area === 'sync' && window.writes++), true)`);

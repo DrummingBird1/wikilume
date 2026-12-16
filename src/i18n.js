@@ -114,8 +114,10 @@
       let any = false;
       for (const k in changes) {
         // Firefox may also report keys that were written with the value they already had
-        if (k in DEFAULTS && JSON.stringify(changes[k].newValue) !== JSON.stringify(changes[k].oldValue)) {
-          out[k] = changes[k].newValue;
+        if (!(k in DEFAULTS)) continue;
+        const value = (v) => (v === undefined ? DEFAULTS[k] : v);
+        if (JSON.stringify(value(changes[k].newValue)) !== JSON.stringify(value(changes[k].oldValue))) {
+          out[k] = value(changes[k].newValue);
           any = true;
         }
       }

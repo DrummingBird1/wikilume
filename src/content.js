@@ -1947,9 +1947,12 @@
     try {
       sessionStorage.setItem(BYPASS_KEY, '1');
     } catch (e) {
-      /* ignore */
+      /* site data is blocked */
     }
-    location.reload();
+    if (bypassed()) return location.reload();
+    const u = new URL(location.href); // without the note a reload would only bring the reader back; addresses with an action are left alone
+    u.searchParams.set('action', 'view');
+    location.replace(u.href);
   }
 
   let helpEl = null;
@@ -2301,14 +2304,13 @@
 
   /** Voices for the language of the article. Browsers load the list late, so give it a moment the first time. */
   async function voicesFor(lang) {
-    const base = SUM.baseLang(lang);
     if (!speechSynthesis.getVoices().length) {
       await new Promise((r) => {
         speechSynthesis.addEventListener('voiceschanged', r, { once: true });
         setTimeout(r, 1500);
       });
     }
-    return speechSynthesis.getVoices().filter((v) => SUM.baseLang(v.lang.replace('_', '-').replace(/^iw\b/i, 'he')) === base);
+    return WF.voices.forLanguage(speechSynthesis.getVoices(), lang); // on-device voices only: the text stays here
   }
 
   function setListenUi(on) {
@@ -2427,7 +2429,7 @@
       stopTTS();
       return toast(t('noVoice'));
     }
-    tts.voice = voices.find((v) => v.name === settings.voice) || voices.find((v) => v.default) || voices.find((v) => v.localService) || voices[0];
+    tts.voice = WF.voices.choose(voices, settings.voice);
     if (!ui.player) buildPlayer(voices);
     ui.player.hidden = false;
     tts.items = Array.from(document.querySelectorAll('#wf-root .wf-article .mw-parser-output :is(p, li, h2, h3)')).filter(

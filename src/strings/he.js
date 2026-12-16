@@ -63,7 +63,7 @@ globalThis.WF.STRINGS['he'] = {
   nextParagraph: 'הפסקה הבאה',
   speed: 'מהירות',
   voice: 'קול',
-  noVoice: 'אין בדפדפן הזה קול בשפת הערך.',
+  noVoice: 'לא מותקן במכשיר הזה קול בשפת הערך.',
   license: 'הטקסט מוויקיפדיה, זמין ברישיון CC BY-SA 4.0.',
   sourceArticle: 'הערך המקורי',
   history: 'היסטוריה ויוצרים',

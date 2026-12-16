@@ -31,6 +31,7 @@ The content scripts load in the order of `manifest.json`. Everything attaches to
 | `src/anchor.js` | describes a place in an article and finds it again | `collect` only |
 | `src/wide.js` | wide tables and formulas | yes |
 | `src/timeline.js`, `src/wikidata.js`, `src/keypoints.js`, `src/summary.js` | text in, data out | no |
+| `src/voices.js` | which voices may read aloud: on-device ones only | no |
 | `src/content.js` | the reader itself: puts the above together | yes |
 | `src/background.js` | the keyboard command and opening the library | no |
 
@@ -61,7 +62,7 @@ Outside the extension (mock page tests) `i18n.js` and `bookmarks.js` fall back t
 - Wikidata, when the timeline opens: `wbgetentities` with `origin=*` for the article's item id. Only the id is sent. Failures leave the
   text timeline as it is.
 - Other wikis (multi-language search): action API with `origin=*` (anonymous CORS).
-- Every request goes through `src/api.js`, which refuses other hosts and sends `Api-User-Agent: WikiLume/<version> (<repository>)`, as
+- Every request goes through `src/api.js`, which refuses other hosts, sends no cookies and sends `Api-User-Agent: WikiLume/<version> (<repository>)`, as
   Wikimedia's policy asks.
 
 ## Decisions worth knowing

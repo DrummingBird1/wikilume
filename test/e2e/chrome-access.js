@@ -79,12 +79,12 @@ const PAGE = `http://127.0.0.1:${MOCK_PORT}/wiki/Wide_Test`;
 
     // reading aloud: a language without a voice is announced, not read by a foreign voice
     await tab.ev(`document.documentElement.lang`);
-    const voices = await tab.ev(`new Promise((r) => { const v = speechSynthesis.getVoices(); if (v.length) return r(v.map((x) => x.lang)); speechSynthesis.addEventListener('voiceschanged', () => r(speechSynthesis.getVoices().map((x) => x.lang)), { once: true }); setTimeout(() => r([]), 1500); })`);
+    const voices = await tab.ev(`new Promise((r) => { const v = speechSynthesis.getVoices(); if (v.length) return r(v.filter((x) => x.localService).map((x) => x.lang)); speechSynthesis.addEventListener('voiceschanged', () => r(speechSynthesis.getVoices().filter((x) => x.localService).map((x) => x.lang)), { once: true }); setTimeout(() => r([]), 1500); })`);
     await tab.ev(`[...document.querySelectorAll('.wf-actions .wf-chip')].find((b) => b.textContent === 'Listen').click()`);
     await sleep(2200);
     const spoken = await tab.ev(`({ player: !!document.querySelector('.wf-player:not([hidden])'), toast: (document.querySelector('.wf-toast.show') || {}).textContent })`);
     const hasEnglish = voices.some((v) => /^en/i.test(v));
-    expect('reading aloud shows its player, or says that there is no voice', hasEnglish ? spoken.player : !spoken.player && /no voice/.test(spoken.toast || ''), { hasEnglish, spoken });
+    expect('reading aloud shows its player, or says that there is no voice', hasEnglish ? spoken.player : !spoken.player && /No voice/.test(spoken.toast || ''), { hasEnglish, spoken });
 
     // reduced motion
     await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

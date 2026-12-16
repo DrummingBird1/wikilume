@@ -14,7 +14,7 @@
 ### New
 - **Continue reading** returns to the paragraph where you stopped, also after the article was edited.
 - **Library page:** bookmarks, read-later and history with search and sorting, one backup file for everything, export as a Markdown list.
-- **Wide tables** open in the full window; the header row and the first column stay in place. Formulas can be copied as LaTeX.
+- **Wide tables** open in the full window; the header row stays in view, and where the table allows it the first column too. Formulas can be copied as LaTeX.
 - **Key points:** sentences taken word for word from the article, each linked to its place. No AI.
 - **Themes** "Black" and "As on Wikipedia"; line spacing, justified text and a focus mode.
 - **Read-aloud player:** pause, previous and next paragraph, speed, voice.
@@ -22,11 +22,13 @@
 - **Printing** gives a clean black-on-white page.
 - **Interface in 8 languages:** English, Hebrew, Spanish, French, German, Portuguese (Brazil), Russian, Japanese.
 - Timeline: decades, ranges and years BCE; one value for each Wikidata fact.
-- The optional on-device summary can also be written in German and French; for other languages it is written in English.
+- The optional on-device summary can also be written in German and French.
 - Single-key shortcuts can be switched off.
 
 ### Changed
-- The article's description, dates and links are read from the page itself, so opening an article sends no extra request.
+- The article's description, dates and links are read from the page itself, so opening an article normally sends no extra data request.
+- Read-aloud uses only voices installed on the device; voices that send the text to a server are left out.
+- Data requests to Wikimedia carry no cookies.
 - Requests to Wikimedia name the extension, as Wikimedia asks, and wait when its servers ask for it.
 - Three packages: Chrome, Edge and Firefox.
 

@@ -5,15 +5,15 @@ QUÉ OFRECE
 • La ficha del artículo en una columna lateral, para que el texto siga siendo legible
 • Seis aspectos: automático, claro, sepia, oscuro, negro y «como en Wikipedia». Títulos, tablas, plantillas y fórmulas se adaptan a cada uno
 • Tu fuente, tamaño de texto, interlineado y ancho de lectura, y un modo de concentración que oculta las dos columnas laterales
-• Las tablas anchas se abren a ventana completa, con la fila de encabezado y la primera columna siempre a la vista
+• Las tablas anchas se abren a ventana completa, con la fila de encabezado siempre a la vista y, si la tabla lo permite, también la primera columna
 • Seguir leyendo: vuelve al párrafo donde lo dejaste (se guarda solo en tu dispositivo; puedes desactivarlo)
 • Una página de biblioteca con marcadores, «Leer después» e historial: busca, ordena, guarda todo en un único archivo de copia de seguridad o exporta una lista en Markdown
 • Puntos clave: frases tomadas palabra por palabra del artículo, cada una con un enlace al lugar donde aparece. Sin IA
-• Resumen opcional con la IA integrada del navegador, escrito en tu propio dispositivo. Necesita un Chrome de escritorio reciente y pregunta antes de la descarga única del modelo (varios GB). Escribe en inglés, español, japonés, alemán y francés; en los demás idiomas el resumen está en inglés
+• Resumen opcional con la IA integrada del navegador, escrito en tu propio dispositivo. Necesita un Chrome de escritorio reciente y pregunta antes de la descarga única del modelo (varios GB). Está pensado para artículos en inglés, español, japonés, alemán y francés; los demás idiomas dependen de lo que admita la IA del navegador
 • Cronología: hechos con fecha extraídos del artículo, además de fechas como nacimiento, muerte y fundación de Wikidata
 • Vistas previas al pasar sobre los enlaces y notas que quedan abiertas al hacer clic
 • Búsqueda con sugerencias (pulsa /) y resultados de varias Wikipedias uno junto a otro
-• Lectura en voz alta con pausa, salto entre párrafos, velocidad y voz, con las voces de tu dispositivo
+• Lectura en voz alta con pausa, salto entre párrafos, velocidad y voz, solo con las voces instaladas en tu dispositivo
 • Una foto de portada ancha, un visor de imágenes con pies de foto y una página limpia al imprimir o guardar en PDF
 • Atajos de teclado (pulsa ? en un artículo) y Alt+Shift+W para alternar entre el lector y la vista propia de Wikipedia
 • Interfaz en español, inglés, hebreo, francés, alemán, portugués (Brasil), ruso y japonés, con soporte completo de derecha a izquierda

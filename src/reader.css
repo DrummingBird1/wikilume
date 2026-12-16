@@ -347,7 +347,7 @@ html.wf-focus .wf-toc.open { display: block; position: fixed; z-index: 150; top:
    section titles kept Wikipedia's near-black and lost our spacing. #wf-root outranks it whatever the order. */
 #wf-root .wf-article :is(.mw-heading, h2, h3, h4, h5, h6) { color: var(--wf-text); }
 #wf-root .wf-article :is(h2, h3, h4, h5, h6) { font-family: var(--wf-head-font); font-weight: 700; line-height: 1.28; scroll-margin-top: 78px; }
-#wf-root .wf-article [id] { scroll-margin-top: 78px; } /* notes, back-links and every other #target stop below the header too */
+#wf-root :is(.wf-article, .wf-article [id], .wf-aside [id]) { scroll-margin-top: 78px; } /* notes, back-links and every other #target stop below the header too */
 #wf-root .wf-article .mw-heading { font-size: 1em !important; margin: 0 !important; padding: 0 !important; border: 0 !important; display: block !important; }
 #wf-root .wf-article h2 { font-size: 1.62em; margin: 1.9em 0 .6em; padding: 0 0 .3em; border-bottom: 1px solid var(--wf-border); }
 #wf-root .wf-article h3 { font-size: 1.28em; margin: 1.6em 0 .5em; padding: 0; border: 0; }
@@ -392,6 +392,9 @@ html.wf-focus .wf-toc.open { display: block; position: fixed; z-index: 150; top:
 #wf-root[dir="rtl"] .wf-tb::after { background: linear-gradient(to right, rgba(0, 0, 0, .22), transparent); }
 .wf-tb.wf-more-start::before, .wf-tb.wf-more-end::after { opacity: 1; }
 .wf-tw table.wikitable > thead { position: sticky; top: 59px; z-index: 2; }
+/* tables that cannot be sorted have no <thead>: their header is a first row of nothing but headings */
+.wf-tb.wf-open table.wikitable:not(:has(> thead)) > tbody > tr:first-child:not(:has(> td, > th[rowspan])) { position: sticky; top: 0; z-index: 2; }
+.wf-tb.wf-open table.wikitable:not(:has(> thead)) > tbody > tr:first-child:not(:has(> td, > th[rowspan])) > th:not([style*="background"], [bgcolor]) { background-color: var(--background-color-neutral, var(--wf-surface)); }
 .wf-tw:not(.wf-fits) table.wikitable > thead { top: 0; }
 .wf-tw table.wikitable > thead th:not([style*="background"]) { background-color: var(--background-color-neutral, var(--wf-surface)); }
 .wf-tw.wf-pin:not(.wf-fits) table.wikitable > * > tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; box-shadow: 1px 0 0 var(--wf-border); }
@@ -404,7 +407,9 @@ html.wf-focus .wf-toc.open { display: block; position: fixed; z-index: 150; top:
 .wf-tb.wf-open .wf-tw table.wikitable > thead { top: 0; }
 .wf-tb.wf-open::before, .wf-tb.wf-open::after { display: none; }
 html.wf-modal { overflow: hidden; }
-html.wf-modal .wf-inv:has(.wf-open) { filter: none; } /* a filter would tie the full-window table to its box */
+/* inside an inverted box: a filter would tie the full-window table to the box, so it is lifted and the table is shown as Wikipedia colours it */
+html.wf-modal .wf-inv:has(.wf-open), html.wf-modal .wf-inv:has(.wf-open) :is(img, video, canvas) { filter: none !important; }
+.wf-inv .wf-tb.wf-open { --wf-bg: #f8f9fa; --wf-surface: #eaecf0; --wf-border: #c8ccd1; color: #202122; }
 /* formulas */
 .wf-mw { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
 .wf-mw-block { display: block; padding-block: 4px; }

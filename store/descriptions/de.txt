@@ -5,15 +5,15 @@ WAS DU BEKOMMST
 • Die Infobox in einer Seitenspalte, damit der Text gut lesbar bleibt
 • Sechs Darstellungen: automatisch, hell, sepia, dunkel, schwarz und „wie in Wikipedia“. Überschriften, Tabellen, Vorlagen und Formeln sind jeweils angepasst
 • Deine Schriftart, Textgröße, Zeilenabstand und Lesebreite, dazu ein Fokusmodus, der beide Seitenspalten ausblendet
-• Breite Tabellen öffnen sich im ganzen Fenster, Kopfzeile und erste Spalte bleiben stehen
+• Breite Tabellen öffnen sich im ganzen Fenster; die Kopfzeile bleibt sichtbar und, wo es die Tabelle zulässt, auch die erste Spalte
 • Weiterlesen: zurück zu dem Absatz, an dem du aufgehört hast (nur auf deinem Gerät gespeichert, abschaltbar)
 • Eine Bibliothek für Lesezeichen, „Später lesen“ und Verlauf: suchen, sortieren, alles in einer Sicherungsdatei speichern oder als Markdown-Liste exportieren
 • Kernpunkte: Sätze, die Wort für Wort aus dem Artikel stammen, jeweils mit Link zur Stelle im Text. Ohne KI
-• Optionale Zusammenfassung durch die im Browser eingebaute KI, geschrieben auf deinem eigenen Gerät. Sie braucht ein aktuelles Chrome auf dem Computer und fragt vor dem einmaligen Download des Modells (mehrere GB). Sie schreibt Englisch, Spanisch, Japanisch, Deutsch und Französisch; bei anderen Sprachen ist die Zusammenfassung auf Englisch
+• Optionale Zusammenfassung durch die im Browser eingebaute KI, geschrieben auf deinem eigenen Gerät. Sie braucht ein aktuelles Chrome auf dem Computer und fragt vor dem einmaligen Download des Modells (mehrere GB). Sie ist für Artikel auf Englisch, Spanisch, Japanisch, Deutsch und Französisch gedacht; andere Sprachen hängen davon ab, was die KI des Browsers unterstützt
 • Zeitleiste: datierte Ereignisse aus dem Artikel, dazu Daten wie Geburt, Tod und Gründung aus Wikidata
 • Vorschau beim Überfahren von Links, und Fußnoten, die nach einem Klick offen bleiben
 • Suche mit Vorschlägen (Taste /) und Ergebnissen aus mehreren Wikipedias nebeneinander
-• Vorlesen mit Pause, Absatzsprung, Tempo und Stimmenwahl, mit den Stimmen deines Geräts
+• Vorlesen mit Pause, Absatzsprung, Tempo und Stimmenwahl, nur mit Stimmen, die auf deinem Gerät installiert sind
 • Ein breites Titelbild, eine Bildansicht mit Bildunterschriften und eine saubere Seite beim Drucken oder Speichern als PDF
 • Tastenkürzel (Taste ? im Artikel) und Alt+Shift+W zum Wechsel zwischen WikiLume und der eigenen Ansicht von Wikipedia
 • Oberfläche auf Deutsch, Englisch, Hebräisch, Spanisch, Französisch, Portugiesisch (Brasilien), Russisch und Japanisch, mit voller Unterstützung für Schrift von rechts nach links

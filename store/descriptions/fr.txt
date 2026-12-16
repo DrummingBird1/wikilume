@@ -5,15 +5,15 @@ CE QUE VOUS OBTENEZ
 • L’infobox dans une colonne latérale, pour que le texte reste lisible
 • Six apparences : automatique, claire, sépia, sombre, noire et « comme sur Wikipédia ». Titres, tableaux, modèles et formules sont adaptés à chacune
 • Votre police, taille de texte, interligne et largeur de lecture, plus un mode concentration qui masque les deux colonnes latérales
-• Les tableaux larges s’ouvrent en pleine fenêtre, la ligne d’en-tête et la première colonne restant en place
+• Les tableaux larges s’ouvrent en pleine fenêtre, la ligne d’en-tête reste visible, et la première colonne aussi quand le tableau le permet
 • Reprendre la lecture : revenez au paragraphe où vous vous êtes arrêté (enregistré uniquement sur votre appareil ; désactivable)
 • Une page bibliothèque pour les favoris, « Lire plus tard » et l’historique : recherche, tri, sauvegarde complète dans un seul fichier ou export d’une liste en Markdown
 • Points clés : des phrases reprises mot pour mot de l’article, chacune avec un lien vers l’endroit où elle figure. Sans IA
-• Résumé facultatif par l’IA intégrée au navigateur, rédigé sur votre appareil. Il nécessite un Chrome récent sur ordinateur et demande votre accord avant le téléchargement unique du modèle (plusieurs Go). Il écrit en anglais, espagnol, japonais, allemand et français ; pour les autres langues, le résumé est en anglais
+• Résumé facultatif par l’IA intégrée au navigateur, rédigé sur votre appareil. Il nécessite un Chrome récent sur ordinateur et demande votre accord avant le téléchargement unique du modèle (plusieurs Go). Il est prévu pour les articles en anglais, espagnol, japonais, allemand et français ; les autres langues dépendent de ce que l’IA du navigateur prend en charge
 • Chronologie : des événements datés tirés de l’article, plus des dates comme la naissance, la mort et la fondation issues de Wikidata
 • Aperçus au survol des liens, et notes qui restent ouvertes quand vous cliquez dessus
 • Recherche avec suggestions (touche /) et résultats de plusieurs Wikipédias côte à côte
-• Lecture à voix haute avec pause, saut de paragraphe, vitesse et choix de la voix, avec les voix de votre appareil
+• Lecture à voix haute avec pause, saut de paragraphe, vitesse et choix de la voix, uniquement avec les voix installées sur votre appareil
 • Une large photo de couverture, une visionneuse d’images avec légendes et une page propre à l’impression ou en PDF
 • Raccourcis clavier (touche ? dans un article) et Alt+Shift+W pour passer du lecteur à l’affichage d’origine de Wikipédia
 • Interface en français, anglais, hébreu, espagnol, allemand, portugais (Brésil), russe et japonais, avec prise en charge complète de l’écriture de droite à gauche

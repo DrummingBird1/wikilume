@@ -30,8 +30,8 @@ version is in `CHANGELOG.md`.
 - Only the article namespace is restyled, so the list pages that Spanish Wikipedia keeps under `Anexo:` look as usual.
 - Key points and the timeline are heuristics: they pick sentences, they do not understand them. The timeline can miss events or pick a date
   that belongs to a book or a source.
-- The on-device summary needs a recent desktop Chrome; for languages the model does not write, it is in English.
-- Read-aloud needs an installed voice for the language of the article.
+- The on-device summary needs a recent desktop Chrome; whether it can read articles in languages it does not write (Hebrew) was not checked.
+- Read-aloud needs an installed on-device voice for the language of the article; online voices are refused on purpose.
 - Very colourful tables are inverted in the dark themes, so their colours shift.
 - Mobile (`m.wikipedia.org`) and other Wikimedia sites are excluded on purpose.
 - Bookmarks and history do not sync between devices (`storage.sync` quotas are too small); the backup file moves them.

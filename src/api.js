@@ -37,7 +37,8 @@
       if ((quietUntil.get(host) || 0) > now()) throw fail('quiet', 429);
       let r;
       try {
-        r = await fetch(url, { signal, headers: { accept: 'application/json', 'Api-User-Agent': 'WikiLume/' + version + ' (https://github.com/DrummingBird1/wikilume)' } });
+        // no cookies: these are public data, so Wikimedia need not be told which account is reading
+        r = await fetch(url, { signal, credentials: 'omit', headers: { accept: 'application/json', 'Api-User-Agent': 'WikiLume/' + version + ' (https://github.com/DrummingBird1/wikilume)' } });
       } catch (e) {
         throw fail(signal.aborted ? 'aborted' : 'network');
       }

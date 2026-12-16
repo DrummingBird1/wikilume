@@ -63,7 +63,7 @@ globalThis.WF.STRINGS['pt-BR'] = {
   nextParagraph: 'Próximo parágrafo',
   speed: 'Velocidade',
   voice: 'Voz',
-  noVoice: 'Este navegador não tem uma voz para o idioma deste artigo.',
+  noVoice: 'Não há uma voz instalada neste dispositivo para o idioma deste artigo.',
   license: 'Texto da Wikipédia, disponível sob a licença CC BY-SA 4.0.',
   sourceArticle: 'Artigo original',
   history: 'Histórico e autores',

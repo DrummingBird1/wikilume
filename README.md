@@ -12,16 +12,16 @@ WikiLume is built with the help of AI and reviewed by the developer.
 ## Features
 - **Layout:** large title, description, reading time, last-edited date, contents that follow you, infobox in a side column
 - **Six looks:** auto, light, sepia, dark, black and "as on Wikipedia"; font, text size, line spacing, width, focus mode
-- **Wide tables** in the full window with a fixed header row and first column; copy formulas as LaTeX
+- **Wide tables** in the full window, with the header row (and, where the table allows it, the first column) kept in view; copy formulas as LaTeX
 - **Continue reading** at the paragraph where you stopped (stored only in your browser, newest 200 articles, can be switched off)
 - **Library:** bookmarks, read-later and history on one page; search, sorting, one backup file, Markdown export
 - **Key points:** sentences taken word for word from the article, each linked to its place; no AI
 - **Summary (optional):** written on your device by the browser's built-in AI. It needs a recent desktop Chrome and asks before the
-  one-time multi-GB model download. It writes English, Spanish, Japanese, German and French, and English for articles in other languages
+  one-time multi-GB model download. It is meant for articles in English, Spanish, Japanese, German and French
 - **Timeline:** dated events from the text (a heuristic, so it can miss or misread some), plus dates from Wikidata
 - **Previews** for links; notes that stay open when clicked
 - **Search** with suggestions, and results from several Wikipedias side by side
-- **Read-aloud** with pause, paragraph skipping, speed and voice, using the voices installed on your device
+- **Read-aloud** with pause, paragraph skipping, speed and voice, using only voices installed on your device
 - Cover photo, image viewer, clean printing
 - **Shortcuts:** `/` search, `b` bookmark, `t` theme, `o` original view, `f` focus, `s` key points, `?` help; `Alt+Shift+W` switches between
   WikiLume and Wikipedia's own view (rebind it on the browser's extension shortcuts page)

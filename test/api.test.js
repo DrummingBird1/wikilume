@@ -87,6 +87,13 @@ test('asking again for an address that was just cancelled starts a new request',
   assert.equal(calls.length, 2);
 });
 
+test('requests carry no cookies', async () => {
+  let seen = null;
+  const { api } = rig((u, o) => { seen = o; return answer({}); });
+  await api.get(U(9));
+  assert.equal(seen.credentials, 'omit');
+});
+
 test('the memory is bounded and drops the least recently used answer', async () => {
   const { api, calls } = rig((u) => answer({ u }), { size: 2 });
   await api.get(U(1)); await api.get(U(2)); await api.get(U(1)); await api.get(U(3));

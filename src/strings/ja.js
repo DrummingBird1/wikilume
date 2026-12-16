@@ -63,7 +63,7 @@ globalThis.WF.STRINGS['ja'] = {
   nextParagraph: '次の段落',
   speed: '速度',
   voice: '音声',
-  noVoice: 'このブラウザーには、この記事の言語の音声がありません。',
+  noVoice: 'この端末には、この記事の言語の音声がインストールされていません。',
   license: '本文はWikipediaのもので、CC BY-SA 4.0ライセンスで利用できます。',
   sourceArticle: '元の記事',
   history: '履歴と執筆者',
