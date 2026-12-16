@@ -37,10 +37,11 @@ function makeZip(entries) {
   const locals = [];
   const central = [];
   let offset = 0;
-  // the time of the last commit instead of the clock: packing the same commit twice gives the same file
+  // the time of the last commit that touched a shipped file, not the clock: the same extension always gives the same zip, whatever else changed
   let when = new Date();
   try {
-    when = new Date(Number(require('child_process').execFileSync('git', ['log', '-1', '--format=%ct'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) * 1000);
+    const seconds = Number(require('child_process').execFileSync('git', ['log', '-1', '--format=%ct', '--', 'manifest.json', ...DIRS], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    if (seconds) when = new Date(seconds * 1000);
   } catch (e) {
     /* not a git checkout */
   }
