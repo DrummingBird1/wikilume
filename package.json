@@ -11,6 +11,7 @@
     "check": "node tools/check.js",
     "test": "node --test test/*.test.js",
     "verify": "node tools/check.js && node --test test/*.test.js",
+    "canary": "node tools/canary.js",
     "e2e": "node test/e2e/run.js",
     "pack": "node tools/pack.js",
     "icons": "node tools/make-icons.js",

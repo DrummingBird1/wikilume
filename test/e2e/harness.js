@@ -8,6 +8,7 @@ const { spawn } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const MOCK_PORT = Number(process.env.MOCK_PORT) || 8767;
+const EXT_DIRS = ['_locales', 'icons', 'popup', 'library', 'src'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function findChrome() {
@@ -34,7 +35,7 @@ function findChrome() {
 /** Copy only what ships in the extension, and let it run on the local mock site instead of wikipedia.org. */
 function prepareExtension(dest, real) {
   fs.mkdirSync(dest, { recursive: true });
-  for (const name of ['_locales', 'icons', 'popup', 'src']) fs.cpSync(path.join(ROOT, name), path.join(dest, name), { recursive: true });
+  for (const name of EXT_DIRS.filter((d) => fs.existsSync(path.join(ROOT, d)))) fs.cpSync(path.join(ROOT, name), path.join(dest, name), { recursive: true });
   const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   if (!real) {
     mf.content_scripts[0].matches = ['http://127.0.0.1/*'];
@@ -44,14 +45,24 @@ function prepareExtension(dest, real) {
 }
 
 /**
- * Start Chrome. `intercept(request)` (optional) answers requests to *.wikipedia.org and www.wikidata.org locally and returns
- * { status, headers, body } – so the tests never send traffic to Wikipedia.
+ * Start Chrome. `intercept(request)` (optional) answers requests to Wikimedia and returns
+ * { status, headers, body }; anything it does not answer gets offline(). Unless `real` is set, nothing ever leaves the computer.
  */
-async function startChrome({ intercept, real } = {}) {
+const WIKIMEDIA = ['https://*.wikipedia.org/*', 'https://*.wikidata.org/*', 'https://*.wikimedia.org/*'];
+const PIXELS = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400"><rect width="960" height="400" fill="#0ea5e9"/></svg>';
+/** What Wikimedia answers when a check does not say otherwise: a picture for picture addresses, 404 for the rest. */
+const offline = (req) => {
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'api-user-agent' };
+  if (/\.(jpe?g|png|svg)(\?|$)/i.test(req.url)) return { headers: { 'Content-Type': 'image/svg+xml' }, body: PIXELS };
+  return { status: req.method === 'OPTIONS' ? 200 : 404, headers: cors, body: '' };
+};
+
+async function startChrome({ intercept, real, extensionDir } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wikilume-e2e-'));
   const extDir = path.join(tmp, 'ext');
   const profile = path.join(tmp, 'profile');
-  prepareExtension(extDir, real);
+  if (extensionDir) fs.cpSync(extensionDir, extDir, { recursive: true });
+  else prepareExtension(extDir, real);
   const args = [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--load-extension=${extDir}`,
     '--disable-features=DisableLoadExtensionCommandLineSwitch', '--no-first-run', '--no-default-browser-check', '--window-size=1400,900',
@@ -69,9 +80,12 @@ async function startChrome({ intercept, real } = {}) {
 
   // Branded Chrome ignores --load-extension without an error, and a check against such a browser would prove nothing
   let loaded = false;
+  let extId = '';
   for (let i = 0; i < 40 && !loaded; i++) {
     const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-    loaded = targets.some((x) => x.url.startsWith('chrome-extension://') && x.url.endsWith('/src/background.js'));
+    const worker = targets.find((x) => x.url.startsWith('chrome-extension://') && x.url.endsWith('/src/background.js'));
+    loaded = !!worker;
+    if (worker) extId = new URL(worker.url).hostname;
     if (!loaded) await sleep(250);
   }
   if (!loaded) {
@@ -80,6 +94,7 @@ async function startChrome({ intercept, real } = {}) {
   }
 
   const problems = [];
+  const requests = []; // everything that tried to reach Wikimedia
 
   // the page is opened blank and navigated only once the listeners are on, so the first load is checked too
   async function newTab(url = 'about:blank') {
@@ -97,8 +112,8 @@ async function startChrome({ intercept, real } = {}) {
       } else if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) {
         problems.push(d.params.type + ' ' + d.params.args.map((a) => a.value || a.description).join(' '));
       } else if (d.method === 'Fetch.requestPaused') {
-        const res = intercept && intercept(d.params.request);
-        if (!res) return send('Fetch.continueRequest', { requestId: d.params.requestId });
+        requests.push({ url: d.params.request.url, method: d.params.request.method, headers: d.params.request.headers });
+        const res = (d.params.request.method !== 'OPTIONS' && intercept && intercept(d.params.request)) || offline(d.params.request);
         await send('Fetch.fulfillRequest', {
           requestId: d.params.requestId,
           responseCode: res.status || 200,
@@ -107,22 +122,43 @@ async function startChrome({ intercept, real } = {}) {
         });
       }
     };
-    send = (method, params = {}) => new Promise((res) => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+    // a page that never answers (for example waiting for an animation frame in a hidden tab) must fail the check, not hang it
+    send = (method, params = {}) => new Promise((res, rej) => {
+      const i = ++id;
+      const late = setTimeout(() => { pending.delete(i); rej(new Error(`no answer to ${method} within 60 s: ${JSON.stringify(params).slice(0, 200)}`)); }, 60000);
+      pending.set(i, (d) => { clearTimeout(late); res(d); });
+      ws.send(JSON.stringify({ id: i, method, params }));
+    });
     await send('Runtime.enable');
     await send('Page.enable');
     // tells the mock site to leave out its own copy of the scripts: only the real extension may build the reader.
     // A cookie, not an extra header: a header would also reach the cross-origin requests and force CORS preflights on them.
     await send('Network.setCookie', { name: 'wikilume-extension', value: '1', url: `http://127.0.0.1:${MOCK_PORT}` });
-    if (intercept) await send('Fetch.enable', { patterns: [{ urlPattern: 'https://*.wikipedia.org/*' }, { urlPattern: 'https://www.wikidata.org/*' }] });
+    if (!real) await send('Fetch.enable', { patterns: WIKIMEDIA.map((urlPattern) => ({ urlPattern })) });
     const tab = {
       send,
       ev: async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result.result.value,
-      nav: async (u, waitMs = 3500) => { await send('Page.navigate', { url: u }); await sleep(waitMs); },
+      // a tab in the background gets no animation frames, so the one being checked always comes first
+      nav: async (u, waitMs = 3500) => { if (!u.startsWith('chrome-extension:')) front = send; await send('Page.bringToFront'); await send('Page.navigate', { url: u }); await sleep(waitMs); },
       close: () => ws.close(),
     };
     if (url !== 'about:blank') await tab.nav(url);
     return tab;
   }
+
+  /** Run an expression inside the extension itself (its popup page), where chrome.storage is available. */
+  let extTab = null;
+  let front = null; // the page tab to go back to
+  async function ext(expr) {
+    if (!extTab) {
+      extTab = await newTab('about:blank');
+      await extTab.nav(`chrome-extension://${extId}/popup/popup.html`, 900);
+    }
+    const value = await extTab.ev(expr);
+    if (front) await front('Page.bringToFront');
+    return value;
+  }
+  const setSettings = (patch) => ext(`chrome.storage.sync.set(${JSON.stringify(patch)}).then(() => true)`);
 
   async function close() {
     chrome.kill();
@@ -130,7 +166,7 @@ async function startChrome({ intercept, real } = {}) {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* ignore */ }
   }
 
-  return { newTab, close, problems };
+  return { newTab, close, problems, requests, ext, setSettings, extId, tmp, extDir, port };
 }
 
 /** Tiny assertion collector: expect() records failures, report() prints them and returns the process exit code. */
@@ -154,4 +190,4 @@ function makeExpect() {
   };
 }
 
-module.exports = { ROOT, MOCK_PORT, sleep, startChrome, makeExpect, findChrome };
+module.exports = { EXT_DIRS, prepareExtension, ROOT, MOCK_PORT, sleep, startChrome, makeExpect, findChrome };

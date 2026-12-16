@@ -10,6 +10,8 @@
   const html = document.documentElement;
   const BYPASS_KEY = 'wf-bypass';
   const NS = 'http://www.w3.org/2000/svg';
+  const WIKI = WF.wiki;
+  const API = WF.api;
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -48,27 +50,40 @@
     chevL: '<path d="m15 18-6-6 6-6"/>',
     chevR: '<path d="m9 18 6-6-6-6"/>',
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    expand: '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/>',
+    copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
   };
+
+  /** SVG shapes from our own short markup above, built as elements (no innerHTML anywhere in the extension). */
+  function shapes(parent, markup) {
+    for (const [, tag, attrs] of markup.matchAll(/<(\w+) ([^>]*?)\/>/g)) {
+      const e = document.createElementNS(NS, tag);
+      for (const [, k, v] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) e.setAttribute(k, v);
+      parent.append(e);
+    }
+    return parent;
+  }
 
   function icon(name) {
     const s = document.createElementNS(NS, 'svg');
     s.setAttribute('viewBox', '0 0 24 24');
     s.setAttribute('class', 'wf-i');
     s.setAttribute('aria-hidden', 'true');
-    s.innerHTML = ICONS[name] || '';
-    return s;
+    return shapes(s, ICONS[name]);
   }
 
   function logo() {
     const s = document.createElementNS(NS, 'svg');
     s.setAttribute('viewBox', '0 0 32 32');
     s.setAttribute('aria-hidden', 'true');
-    s.innerHTML =
-      '<defs><linearGradient id="wf-logo-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>' +
-      '<rect width="32" height="32" rx="8" fill="url(#wf-logo-grad)"/>' +
-      '<path d="M7 10l4.5 12L16 13l4.5 9L25 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
-    return s;
+    const g = document.createElementNS(NS, 'linearGradient');
+    Object.entries({ id: 'wf-logo-grad', x1: 0, y1: 0, x2: 1, y2: 1 }).forEach(([k, v]) => g.setAttribute(k, v));
+    s.append(shapes(g, '<stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#14b8a6"/>'));
+    return shapes(s, '<rect width="32" height="32" rx="8" fill="url(#wf-logo-grad)"/><path d="M7 10l4.5 12L16 13l4.5 9L25 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
   }
 
   const domReady = () =>
@@ -102,7 +117,7 @@
     }
     const bad = ['action', 'oldid', 'diff', 'printable', 'redirect', 'search', 'mobileaction', 'veaction'];
     if (bad.some((k) => u.searchParams.has(k))) return false;
-    if (u.pathname.startsWith('/wiki/') && u.pathname.length > 6) return true;
+    if (WIKI.parsePath(u.pathname)) return true;
     if (u.pathname === '/w/index.php' && u.searchParams.has('title')) return true;
     return false;
   }
@@ -117,7 +132,7 @@
   let built = false;
   const ui = {}; // references to chrome elements, set during build
   const BM = WF.bookmarks;
-  const meta = { thumb: '' }; // lead image URL from the API, kept for saving a bookmark
+  let facts = null; // what the page itself says about the article, see src/wiki-dom.js
   let pageBm = null; // identity of the article being read: { host, key, title }
 
   const reload = () => {
@@ -126,26 +141,80 @@
     location.reload();
   };
 
+  const TH = WF.theme;
+  let wikiPref = null; // the colour preference the page came with, put back when the reader lets go of the page
+  let printing = false; // printed pages are always light, whatever the screen shows
+
   function resolvedTheme() {
-    if (settings.theme === 'auto') {
-      return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (printing) return 'light';
+    const sys = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    return TH.resolve(settings.theme, sys, wikiPref);
+  }
+
+  /** Switch Wikipedia's own colours to our theme. Skins without a night mode get the invert fallback (data-wf-dark="invert"). */
+  function applyWikiColours(theme) {
+    const p = TH.classPatch(html.classList, theme);
+    if (p.remove.length) html.classList.remove(...p.remove);
+    if (p.add.length) html.classList.add(...p.add);
+    if (!TH.isDark(theme)) {
+      delete html.dataset.wfDark;
+      return;
     }
-    return settings.theme;
+    const native = TH.isNative(getComputedStyle(html).getPropertyValue('--background-color-base'));
+    html.dataset.wfDark = native ? 'native' : 'invert';
+    if (!native && built) document.querySelectorAll('#wf-root .wf-article, #wf-root .wf-aside').forEach(markInverted);
+  }
+
+  let undoRepair = null;
+  let repairedFor = '';
+  function repairColours(theme) {
+    if (!built || repairedFor === theme) return;
+    repairedFor = theme;
+    if (undoRepair) undoRepair();
+    undoRepair = null;
+    if (html.dataset.wfDark === 'invert') return; // the filter already flips everything
+    const roots = Array.from(document.querySelectorAll('#wf-root .wf-article, #wf-root .wf-aside-body'));
+    undoRepair = TH.repair(roots, getComputedStyle(html).getPropertyValue('--wf-bg'));
+  }
+
+  /** Wikipedia's inline script rewrites the class list while the page loads; keep ours on top and remember what it asked for. */
+  let classWatch = null;
+  function watchWikiColours() {
+    if (classWatch) return;
+    wikiPref = TH.prefOf(html.classList);
+    classWatch = new MutationObserver(() => {
+      const theme = html.dataset.wfTheme;
+      if (!theme) return;
+      const p = TH.classPatch(html.classList, theme);
+      if (!p.remove.length && !p.add.length) return;
+      if (p.remove.length) wikiPref = TH.prefOf(p.remove); // a class we did not set: the page's own preference
+      applyDisplay();
+    });
+    classWatch.observe(html, { attributes: true, attributeFilter: ['class'] });
   }
 
   function applyDisplay() {
-    html.dataset.wfTheme = resolvedTheme();
+    const theme = resolvedTheme();
+    html.dataset.wfTheme = theme;
+    applyWikiColours(theme);
+    if (classWatch) classWatch.takeRecords(); // our own change is not news
+    repairColours(theme);
     html.dataset.wfFont = settings.font;
     html.dataset.wfWidth = settings.width;
     html.dataset.wfCover = settings.cover === false ? 'off' : 'on';
     html.style.setProperty('--wf-fs', settings.size + 'px');
-    if (ui.themeBtn) {
-      ui.themeBtn.replaceChildren(icon(html.dataset.wfTheme === 'dark' ? 'sun' : 'moon'));
-    }
+    if (ui.themeBtn) ui.themeBtn.replaceChildren(icon(TH.isDark(theme) ? 'sun' : 'moon'));
   }
 
   function release() {
     html.classList.remove('wf-pending', 'wf-on');
+    if (classWatch) {
+      classWatch.disconnect();
+      classWatch = null;
+      html.classList.remove(TH.PREFIX + 'day', TH.PREFIX + 'night', TH.PREFIX + 'os');
+      if (wikiPref) html.classList.add(TH.PREFIX + wikiPref);
+    }
+    delete html.dataset.wfDark;
     delete html.dataset.wfTheme;
     delete html.dataset.wfFont;
     delete html.dataset.wfWidth;
@@ -157,11 +226,40 @@
     Object.assign(settings, patch);
     applyDisplay();
     syncControls();
-    const p = WF.saveSettings(patch);
-    if ('uiLang' in patch || 'enabled' in patch) {
-      Promise.resolve(p).then(reload);
-    }
+    Object.assign(unsaved, patch);
+    clearTimeout(saveTimer);
+    if ('uiLang' in patch || 'enabled' in patch) flushSettings().then(reload);
+    else saveTimer = setTimeout(flushSettings, 400);
   }
+
+  // storage.sync allows about two writes a second, so a moving slider is shown at once and saved when it rests
+  let unsaved = {};
+  let saveTimer = 0;
+  function flushSettings() {
+    clearTimeout(saveTimer);
+    const patch = unsaved;
+    if (!Object.keys(patch).length) return Promise.resolve();
+    unsaved = {};
+    return Promise.resolve(WF.saveSettings(patch)).catch((e) => {
+      console.warn('[WikiLume] settings not saved yet, trying again', e);
+      unsaved = Object.assign({}, patch, unsaved);
+      saveTimer = setTimeout(flushSettings, 30000);
+    });
+  }
+  window.addEventListener('pagehide', flushSettings);
+
+  // Paper is white: print in the light theme whatever the screen shows, then go back.
+  window.addEventListener('beforeprint', () => {
+    if (!built) return;
+    printing = true;
+    if (ui.aside) ui.aside.classList.add('open');
+    applyDisplay();
+  });
+  window.addEventListener('afterprint', () => {
+    if (!built) return;
+    printing = false;
+    applyDisplay();
+  });
 
   const syncFns = [];
   const syncControls = () => syncFns.forEach((f) => f());
@@ -224,6 +322,7 @@
           release();
           return;
         }
+        watchWikiColours();
         applyDisplay();
         return domReady().then(() => {
           let ok = false;
@@ -250,13 +349,13 @@
     WF.onSettingsChanged((ch) => {
       if ('enabled' in ch || 'uiLang' in ch) return reload();
       if (!built) return;
-      Object.assign(settings, ch);
+      for (const k of Object.keys(ch)) if (!(k in unsaved)) settings[k] = ch[k]; // do not undo a change still on its way out
       applyDisplay();
       syncControls();
     });
     if (window.matchMedia) {
       const mq = matchMedia('(prefers-color-scheme: dark)');
-      const onChange = () => settings && settings.theme === 'auto' && html.dataset.wfTheme && applyDisplay();
+      const onChange = () => settings && ['auto', 'wiki'].includes(settings.theme) && html.dataset.wfTheme && applyDisplay();
       mq.addEventListener ? mq.addEventListener('change', onChange) : mq.addListener(onChange);
     }
   }
@@ -282,7 +381,8 @@
       const u = new URL(c ? c.href : location.href);
       const q = u.searchParams.get('title');
       if (q) return q;
-      if (u.pathname.startsWith('/wiki/')) return decodeURIComponent(u.pathname.slice(6));
+      const p = WIKI.parsePath(u.pathname);
+      if (p) return p.title;
     } catch (e) {
       /* fall through */
     }
@@ -356,6 +456,7 @@
 
     const title = getTitle(h1);
     pageBm = { host: location.hostname, key: title, title: h1.textContent.replace(/\s+/g, ' ').trim() };
+    facts = WIKI.facts(document);
     const infobox = findInfobox(content);
     const catlinks = document.getElementById('catlinks');
     const redirected = document.querySelector('#contentSub .mw-redirectedfrom');
@@ -377,7 +478,7 @@
     if (headings.length < 2) layout.classList.add('wf-no-toc');
     root.append(layout);
 
-    const hero = buildHero(h1, redirected, minutes, title);
+    const hero = buildHero(h1, redirected, minutes, title, !!infobox);
     layout.append(hero);
 
     let toc = null;
@@ -396,6 +497,7 @@
       aside.append(toggle, abody);
       layout.append(aside);
       ui.asideBody = abody;
+      ui.aside = aside;
     }
 
     const article = h('article', 'wf-article');
@@ -416,6 +518,8 @@
     ui.card.hidden = true;
     root.append(ui.card);
 
+    part('wide content', () => { ui.wide = WF.wide.init({ article: content, h, icon, t, onExpand: hideCard }); });
+
     /* ---- point of no return: from here the original page is modified ---- */
     Array.from(body.children).forEach((c) => {
       if (!/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(c.tagName)) c.classList.add('wf-hide');
@@ -427,8 +531,6 @@
       article.append(content);
       if (catlinks) footer.append(catlinks);
       footer.append(buildFooterNote(title));
-      markInverted(article);
-      if (aside) markInverted(aside);
     } catch (e) {
       console.error('[WikiLume] could not restructure the page, reverting to the original view', e);
       try {
@@ -441,6 +543,7 @@
     }
 
     built = true;
+    applyDisplay(); // the skin's style sheets are in place now, so the night-mode test is reliable
     wireScroll(toc);
     wirePreviews();
     wireKeys();
@@ -449,36 +552,58 @@
     wireHistory();
     wireLightbox();
     scheduleTimeline();
-    loadMeta(title, !!infobox);
+    if (!facts.complete) loadMeta(title, !!infobox);
 
-    // jump to #fragment now that the final layout exists (and again after loadMeta adds the cover/date rows above it)
-    jumpToHash();
-    if (location.hash.length > 1) {
-      // MediaWiki scripts (collapsible boxes, lazy content) keep changing the height above the target for a moment
-      window.addEventListener('load', rejumpIfUntouched, { once: true });
-      [1200, 3000].forEach((ms) => setTimeout(rejumpIfUntouched, ms));
-    }
+    part('wide content', () => ui.wide && ui.wide.start());
+    part('pictures', markPictures);
+    part('formulas', wireFormulas);
+    keepHashInPlace();
     return true;
   }
 
-  let hashJumpY = null; // scroll position our last #fragment jump produced; null once there is nothing to keep in place
-  function jumpToHash() {
-    if (location.hash.length <= 1) return;
-    requestAnimationFrame(() => {
-      let target = null;
-      try {
-        target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      } catch (e) {
-        /* ignore */
-      }
-      if (!target) return;
-      target.scrollIntoView({ behavior: 'instant', block: 'start' });
-      hashJumpY = window.scrollY;
-    });
+  /** Optional parts of the reader: when one fails on an unusual page, only that part is missing. */
+  function part(name, fn) {
+    try {
+      fn();
+    } catch (e) {
+      console.warn('[WikiLume] ' + name + ' is off on this page', e);
+    }
   }
-  /** Content inserted above the target after the first jump (cover banner, date row) moves it: redo the jump, unless the reader already scrolled. */
-  function rejumpIfUntouched() {
-    if (hashJumpY !== null && Math.abs(window.scrollY - hashJumpY) < 2) jumpToHash();
+
+  /** Drawings may be transparent with black lettering. Photos, small icons and pictures Wikipedia itself adapts are left alone. */
+  function markPictures() {
+    for (const img of ui.root.querySelectorAll('.wf-article img, .wf-aside-body img')) {
+      if (Number(img.getAttribute('width')) < 90 || !/\.(svg|png|gif)(\/|\?|$)/i.test(img.getAttribute('src') || '')) continue;
+      if (!img.closest('.skin-invert, .skin-invert-image, .notheme')) img.classList.add('wf-plate');
+    }
+  }
+
+  const HEAD_OFFSET = 78; // sticky header plus air: the scroll-margin-top of headings in reader.css, and the scroll-spy line
+
+  function hashTarget() {
+    try {
+      return location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** Hold the #fragment target under the header while the article settles (images, collapsible boxes, late style sheets keep changing
+      the height above it). Ends for good at the reader's first scroll, key or touch. */
+  function keepHashInPlace() {
+    const target = hashTarget();
+    if (!target) return;
+    const align = () => target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    const ro = new ResizeObserver(align);
+    const events = ['wheel', 'touchstart', 'keydown', 'mousedown', 'hashchange'];
+    const stop = () => {
+      ro.disconnect();
+      events.forEach((n) => window.removeEventListener(n, stop, true));
+    };
+    events.forEach((n) => window.addEventListener(n, stop, { capture: true, passive: true }));
+    setTimeout(stop, 15000);
+    ro.observe(ui.root);
+    requestAnimationFrame(align);
   }
 
   /* ---------------------------------------------------------------- header */
@@ -557,6 +682,7 @@
     ui.langs = [];
     langInput.addEventListener('input', renderLangs);
     const langMenu = menuWithPopover('globe', t('languages'), langPop);
+    langMenu._btn.addEventListener('click', () => !langPop.hidden && !langList.firstChild && renderLangs()); // up to 300 rows: only when asked for
     ui.langMenu = langMenu;
     inner.append(langMenu);
 
@@ -569,10 +695,10 @@
     themeBtn.title = t('toggleTheme');
     themeBtn.setAttribute('aria-label', t('toggleTheme'));
     themeBtn.addEventListener('click', () => {
-      update({ theme: html.dataset.wfTheme === 'dark' ? 'light' : 'dark' });
+      update({ theme: TH.isDark(html.dataset.wfTheme) ? 'light' : 'dark' });
     });
     ui.themeBtn = themeBtn;
-    themeBtn.append(icon(html.dataset.wfTheme === 'dark' ? 'sun' : 'moon'));
+    themeBtn.append(icon(TH.isDark(html.dataset.wfTheme) ? 'sun' : 'moon'));
     inner.append(themeBtn);
 
     // settings
@@ -595,11 +721,10 @@
   }
 
   /** Title search on the current wiki (same origin, so no CORS). Rows: { title, desc, thumb, href, lang: null }. */
-  async function searchHome(q, limit) {
+  async function searchHome(q, limit, signal) {
     try {
-      const r = await fetch('/w/rest.php/v1/search/title?limit=' + limit + '&q=' + encodeURIComponent(q));
-      if (!r.ok) return [];
-      return ((await r.json()).pages || []).map((p) => {
+      const j = await API.get(location.origin + '/w/rest.php/v1/search/title?limit=' + limit + '&q=' + encodeURIComponent(q), { signal });
+      return (j.pages || []).map((p) => {
         let thumb = (p.thumbnail && p.thumbnail.url) || '';
         if (thumb.startsWith('//')) thumb = 'https:' + thumb;
         return { title: p.title, desc: p.description || '', thumb, href: '/wiki/' + encodeURIComponent(p.key), lang: null };
@@ -610,16 +735,15 @@
   }
 
   /** Prefix search on another language's Wikipedia. The action API allows anonymous cross-origin reads with origin=*. */
-  async function searchOther(lang, q) {
+  async function searchOther(lang, q, signal) {
     if (!/^[a-z0-9-]{2,30}$/.test(lang)) return [];
     try {
       const qs = new URLSearchParams({
         action: 'query', format: 'json', formatversion: '2', origin: '*', generator: 'prefixsearch', gpssearch: q, gpslimit: '4',
         prop: 'pageimages|description', piprop: 'thumbnail', pithumbsize: '80',
       });
-      const r = await fetch('https://' + lang + '.wikipedia.org/w/api.php?' + qs.toString());
-      if (!r.ok) return [];
-      const pages = (((await r.json()).query || {}).pages || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
+      const j = await API.get('https://' + lang + '.wikipedia.org/w/api.php?' + qs.toString(), { signal });
+      const pages = ((j.query || {}).pages || []).slice().sort((a, b) => (a.index || 0) - (b.index || 0));
       return pages.map((p) => ({
         title: p.title,
         desc: p.description || '',
@@ -698,6 +822,7 @@
     ui.search = input;
 
     let token = 0;
+    let searching = null; // cancels the requests of the previous keystroke
     let sel = -1;
     const items = () => Array.from(list.querySelectorAll('a'));
     const close = () => {
@@ -712,8 +837,11 @@
 
     const run = debounce(async (q) => {
       const my = ++token;
+      if (searching) searching.abort();
+      searching = new AbortController();
+      const signal = searching.signal;
       const extra = (settings.searchLangs || []).filter((l) => l !== curLang());
-      const settled = await Promise.all([searchHome(q, extra.length ? 5 : 7), ...extra.map((l) => searchOther(l, q))]);
+      const settled = await Promise.all([searchHome(q, extra.length ? 5 : 7, signal), ...extra.map((l) => searchOther(l, q, signal))]);
       if (my !== token || !input.value.trim()) return;
       const rows = mergeResults(settled[0], settled.slice(1));
       list.replaceChildren();
@@ -867,10 +995,16 @@
       }
       location.reload();
     });
+    const print = h('button', null, icon('printer'), t('print'));
+    print.type = 'button';
+    print.addEventListener('click', () => {
+      closePops();
+      setTimeout(() => window.print(), 50);
+    });
     const off = h('button', null, icon('power'), t('disable'));
     off.type = 'button';
     off.addEventListener('click', () => update({ enabled: false }));
-    links.append(orig, off);
+    links.append(print, orig, off);
     pop.append(links);
 
     syncControls();
@@ -880,7 +1014,7 @@
   /* ---------------------------------------------------------------- bookmarks */
 
   function bestThumb() {
-    if (meta.thumb) return meta.thumb;
+    if (facts && facts.thumb) return facts.thumb;
     const im = document.querySelector('.wf-aside .infobox img');
     return im ? im.src : '';
   }
@@ -954,7 +1088,7 @@
 
   /* ---------------------------------------------------------------- hero */
 
-  function buildHero(h1, redirected, mins, title) {
+  function buildHero(h1, redirected, mins, title, hasInfobox) {
     const hero = h('section', 'wf-hero');
     hero.id = 'wf-top';
     const grid = h('div', 'wf-hero-grid');
@@ -971,6 +1105,7 @@
 
     const titleEl = h('h1', 'wf-title');
     Array.from(h1.childNodes).forEach((n) => titleEl.append(n.cloneNode(true)));
+    titleEl.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id')); // the original heading keeps its ids
     text.append(titleEl);
 
     ui.desc = h('p', 'wf-desc');
@@ -1017,6 +1152,7 @@
     text.append(actions);
 
     ui.heroGrid = grid;
+    showFacts(facts, hasInfobox);
     return hero;
   }
 
@@ -1149,21 +1285,18 @@
   let wdEvents = []; // dated facts about the subject from Wikidata (born, died, founded…), see src/wikidata.js
 
   function updateTlChip() {
-    if (ui.tlChip && tlEvents.length + wdEvents.length >= 4) ui.tlChip.hidden = false;
+    if (ui.tlChip && tlEvents.length >= 4) ui.tlChip.hidden = false;
   }
 
-  /** Best effort: any failure (offline, no item, blocked) leaves the timeline exactly as the text heuristic made it. */
-  async function loadWikidata(qid) {
+  /** Asked for when the timeline is first opened. Best effort: any failure leaves the timeline as the text heuristic made it. */
+  async function loadWikidata() {
     const WD = WF.wikidata;
-    const url = WD && WD.entityUrl(qid);
+    const url = WD && facts && WD.entityUrl(facts.qid);
     if (!url) return;
     try {
-      const r = await fetch(url);
-      if (!r.ok) return;
-      wdEvents = WD.parseEntity(await r.json(), qid);
-      updateTlChip();
+      wdEvents = WD.parseEntity(await API.get(url), facts.qid);
     } catch (e) {
-      /* ignore */
+      /* offline, blocked or busy */
     }
   }
 
@@ -1187,21 +1320,25 @@
     setTimeout(() => el.classList.remove('wf-flash'), 2200);
   }
 
+  function renderTimeline(p) {
+    const events = WF.wikidata ? WF.wikidata.mergeEvents(tlEvents, wdEvents) : tlEvents;
+    p.sub.textContent = t('timelineCount', { n: events.length });
+    const ol = h('ol', 'wf-tl');
+    for (const ev of events) {
+      const wd = ev.source === 'wikidata';
+      const btn = h('button', null, h('span', 'wf-tl-year', String(ev.year)), h('span', 'wf-tl-text', wd ? t(ev.kind) : ev.text), wd ? h('small', 'wf-tl-sec', t('wdSource')) : ev.section ? h('small', 'wf-tl-sec', ev.section) : null);
+      btn.type = 'button';
+      btn.addEventListener('click', () => jumpTo(ev.el));
+      ol.append(h('li', 'wf-tl-item', btn));
+    }
+    p.body.replaceChildren(ol, h('p', 'wf-panel-note', t('timelineNote')));
+  }
+
   function toggleTimeline() {
     if (!panels.tl) {
-      const p = makePanel('wf-tlp', 'timeline', t('timeline'), ui.tlChip);
-      const events = WF.wikidata ? WF.wikidata.mergeEvents(tlEvents, wdEvents) : tlEvents;
-      p.sub.textContent = t('timelineCount', { n: events.length });
-      const ol = h('ol', 'wf-tl');
-      for (const ev of events) {
-        const wd = ev.source === 'wikidata';
-        const btn = h('button', null, h('span', 'wf-tl-year', String(ev.year)), h('span', 'wf-tl-text', wd ? t(ev.kind) : ev.text), wd ? h('small', 'wf-tl-sec', t('wdSource')) : ev.section ? h('small', 'wf-tl-sec', ev.section) : null);
-        btn.type = 'button';
-        btn.addEventListener('click', () => jumpTo(ev.el));
-        ol.append(h('li', 'wf-tl-item', btn));
-      }
-      p.body.append(ol, h('p', 'wf-panel-note', t('timelineNote')));
-      panels.tl = p;
+      panels.tl = makePanel('wf-tlp', 'timeline', t('timeline'), ui.tlChip);
+      renderTimeline(panels.tl);
+      loadWikidata().then(() => wdEvents.length && renderTimeline(panels.tl));
     }
     setPanel(panels.tl, panels.tl.el.hidden);
   }
@@ -1221,15 +1358,14 @@
     return src;
   }
 
-  function addCover(th, original) {
+  function addCover(image) {
     if (!ui.panels || ui.panels.parentNode.querySelector('.wf-cover')) return;
     const fig = h('figure', 'wf-cover');
     const img = h('img');
-    img.src = th.source;
+    img.src = image.src;
     img.alt = '';
-    img.decoding = 'async';
     img.addEventListener('click', () =>
-      openLightbox([{ src: th.source, big: scaleThumb(th.source, original && original.width), caption: '', href: '', alt: '' }], 0)
+      openLightbox([{ src: image.src, big: scaleThumb(image.src, image.width), caption: '', href: '', alt: '' }], 0)
     );
     fig.append(img);
     ui.panels.before(fig);
@@ -1350,6 +1486,38 @@
     );
   }
 
+  /* ---------------------------------------------------------------- formulas: a click offers the LaTeX source */
+
+  function wireFormulas() {
+    let tip = null;
+    const drop = () => {
+      if (tip) tip.remove();
+      tip = null;
+    };
+    ui.root.addEventListener('click', (e) => {
+      const math = e.target.closest && e.target.closest('.wf-article math');
+      drop();
+      if (!math || math.closest('a') || String(getSelection())) return;
+      const tex = WF.wide.latexOf(math);
+      if (!tex) return;
+      const b = h('button', 'wf-chip wf-tex', icon('copy'), h('span', null, t('copyLatex')));
+      b.type = 'button';
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        navigator.clipboard.writeText(tex).then(
+          () => b.replaceChildren(icon('check'), h('span', null, t('copied'))),
+          () => b.replaceChildren(h('code', null, tex)) // no clipboard access: show the source to select
+        );
+      });
+      const r = math.getBoundingClientRect();
+      b.style.top = Math.max(64, r.top + scrollY - 44) + 'px';
+      b.style.left = Math.max(12, Math.min(e.clientX - 40, innerWidth - 200)) + 'px';
+      ui.root.append(b);
+      tip = b;
+    });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && drop());
+  }
+
   /* ---------------------------------------------------------------- table of contents */
 
   function buildToc(headings) {
@@ -1427,7 +1595,7 @@
       if (!toc) return;
       let cur = 0;
       for (let i = 1; i < toc.items.length; i++) {
-        if (toc.items[i].el.getBoundingClientRect().top <= 110) cur = i;
+        if (toc.items[i].el.getBoundingClientRect().top <= HEAD_OFFSET + 8) cur = i;
         else break;
       }
       const it = toc.items[cur];
@@ -1532,6 +1700,7 @@
         ui.search.focus();
         ui.search.select();
       } else if (e.key === 'Escape') {
+        if (ui.wide && ui.wide.close()) return;
         closePops();
         closeDrawer();
         hideCard();
@@ -1550,9 +1719,8 @@
     });
   }
 
-  const THEMES = ['auto', 'light', 'sepia', 'dark'];
   function cycleTheme() {
-    update({ theme: THEMES[(THEMES.indexOf(settings.theme) + 1) % THEMES.length] });
+    update({ theme: TH.THEMES[(TH.THEMES.indexOf(settings.theme) + 1) % TH.THEMES.length] });
   }
 
   /** Reload the page without the reader (a pill then offers the way back). */
@@ -1590,56 +1758,55 @@
 
   /* ---------------------------------------------------------------- API metadata: description, hero image, languages, last edit */
 
+  /** Old skins and odd pages may lack the structured data: ask the API for the same facts. */
   async function loadMeta(title, hasInfobox) {
-    let page = null;
     try {
       const q = new URLSearchParams({
         action: 'query', format: 'json', formatversion: '2', redirects: '1', titles: title,
         prop: 'langlinks|pageimages|description|revisions|pageprops', ppprop: 'wikibase_item', lllimit: 'max', llprop: 'url|autonym|langname',
-        piprop: 'thumbnail|original', pithumbsize: '960', rvprop: 'timestamp',
+        piprop: 'thumbnail', pithumbsize: '960', rvprop: 'timestamp',
       });
-      const r = await fetch('/w/api.php?' + q.toString());
-      if (r.ok) page = ((await r.json()).query || {}).pages;
-      page = page && page[0];
+      const page = (((await API.get(location.origin + '/w/api.php?' + q.toString())).query || {}).pages || [])[0];
+      if (!page) return;
+      const th = page.thumbnail || {};
+      facts = {
+        complete: true,
+        description: page.description || '',
+        modified: (page.revisions && page.revisions[0] && page.revisions[0].timestamp) || '',
+        qid: (page.pageprops && page.pageprops.wikibase_item) || '',
+        thumb: th.source || '',
+        image: WIKI.leadImage(th.source, th.width, th.height),
+        langs: facts.langs.length ? facts.langs : page.langlinks || [],
+      };
+      showFacts(facts, hasInfobox);
     } catch (e) {
-      /* offline – the page still works without the extras */
+      /* offline: the page still works without the extras */
     }
-    if (!page) return;
+  }
 
-    loadWikidata(page.pageprops && page.pageprops.wikibase_item);
-
-    if (page.description) ui.desc.textContent = page.description;
-
-    const ts = page.revisions && page.revisions[0] && page.revisions[0].timestamp;
-    if (ts) {
+  function showFacts(f, hasInfobox) {
+    ui.desc.textContent = f.description;
+    if (f.modified) {
       let d = '';
       try {
-        d = new Intl.DateTimeFormat(uiLang, { dateStyle: 'long' }).format(new Date(ts)); // UI language, so a Hebrew label is not followed by an English date
+        d = new Intl.DateTimeFormat(uiLang, { dateStyle: 'long' }).format(new Date(f.modified)); // UI language, so a Hebrew label is not followed by an English date
       } catch (e) {
-        d = new Date(ts).toLocaleDateString();
+        d = new Date(f.modified).toLocaleDateString();
       }
       ui.edited.replaceChildren(icon('calendar'), t('lastEdited', { date: d }));
       ui.edited.hidden = false;
     }
-
-    const th = page.thumbnail;
-    if (th && th.source) {
-      meta.thumb = th.source;
-      const landscape = th.width && th.height && th.width / th.height >= 1.25;
-      if (landscape) {
-        addCover(th, page.original); // wide photo: full-width banner under the title
-      } else if (!hasInfobox) {
-        const img = h('img', 'wf-hero-img'); // portrait/square lead image: small picture beside the title
-        img.src = th.source;
-        img.alt = '';
-        img.decoding = 'async';
-        ui.heroGrid.append(img);
-      }
+    if (f.image && f.image.kind === 'cover') addCover(f.image);
+    else if (f.image && !hasInfobox && !ui.heroGrid.querySelector('.wf-hero-img')) {
+      const img = h('img', 'wf-hero-img'); // portrait lead picture beside the title
+      img.width = f.image.width;
+      img.height = f.image.height;
+      img.src = f.image.src;
+      img.alt = '';
+      ui.heroGrid.append(img);
     }
-
-    ui.langs = (page.langlinks || []).slice();
-    renderLangs();
-    rejumpIfUntouched();
+    ui.langs = f.langs;
+    if (!ui.langMenu.querySelector('.wf-pop').hidden) renderLangs();
   }
 
   function renderLangs() {
@@ -1671,12 +1838,14 @@
     const hist = h('a', null, t('history'));
     hist.href = location.origin + '/w/index.php?title=' + encodeURIComponent(title.replace(/ /g, '_')) + '&action=history';
     note.append(h('div', null, src, hist));
+    const address = h('div', 'wf-print-only', src.href);
+    address.dir = 'ltr';
+    note.append(address);
     return note;
   }
 
   /* ---------------------------------------------------------------- hover previews (links + citations) */
 
-  const summaryCache = new Map();
   let showT = 0;
   let hideT = 0;
   let curLink = null;
@@ -1705,14 +1874,11 @@
   }
 
   function linkTitle(a) {
-    if (a.origin !== location.origin || !a.pathname.startsWith('/wiki/')) return null;
+    const path = a.origin === location.origin && WIKI.parsePath(a.pathname);
+    if (!path) return null;
     if (a.classList.contains('new') || a.classList.contains('image') || a.classList.contains('mw-selflink')) return null;
     if (a.pathname === location.pathname && a.hash) return null;
-    try {
-      return decodeURIComponent(a.pathname.slice(6)) || null;
-    } catch (e) {
-      return null;
-    }
+    return path.title;
   }
 
   function refTarget(a) {
@@ -1726,17 +1892,8 @@
     return el && (el.querySelector('.reference-text, .mw-reference-text') || el);
   }
 
-  function getSummary(title) {
-    if (!summaryCache.has(title)) {
-      summaryCache.set(
-        title,
-        fetch('/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), { headers: { accept: 'application/json' } })
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null)
-      );
-    }
-    return summaryCache.get(title);
-  }
+  const getSummary = (title) =>
+    API.get(location.origin + '/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_'))).catch(() => null);
 
   function placeCard(e, a) {
     const card = ui.card;

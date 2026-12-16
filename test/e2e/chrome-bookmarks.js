@@ -12,24 +12,34 @@ const STATE = `(() => {
 (async () => {
   const { expect, report } = makeExpect();
   const browser = await startChrome();
+  /** The chip and the list follow storage asynchronously: wait for them, up to 4 seconds. */
+  const state = async (tab, name, want) => {
+    let got;
+    for (let i = 0; i < 40; i++) {
+      got = await tab.ev(STATE);
+      if (JSON.stringify(got) === JSON.stringify(want)) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(name, JSON.stringify(got) === JSON.stringify(want), got);
+  };
   try {
     const a = await browser.newTab(PAGE);
-    expect('starts unsaved with an empty list', JSON.stringify(await a.ev(STATE)) === JSON.stringify({ saved: false, rows: 0 }));
+    await state(a, 'starts unsaved with an empty list', { saved: false, rows: 0 });
 
     await a.ev(`document.querySelector('.wf-bm-chip').click()`);
     await new Promise((r) => setTimeout(r, 600));
-    expect('saving updates the chip and the list', JSON.stringify(await a.ev(STATE)) === JSON.stringify({ saved: true, rows: 1 }));
+    await state(a, 'saving updates the chip and the list', { saved: true, rows: 1 });
 
     await a.nav(PAGE);
-    expect('the bookmark survives a reload', JSON.stringify(await a.ev(STATE)) === JSON.stringify({ saved: true, rows: 1 }));
+    await state(a, 'the bookmark survives a reload', { saved: true, rows: 1 });
 
     const b = await browser.newTab(PAGE);
-    expect('a second tab sees the bookmark', JSON.stringify(await b.ev(STATE)) === JSON.stringify({ saved: true, rows: 1 }));
+    await state(b, 'a second tab sees the bookmark', { saved: true, rows: 1 });
 
     await a.ev(`document.querySelector('.wf-bm-chip').click()`);
     await new Promise((r) => setTimeout(r, 800));
-    expect('removing in tab A works', JSON.stringify(await a.ev(STATE)) === JSON.stringify({ saved: false, rows: 0 }));
-    expect('tab B follows through storage.onChanged', JSON.stringify(await b.ev(STATE)) === JSON.stringify({ saved: false, rows: 0 }));
+    await state(a, 'removing in tab A works', { saved: false, rows: 0 });
+    await state(b, 'tab B follows through storage.onChanged', { saved: false, rows: 0 });
 
     // reading history: scroll half way (on a page made tall enough), reload, and the "continue reading" chip must appear
     const h1 = await browser.newTab(PAGE);

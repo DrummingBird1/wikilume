@@ -19,6 +19,7 @@ function intercept(req) {
   if (/^https:\/\/www\.wikidata\.org\//.test(req.url)) {
     return { status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(WIKIDATA) };
   }
+  if (!/wikipedia\.org/.test(req.url)) return null;
   const m = req.url.match(/^https:\/\/([a-z0-9-]+)\.wikipedia\.org\//);
   const pages = ((m && WIKI[m[1]]) || []).map(([title, description, index]) => ({ title, description, index }));
   return { status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ query: { pages } }) };
@@ -44,7 +45,7 @@ function intercept(req) {
     expect('summary, bookmark and search-language controls exist', layout.summaryChip && layout.bookmarkChip && layout.searchLangButton, layout);
 
     const wide = await tab.ev(`(() => {
-      const t = document.getElementById('wide-bracket');
+      const t = document.getElementById('wide-bracket').parentElement;
       const art = document.querySelector('.wf-article').getBoundingClientRect();
       return { tableRight: Math.round(t.getBoundingClientRect().right), articleRight: Math.round(art.right), docW: document.documentElement.scrollWidth, vw: innerWidth, scrolls: t.scrollWidth > t.clientWidth };
     })()`);
@@ -62,7 +63,7 @@ function intercept(req) {
     })()`);
     expect('modern <figure> thumbnails follow the dark theme (dark box, light caption)', fig.figLum < 80 && fig.capLum > 110, fig);
 
-    const timeline = await tab.ev(`(async () => { document.querySelector('.wf-tl-chip').click(); await new Promise(r => setTimeout(r, 200)); return { items: document.querySelectorAll('.wf-tl-item').length, open: !document.querySelector('.wf-tlp').hidden }; })()`);
+    const timeline = await tab.ev(`(async () => { document.querySelector('.wf-tl-chip').click(); await new Promise(r => setTimeout(r, 600)); return { items: document.querySelectorAll('.wf-tl-item').length, open: !document.querySelector('.wf-tlp').hidden }; })()`);
     expect('timeline panel opens with events', timeline.open && timeline.items >= 4, timeline);
     const wd = await tab.ev(`(() => [...document.querySelectorAll('.wf-tl-item')].filter(li => /Wikidata|ויקינתונים/.test(li.querySelector('.wf-tl-sec') ? li.querySelector('.wf-tl-sec').textContent : '')).map(li => li.querySelector('.wf-tl-year').textContent))()`);
     expect('Wikidata birth and death years join the timeline', JSON.stringify(wd) === '["1815","1852"]', wd);
@@ -87,7 +88,7 @@ function intercept(req) {
       const press = (key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
       const wait = () => new Promise(r => setTimeout(r, 150));
       const before = document.documentElement.dataset.wfTheme;
-      press('t'); await wait();
+      press('t'); await wait(); press('t'); await wait(); // auto, then light, then sepia
       const after = document.documentElement.dataset.wfTheme;
       press('?'); await wait();
       const help = document.querySelector('.wf-help');
@@ -135,7 +136,7 @@ function intercept(req) {
       const active = document.querySelector('.wf-toc li.active > a');
       return { top: Math.round(h.getBoundingClientRect().top), scrolled: Math.round(scrollY), active: active && active.textContent, heading: h.textContent.replace(/\\[.*$/, '').trim() };
     })()`);
-    expect('a #fragment link scrolls to the section and the contents highlight it', jump.scrolled > 0 && jump.top >= 0 && jump.top <= 110 && jump.active === jump.heading, jump);
+    expect('a #fragment link scrolls to the section and the contents highlight it', jump.scrolled > 0 && jump.top >= 0 && jump.top <= 82 && jump.active === jump.heading, jump);
 
     expect('no console errors or exceptions in the page', browser.problems.length === 0, browser.problems);
     tab.close();

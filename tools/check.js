@@ -16,7 +16,7 @@ const exists = (rel) => fs.existsSync(path.join(root, rel));
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
     const rel = dir ? dir + '/' + e.name : e.name;
-    if (/^(\.git|node_modules|dist)$/.test(e.name)) continue;
+    if (/^(\.git|\.claude|node_modules|dist|archive)$/.test(e.name)) continue;
     if (e.isDirectory()) walk(rel, out);
     else out.push(rel);
   }
@@ -90,6 +90,17 @@ const TEXT = /\.(js|json|md|css|html|yml|yaml|mdc)$/;
 for (const f of all.filter((x) => TEXT.test(x) && !/\.local\./.test(x) && !/^tools\/check\.js$/.test(x))) {
   const m = read(f).match(/[A-Za-z]:\\(Users|AI|Documents and Settings)\\/);
   if (m) fail(`${f} contains a machine-specific path (${m[0]}…). Use a relative path or describe it in words.`);
+}
+
+// 5. shipped code: every icon and every string that is asked for exists, and nothing is ever written as HTML
+const shipped = js.filter((f) => /^(src|popup|library)\//.test(f));
+const code = new Map(shipped.map((f) => [f, read(f)]));
+const iconNames = new Set([...read('src/content.js').split('const ICONS = {')[1].split('\n  };')[0].matchAll(/^ {4}(\w+): '/gm)].map((m) => m[1]));
+require('../src/i18n.js');
+for (const [f, text] of code) {
+  if (/\.(innerHTML|outerHTML)\b|insertAdjacentHTML/.test(text)) fail(`${f} writes HTML; build elements instead`);
+  if (f === 'src/content.js') for (const m of text.matchAll(/\b(?:icon|menuWithPopover)\('(\w+)'/g)) if (!iconNames.has(m[1])) fail(`${f} uses an icon that does not exist: ${m[1]}`);
+  for (const m of text.matchAll(/\bt\('(\w+)'/g)) if (globalThis.WF.STRINGS.en[m[1]] == null) fail(`${f} uses a string that does not exist: ${m[1]}`);
 }
 
 if (problems.length) {

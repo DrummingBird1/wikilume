@@ -8,7 +8,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const SCRIPTS = ['i18n', 'bookmarks', 'timeline', 'summary', 'content'];
+const SCRIPTS = JSON.parse(read('manifest.json')).content_scripts[0].js.map((f) => path.basename(f, '.js'));
 const INJECT = '<link rel="stylesheet" href="/__wf/reader.css">' + SCRIPTS.map((f) => `<script src="/__wf/${f}.js"></script>`).join('');
 const DROP = ['content-encoding', 'content-length', 'transfer-encoding', 'content-security-policy', 'strict-transport-security', 'set-cookie'];
 

@@ -9,7 +9,7 @@
   const PREFIX = 'bm:';
   const LS_PREFIX = 'wikilume-bm:';
   const HOST_RE = /^[a-z0-9-]{2,30}\.wikipedia\.org$/;
-  const THUMB_RE = /^https:\/\/upload\.wikimedia\.org\//;
+  const THUMB_RE = /^https:\/\/(upload|thumb)\.wikimedia\.org\//; // thumbnails moved to thumb.wikimedia.org in 2026
 
   const hasChrome = !!(global.chrome && chrome.storage && chrome.storage.local);
   const listeners = new Set();
