@@ -1505,7 +1505,7 @@
   }
 
   function renderCite(p) {
-    const info = { title: pageBm.title, host: location.hostname, revid: facts.revid, edited: facts.modified, accessed: new Date() };
+    const info = { title: pageBm.title, key: pageBm.key, host: location.hostname, revid: facts.revid, edited: facts.modified, accessed: new Date() };
     const seg = h('div', 'wf-seg wf-cite-seg');
     seg.setAttribute('role', 'group');
     seg.setAttribute('aria-label', t('citeStyle'));

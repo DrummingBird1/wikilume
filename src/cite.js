@@ -17,7 +17,8 @@
 
   /** The address of the revision when its id is known, else of the article. */
   function urlOf(info) {
-    const title = String(info.title || '').replace(/ /g, '_');
+    // the page's own name (info.key) when known: the shown title can differ (a script variant such as sr-el, or a display title)
+    const title = String(info.key || info.title || '').replace(/ /g, '_');
     if (info.revid) return 'https://' + info.host + '/w/index.php?title=' + encodeURIComponent(title) + '&oldid=' + info.revid;
     return 'https://' + info.host + '/wiki/' + encodeURIComponent(title);
   }

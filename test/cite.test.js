@@ -43,3 +43,10 @@ test('BibTeX keeps a title with quote marks, tilde and caret parseable', () => {
   const inner = line.slice(line.indexOf('"') + 1, line.lastIndexOf('"'));
   assert.ok(!/(^|[^{])"/.test(inner), 'no bare quote mark inside the field: ' + inner);
 });
+
+test('the address uses the page name, the text the title on screen (script variants, display titles)', () => {
+  const sr = { title: 'Beograd', key: 'Београд', host: 'sr.wikipedia.org', revid: '31974277', edited: '2026-12-12T00:00:00Z', accessed: new Date(2026, 11, 18) };
+  const apa = C.cite(sr, 'apa');
+  assert.ok(apa.startsWith('Beograd. '), apa);
+  assert.ok(apa.endsWith('title=' + encodeURIComponent('Београд') + '&oldid=31974277'), apa);
+});
