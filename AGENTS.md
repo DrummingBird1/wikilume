@@ -40,7 +40,7 @@ Node 22 or newer. Nothing to install (`npm install` is not needed; `pnpm run` wo
 | `npm run e2e:firefox` | Runs the Firefox package in an installed Firefox |
 | `npm run canary` | By hand, needs internet: checks live articles (contrast, overflow, layout shift, fragments, requests) |
 | `npm run screenshots` | By hand, needs internet: store screenshots in 8 languages, credits, promo images |
-| `npm run pack` | Builds `dist/wikilume-<version>-{chrome,edge,firefox}.zip` and prints SHA-256 (`dist/` is git-ignored) |
+| `npm run pack` | Builds `dist/{chrome,edge,firefox}/wikilume-<version>-<browser>.zip` and prints SHA-256 (`dist/` is git-ignored) |
 | `npm run icons` | Regenerates `icons/` |
 
 Load it manually: `chrome://extensions` → Developer mode → Load unpacked → this folder (the one with `manifest.json`).
@@ -58,6 +58,8 @@ Load it manually: `chrome://extensions` → Developer mode → Load unpacked →
 - `popup/` – toolbar popup (bookmarks tab, settings tab)
 - `test/*.test.js` unit tests; `test/e2e/` mock MediaWiki site + headless-Chrome checks
 - `tools/` – `check.js`, `pack.js`, `canary.js`, `make-screenshots.js`, `make-promo.js`, `make-icons.js`
+- `store-assets/` – everything for the stores, in one folder (rule R-AI-40): `descriptions/<code>.txt`, `listing.<code>.md`, `screenshots/<code>/`,
+  `promo/<code>/`, the store icon `icon128.png` (a copy of `icons/icon128.png`, which the extension loads), the Edge logo, `PUBLISHING.md`
 - `docs/ARCHITECTURE.md` – how it works and why (read before changing `content.js`); `docs/BACKLOG.md` – open work and decisions
 
 ## Conventions
@@ -97,7 +99,7 @@ WikiLume is **published** in the Chrome Web Store (first release 2026-11-10) and
 - Repository and issues: https://github.com/DrummingBird1/wikilume (default branch `main`)
 - Project site and privacy policy: https://drummingbird1.github.io/wikilume/ (built from `site/` by `.github/workflows/pages.yml`)
 - Anything you commit is public. Keep personal notes, paths, e-mail addresses and secrets out of tracked files.
-- Behaviour changes reach real users: keep permissions, `store/listing.en.md`, `site/privacy.html` and the code in step
+- Behaviour changes reach real users: keep permissions, `store-assets/listing.en.md`, `site/privacy.html` and the code in step
   (`npm run check-store` guards the permission list).
 
 ## Git and releases
@@ -105,10 +107,11 @@ WikiLume is **published** in the Chrome Web Store (first release 2026-11-10) and
   never rewrite `main`, never flip the repository between public and private.
 - Pushing a branch and opening a PR for the task you were given is fine. Without the owner's explicit approval do **not** push to
   `main` directly, add or change a remote, create tags/releases, or publish a new version to the Chrome Web Store.
-- Do not commit `dist/`, secrets or `.env` files.
+- Do not commit `dist/`, secrets or `.env` files. `dist/` holds only the packages to upload, one folder per browser (`dist/chrome/`,
+  `dist/edge/`, `dist/firefox/`); older packages and replaced store pictures go to `archive/<version>/` (never deleted, never overwritten).
 - A GitHub Pages deploy sometimes does not start after a push: `gh workflow run pages.yml --ref main` starts it by hand.
 - **Store listings in 8 languages (iron rule).** The listing text exists in English, Hebrew, Spanish, French, German, Portuguese (Brazil),
-  Russian and Japanese: `store/descriptions/<code>.txt` (the paste-ready detailed description) and `store/listing.<code>.md` (notes, short description) (`en`, `he`, `es`, `fr`, `de`, `pt-BR`, `ru`, `ja`) and the localized name/short description in
+  Russian and Japanese: `store-assets/descriptions/<code>.txt` (the paste-ready detailed description) and `store-assets/listing.<code>.md` (notes, short description) (`en`, `he`, `es`, `fr`, `de`, `pt-BR`, `ru`, `ja`) and the localized name/short description in
   `_locales/<code>/messages.json` (`pt_BR` there). Whenever the extension changes significantly (new or removed feature, permission, network
   domain, data handling, or a big UI change), update **all eight** in the same PR; `npm run check-store` checks that they exist, fit the limits
   and still list the current permission. Keep the same structure in every language: one opening line, emoji headings with `•` bullets (reading, looks, library, tools), privacy, "new in <version>", how it works, and a links block (extension page, Solvaris site, privacy policy, support, Ko-fi, Buy Me a Coffee, Patreon). No Markdown; `test/descriptions.test.js` checks it (rule R-AI-39).
@@ -119,7 +122,7 @@ WikiLume is **published** in the Chrome Web Store (first release 2026-11-10) and
 1. Bump `manifest.json` and `package.json` together.
 2. `npm run verify && npm run e2e && npm run pack && npm run check-store`.
 3. If the UI changed, regenerate the store screenshots (`npm run screenshots`), `npm run site`, and update the listing texts and `CHANGELOG.md`.
-4. Merge the PR; the owner uploads the package of each store (see `store/PUBLISHING.md`).
+4. Merge the PR; the owner uploads the package of each store (see `store-assets/PUBLISHING.md`).
 
 ## Working with several agents
 - `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` all point back to this file; keep the real rules only here.

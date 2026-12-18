@@ -24,7 +24,7 @@ version is in `CHANGELOG.md`.
   during read-aloud, the same article in another language side by side.
 - [ ] `src/content.js` is still large. Storage, colours, requests, tables and text logic are in their own files; panels, player and lightbox
   could follow.
-- [ ] Trademark registry search for "WikiLume" (USPTO, EUIPO, Israel Patent Office); see `store/NAME-CHECK.md`.
+- [ ] Trademark registry search for "WikiLume" (USPTO, EUIPO, Israel Patent Office); see `store-assets/NAME-CHECK.md`.
 
 ## Decided
 - **License:** MIT (`LICENSE`), holder DrummingBird1. Wikipedia text stays CC BY-SA 4.0.

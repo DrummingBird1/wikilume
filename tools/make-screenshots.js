@@ -1,6 +1,6 @@
 // Takes the store screenshots: five for each of the eight listing languages, 1280x800, with the installed extension on that language's own
 // Wikipedia and the interface in that language.
-// Run: npm run screenshots [-- code …]      (needs Chromium and the internet; writes store/screenshots/<code>/*.png and CREDITS.md)
+// Run: npm run screenshots [-- code …]      (needs Chromium and the internet; writes store-assets/screenshots/<code>/*.png and CREDITS.md)
 // Only articles whose visible pictures come from Wikimedia Commons (free licences) are used: a shot with any other picture is refused.
 // This is a manual tool, not part of `npm run e2e` (the tests must never touch the real site).
 'use strict';
@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, sleep, startChrome } = require('../test/e2e/harness');
 
-const OUT = path.join(ROOT, 'store', 'screenshots');
+const OUT = path.join(ROOT, 'store-assets', 'screenshots');
 const CODES = ['en', 'he', 'es', 'fr', 'de', 'pt-BR', 'ru', 'ja'];
 const wikiOf = (code) => (code === 'pt-BR' ? 'pt' : code);
 

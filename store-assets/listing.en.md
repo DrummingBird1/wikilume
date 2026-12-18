@@ -34,11 +34,11 @@ Use the published `privacy.html` of the site (see `PUBLISHING.md`).
 
 ## Images
 - Icon 128×128: `icons/icon128.png` (inside the zip)
-- Screenshots (1280×800): `store/screenshots/<code>/1…5-*.png`, one set per listing language (picture credits: `store/screenshots/CREDITS.md`)
-- Small promo tile (440×280): `store/promo/en/promo-small-440x280.png` (each language has its own in `store/promo/<code>/`)
-- Marquee (1400×560): `store/promo/en/promo-marquee-1400x560.png`
-- Microsoft Edge logo (300×300): `store/edge-logo-300x300.png`
-- Microsoft Edge logo (300×300): `store/edge-logo-300x300.png`
+- Screenshots (1280×800): `store-assets/screenshots/<code>/1…5-*.png`, one set per listing language (picture credits: `store-assets/screenshots/CREDITS.md`)
+- Small promo tile (440×280): `store-assets/promo/en/promo-small-440x280.png` (each language has its own in `store-assets/promo/<code>/`)
+- Marquee (1400×560): `store-assets/promo/en/promo-marquee-1400x560.png`
+- Microsoft Edge logo (300×300): `store-assets/edge-logo-300x300.png`
+- Microsoft Edge logo (300×300): `store-assets/edge-logo-300x300.png`
 
 ## Screenshot captions
 1. A clean layout with contents and infobox
