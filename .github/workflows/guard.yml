@@ -1,0 +1,14 @@
+# Shared guard check for agent pull requests: https://github.com/DrummingBird1/.github
+name: guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  statuses: read
+
+jobs:
+  guard:
+    uses: DrummingBird1/.github/.github/workflows/guard.yml@main
