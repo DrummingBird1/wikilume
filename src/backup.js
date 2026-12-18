@@ -1,4 +1,4 @@
-/* WikiLume – one file with everything the extension keeps: bookmarks, reading history and settings. Used by the library page.
+/* WikiLume – one file with everything the extension keeps: bookmarks, reading history, highlights and notes, reading stats and settings. Used by the library page.
    Nothing is uploaded; the file goes where the reader saves it. A file is untrusted input: every entry is validated on the way in. */
 (function (global) {
   'use strict';
@@ -6,12 +6,12 @@
   const WF = global.WF;
 
   async function exportAll() {
-    const [bookmarks, history, settings] = await Promise.all([WF.bookmarks.list(), WF.history.list(), WF.loadSettings()]);
-    return JSON.stringify({ app: 'WikiLume', version: 2, exported: new Date().toISOString(), bookmarks, history, settings }, null, 2);
+    const [bookmarks, history, notes, stats, settings] = await Promise.all([WF.bookmarks.list(), WF.history.list(), WF.notes.list(), WF.stats.all(), WF.loadSettings()]);
+    return JSON.stringify({ app: 'WikiLume', version: 2, exported: new Date().toISOString(), bookmarks, history, notes, stats, settings }, null, 2);
   }
 
   /** Reads version 1 (bookmarks only) and version 2 files. Adds what is missing and never removes anything. Settings are left alone
-      unless `withSettings`. Resolves with { added, skipped, history }. */
+      unless `withSettings`. Resolves with { added, skipped, history, notes }. Reading stats are merged day by day (the longer time wins). */
   async function importAll(text, withSettings) {
     let data;
     try {
@@ -21,6 +21,8 @@
     }
     const result = await WF.bookmarks.importJSON(text); // rejects what is not ours
     result.history = data && Array.isArray(data.history) ? await WF.history.merge(data.history) : 0;
+    result.notes = data && Array.isArray(data.notes) ? await WF.notes.merge(data.notes) : 0;
+    if (data && data.stats && typeof data.stats === 'object' && !Array.isArray(data.stats)) await WF.stats.merge(data.stats);
     if (withSettings && data && data.settings) await WF.saveSettings(WF.cleanSettings(data.settings));
     return result;
   }

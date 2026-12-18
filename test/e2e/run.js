@@ -4,7 +4,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const { MOCK_PORT, sleep, findChrome } = require('./harness');
 
-const SCRIPTS = process.argv.slice(2).length ? process.argv.slice(2).map((n) => `chrome-${n}.js`) : ['chrome-fidelity.js', 'chrome-features.js', 'chrome-bookmarks.js', 'chrome-return.js', 'chrome-access.js', 'chrome-upgrade.js'];
+const SCRIPTS = process.argv.slice(2).length ? process.argv.slice(2).map((n) => `chrome-${n}.js`) : ['chrome-fidelity.js', 'chrome-features.js', 'chrome-bookmarks.js', 'chrome-reading.js', 'chrome-return.js', 'chrome-access.js', 'chrome-upgrade.js'];
 
 (async () => {
   try {

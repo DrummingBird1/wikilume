@@ -75,12 +75,14 @@
     const one = (sel) => doc.querySelector(sel);
     const prop = (name) => (one('meta[property="' + name + '"]') || { content: '' }).content;
     const ld = one(SEL.structuredData);
+    const perm = /[?&]oldid=(\d{1,12})(&|$)/.exec((one('#t-permalink a') || { getAttribute: () => '' }).getAttribute('href') || '');
     const meta = (ld && parseStructured(ld.textContent)) || null;
     return {
       complete: !!meta,
       description: meta ? meta.description : '',
       modified: meta ? meta.modified : '',
       qid: meta ? meta.qid : '',
+      revid: perm ? perm[1] : '', // the revision on screen, from the "Permanent link" in Wikipedia's tools menu
       thumb: /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(cleanUrl(prop('og:image'))) ? cleanUrl(prop('og:image')) : '',
       image: leadImage(prop('og:image'), prop('og:image:width'), prop('og:image:height')),
       langs: Array.from(doc.querySelectorAll(SEL.languages)).map((a) => ({

@@ -48,7 +48,7 @@ function sections(prefix, count) {
   return out;
 }
 
-function articleBody(lang) {
+function articleBody(lang, edited) {
   const he = lang === 'he';
   const infobox = `<table class="infobox biography vcard"><tbody>` +
     `<tr><th colspan="2" class="infobox-above" style="background:#cfe2f3;font-size:125%">${he ? 'עדה דוגמה' : 'Ada Example'}</th></tr>` +
@@ -64,6 +64,7 @@ function articleBody(lang) {
   return `<div class="mw-content-${he ? 'rtl' : 'ltr'} mw-parser-output" lang="${lang}" dir="${he ? 'rtl' : 'ltr'}">` +
     `<div class="hatnote navigation-not-searchable">${he ? 'הערך הזה עוסק בדמות בדיונית.' : 'This article is about a fictional person. For other uses, see <a href="/wiki/Example_(disambiguation)">Example</a>.'}</div>` +
     infobox +
+    (edited ? para('A paragraph added in a later edit, so that every block after it moves down by one.') : '') +
     `<p><b>${he ? 'עדה דוגמה' : 'Ada Example'}</b> ${he ? 'הייתה מתמטיקאית וסופרת בדיונית שכתבה על מכונות חישוב.' : 'was a fictional mathematician and writer, known for her notes on a proposed mechanical computer.'}<sup id="cite_ref-1b" class="reference"><a href="#cite_note-1">[1]</a></sup></p>` +
     para(LOREM[2]) +
     sections(he ? 'Heb' : 'History', 6) + refs + navbox + `</div>`;
@@ -73,7 +74,7 @@ const LANGS = [['he', 'עברית', 'Hebrew', 'עדה דוגמה'], ['fr', 'fran
 
 // `standalone` pages load the extension's files themselves, so the reader can be tried in a normal tab. The e2e checks run the
 // real extension and ask for a page without them (two copies of the reader would hide a broken extension).
-function page(name, lang, standalone) {
+function page(name, lang, standalone, edited) {
   const legacy = name.startsWith('Legacy'); // a skin without night mode or colour preference
   const wide = name.startsWith('Wide');
   const ld = { '@type': 'Article', name: 'Ada Example', headline: 'Fictional mathematician and writer', dateModified: '2026-10-03T10:20:00Z', mainEntity: 'http://www.wikidata.org/entity/Q9999999' };
@@ -126,7 +127,7 @@ ${JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8')).content_s
 <body class="${legacy ? 'skin-monobook' : 'skin-vector-2022'} ns-0 ns-subject page-${name} mw-editable action-view">
 <div class="vector-header-container" style="background:#eee;padding:10px">ORIGINAL WIKIPEDIA HEADER (should be hidden)</div>
 <div class="mw-page-container">
-<nav id="mw-panel">ORIGINAL SIDEBAR (should be hidden) <ul><li id="n-mainpage-description"><a href="/wiki/Main_Page">Main page</a></li></ul></nav>
+<nav id="mw-panel">ORIGINAL SIDEBAR (should be hidden) <ul><li id="n-mainpage-description"><a href="/wiki/Main_Page">Main page</a></li><li id="t-permalink"><a href="/w/index.php?title=${name}&amp;oldid=123456789">Permanent link</a></li></ul></nav>
 <main id="content" class="mw-body">
 <ul id="p-talk"><li id="ca-talk"><a href="/wiki/Talk:${name}">Talk</a></li></ul>
 <ul id="p-lang">${LANGS.map(([lang, autonym, langname, title]) => `<li class="interlanguage-link interwiki-${lang}"><a href="https://${lang}.example.org/wiki/${encodeURIComponent(title)}" hreflang="${lang}" data-title="${title}" data-language-autonym="${autonym}" data-language-local-name="${langname}" class="interlanguage-link-target"><span>${autonym}</span></a></li>`).join('')}</ul>
@@ -134,7 +135,7 @@ ${JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8')).content_s
 <header class="mw-body-header"><h1 id="firstHeading" class="firstHeading mw-first-heading"><span class="mw-page-title-main">${title}</span></h1></header>
 <div id="bodyContent" class="vector-body">
 <div id="contentSub"><div id="mw-content-subtitle"></div></div>
-<div id="mw-content-text" class="mw-body-content">${articleBody(lang)}</div>
+<div id="mw-content-text" class="mw-body-content">${articleBody(lang, edited)}</div>
 <div id="catlinks" class="catlinks"><div id="mw-normal-catlinks" class="mw-normal-catlinks"><a href="/wiki/Special:Categories">Categories</a>: <ul><li><a href="/wiki/Category:Fictional_people">Fictional people</a></li><li><a href="/wiki/Category:Test_pages">Test pages</a></li></ul></div></div>
 </div></main>
 <footer id="footer">ORIGINAL FOOTER (should be hidden)</footer>
@@ -185,7 +186,8 @@ http.createServer((req, res) => {
   if (p.startsWith('/wiki/')) {
     const name = p.slice(6);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(page(name, name.startsWith('Hebrew') ? 'he' : 'en', !/\bwikilume-extension=1\b/.test(req.headers.cookie || '')));
+    // the "edited" cookie: the same article after someone added a paragraph near the top
+    return res.end(page(name, name.startsWith('Hebrew') ? 'he' : 'en', !/\bwikilume-extension=1\b/.test(req.headers.cookie || ''), /\bwikilume-edited=1\b/.test(req.headers.cookie || '')));
   }
   res.writeHead(404); res.end('nf');
 }).listen(PORT, '127.0.0.1', () => console.log('test server on ' + PORT));

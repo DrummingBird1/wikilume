@@ -66,7 +66,7 @@ if (manifest) {
     }
   }
 
-  for (const popup of [(manifest.action || {}).default_popup, 'library/library.html']) {
+  for (const popup of [(manifest.action || {}).default_popup, 'library/library.html', 'whatsnew/whatsnew.html']) {
     if (!popup || !exists(popup)) { fail(`missing page: ${popup}`); continue; }
     const dir = path.posix.dirname(popup);
     for (const m of read(popup).matchAll(/(?:src|href)="([^"#?]+)"/g)) {
@@ -94,7 +94,7 @@ for (const f of all.filter((x) => TEXT.test(x) && !/\.local\./.test(x) && !/^too
 }
 
 // 5. shipped code: every icon and every string that is asked for exists, and nothing is ever written as HTML
-const shipped = js.filter((f) => /^(src|popup|library)\//.test(f));
+const shipped = js.filter((f) => /^(src|popup|library|whatsnew)\//.test(f));
 const code = new Map(shipped.map((f) => [f, read(f)]));
 const iconNames = new Set([...read('src/content.js').split('const ICONS = {')[1].split('\n  };')[0].matchAll(/^ {4}(\w+): '/gm)].map((m) => m[1]));
 require('../src/i18n.js');
@@ -116,7 +116,7 @@ for (const k of Object.keys(globalThis.WF.STRINGS.en)) if (!used.has(k) && !ment
 const ls = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' });
 if (ls.status === 0) {
   const known = new Set(ls.stdout.split('\n'));
-  for (const f of all.filter((x) => /^(src|popup|library|icons|_locales)\//.test(x))) if (!known.has(f)) fail(`${f} ships but git ignores it (see .gitignore)`);
+  for (const f of all.filter((x) => /^(src|popup|library|whatsnew|icons|_locales)\//.test(x))) if (!known.has(f)) fail(`${f} ships but git ignores it (see .gitignore)`);
 }
 
 // 7. the project site is exactly what its generator makes, and every page names its maker

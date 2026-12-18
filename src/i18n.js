@@ -26,6 +26,9 @@
     rate: 1, // reading-aloud speed
     voice: '', // reading-aloud voice (its name), '' = the browser's choice
     history: true, // remember articles and scroll position on this device (never leaves the browser)
+    highlights: true, // offer "highlight" and "note" when text in an article is selected
+    stats: true, // count reading time on this device for the reading stats (never leaves the browser)
+    goal: 0, // daily reading goal in minutes, 0 = none (one of WF.stats.GOALS)
   };
 
   /** Languages offered for multi-language search: [code, name in its own language]. */
@@ -91,6 +94,7 @@
     }
     if ('size' in out) out.size = Math.min(28, Math.max(14, Math.round(out.size) || DEFAULTS.size));
     if ('rate' in out) out.rate = Math.min(2, Math.max(0.5, out.rate || 1));
+    if ('goal' in out && ![0, 10, 15, 20, 30, 45, 60].includes(out.goal)) delete out.goal;
     return out;
   }
 

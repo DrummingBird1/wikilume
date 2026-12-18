@@ -629,3 +629,48 @@ html[dir="rtl"] .wf-help { transform: translate(50%, -50%); }
 .wf-help-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0 0 14px; align-items: center; }
 .wf-help-list dt, .wf-help-list dd { margin: 0; }
 .wf-help kbd { display: inline-block; min-width: 24px; padding: 2px 7px; text-align: center; font: 600 12.5px var(--wf-ui-font); background: var(--wf-surface); border: 1px solid var(--wf-border); border-radius: 6px; }
+
+/* ---- highlights and notes (src/highlights.js) ---- */
+html[data-wf-theme] #wf-root { --wf-hl-yellow: #fde68a; --wf-hl-green: #bbf7d0; --wf-hl-blue: #bfdbfe; --wf-hl-pink: #fbcfe8; --wf-hl-text: #1d2125; }
+html:is([data-wf-theme="dark"], [data-wf-theme="black"]) #wf-root { --wf-hl-yellow: #7a6312; --wf-hl-green: #1f5d3a; --wf-hl-blue: #1e4a7d; --wf-hl-pink: #74284f; --wf-hl-text: #f3f4f6; }
+#wf-root mark.wf-hl { color: var(--wf-hl-text); border-radius: 2px; padding: 0; cursor: pointer; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#wf-root .wf-hl-yellow { background: var(--wf-hl-yellow); }
+#wf-root .wf-hl-green { background: var(--wf-hl-green); }
+#wf-root .wf-hl-blue { background: var(--wf-hl-blue); }
+#wf-root .wf-hl-pink { background: var(--wf-hl-pink); }
+#wf-root mark.wf-hl-noted { text-decoration: underline dotted 2px; text-underline-offset: 3px; }
+.wf-hlbar {
+  position: fixed; z-index: 400; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 14px;
+  background: var(--wf-bg); border: 1px solid var(--wf-border); box-shadow: var(--wf-shadow); font-size: 13.5px;
+}
+.wf-hl-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--wf-border); padding: 0; cursor: pointer; }
+.wf-hl-dot[aria-pressed="true"] { border-color: var(--wf-accent); box-shadow: 0 0 0 2px var(--wf-accent-soft); }
+.wf-hl-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--wf-text); font: inherit; cursor: pointer; }
+.wf-hl-btn:hover { background: var(--wf-surface); }
+#wf-root .wf-hl-btn svg.wf-i { width: 15px; height: 15px; }
+.wf-note-pop {
+  position: fixed; z-index: 450; inset-inline-end: 24px; bottom: 24px; width: min(420px, calc(100vw - 32px)); padding: 16px; border-radius: 18px;
+  background: var(--wf-bg); color: var(--wf-text); border: 1px solid var(--wf-border); box-shadow: var(--wf-shadow); font-size: 14px;
+}
+.wf-note-pop blockquote, .wf-hl-q { margin: 0 0 10px; padding: 6px 10px; border-radius: 8px; color: var(--wf-hl-text); font-size: 13.5px; line-height: 1.5; }
+.wf-note-pop blockquote { background: var(--wf-surface); color: var(--wf-text); border-inline-start: 3px solid var(--wf-accent); }
+.wf-note-pop label { display: flex; flex-direction: column; gap: 6px; }
+.wf-note-pop textarea { width: 100%; resize: vertical; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--wf-border); background: var(--wf-surface); color: var(--wf-text); font: inherit; }
+.wf-note-pop textarea:focus { outline: 2px solid var(--wf-accent); outline-offset: 1px; }
+.wf-note-actions { display: flex; gap: 8px; margin-top: 10px; }
+.wf-chip.wf-chip-main { background: var(--wf-accent); border-color: var(--wf-accent); color: var(--wf-on-accent) !important; font-weight: 600; }
+.wf-hl-list { list-style: none; margin: 0; padding: 0; }
+.wf-hl-item { padding: 10px 0; border-bottom: 1px solid var(--wf-border); }
+.wf-hl-note { margin: 0 0 6px !important; white-space: pre-wrap; font-size: 14px; }
+.wf-hl-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+/* ---- cite this article ---- */
+.wf-cite-seg { margin-bottom: 10px; flex-wrap: wrap; }
+.wf-cite-text { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--wf-surface); border: 1px solid var(--wf-border); white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--wf-text); }
+
+@media print {
+  .wf-hlbar, .wf-note-pop { display: none !important; }
+  #wf-root mark.wf-hl { background: #fff3b0 !important; color: #000 !important; }
+}
+.wf-tools { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+.wf-tools .wf-src[aria-expanded="true"] { text-decoration: underline; }

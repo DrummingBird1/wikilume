@@ -8,10 +8,11 @@
   let all = [];
   let hist = [];
 
+  const R = WF.releases;
+  let whatsNew = null; // { version, from, open } after an update, until the reader closes the summary
+
   // set from script: tools/check.js treats an http address in popup.html as a remote resource
-  $('donateKofi').href = 'https://ko-fi.com/idanlights';
-  $('donateBmc').href = 'https://buymeacoffee.com/solvaris';
-  $('donatePatreon').href = 'https://www.patreon.com/c/Solvaris';
+  [$('donateKofi').href, $('donateBmc').href, $('donatePatreon').href] = R.DONATE.map(([, url]) => url);
 
   const T = () => WF.makeT(WF.resolveLang(settings.uiLang, ''));
 
@@ -58,6 +59,26 @@
     c.disabled = !hist.length;
   }
 
+  /** After an update: what is new in a few lines, until closed. A link to the full page stays in the header. */
+  function renderWhatsNew(t) {
+    const version = chrome.runtime.getManifest().version;
+    $('wnLink').textContent = t('wnShort');
+    const show = !!(whatsNew && whatsNew.open && whatsNew.version === version);
+    $('wn').hidden = !show;
+    if (!show) return;
+    const rel = R.forVersion(version);
+    $('wnHead').textContent = t('wnTitle', { v: version });
+    $('wnLines').replaceChildren(...rel.summary.slice(0, 5).map((k) => {
+      const li = document.createElement('li');
+      li.textContent = t(k);
+      return li;
+    }));
+    $('wnMore').textContent = t('wnMore');
+    $('wnClose').textContent = '×';
+    $('wnClose').title = t('close');
+    $('wnClose').setAttribute('aria-label', t('close'));
+  }
+
   function render() {
     const t = T();
     const lang = WF.resolveLang(settings.uiLang, '');
@@ -65,6 +86,7 @@
     document.documentElement.dir = WF.dirOf(lang);
 
     $('free').textContent = t('popupFree');
+    renderWhatsNew(t);
     renderTabs(t);
     renderSaved(t);
     renderHistory(t);
@@ -76,15 +98,21 @@
     $('histLabel').textContent = t('histRemember');
     $('histHint').textContent = t('histRememberHint');
     $('langLabel').textContent = t('uiLanguage');
+    $('hlLabel').textContent = t('highlightsSetting');
+    $('hlHint').textContent = t('highlightsHint');
+    $('statsLabel').textContent = t('statsKeep');
+    $('statsHint').textContent = t('histRememberHint');
     $('hint').textContent = t('reloadHint');
     $('about').textContent = t('about');
     $('moreSolvaris').textContent = t('moreFromSolvaris');
-    $('moreSolvaris').href = 'https://solvaris-website.pages.dev/' + (lang === 'he' ? 'he/' : '') + 'projects/wikilume/';
+    $('moreSolvaris').href = R.siteFor(lang);
     $('supportLabel').textContent = t('supportProject');
 
     $('enabled').checked = !!settings.enabled;
     $('previews').checked = !!settings.previews;
     $('historyOn').checked = settings.history !== false;
+    $('highlightsOn').checked = settings.highlights !== false;
+    $('statsOn').checked = settings.stats !== false;
 
     const seg = $('theme');
     seg.replaceChildren();
@@ -125,6 +153,8 @@
 
   $('enabled').addEventListener('change', (e) => save({ enabled: e.target.checked }));
   $('historyOn').addEventListener('change', (e) => save({ history: e.target.checked }));
+  $('highlightsOn').addEventListener('change', (e) => save({ highlights: e.target.checked }));
+  $('statsOn').addEventListener('change', (e) => save({ stats: e.target.checked }));
   $('histClear').addEventListener('click', () => HI.clear());
   HI.onChange(async () => { hist = await HI.list(); if (settings) render(); });
   $('previews').addEventListener('change', (e) => save({ previews: e.target.checked }));
@@ -139,8 +169,16 @@
   });
   BM.onChange(reloadList);
 
-  Promise.all([WF.loadSettings(), BM.list(), HI.list()]).then(([s, list, h]) => {
+  $('wnClose').addEventListener('click', () => {
+    whatsNew = Object.assign({}, whatsNew, { open: false });
+    chrome.storage.local.set({ whatsNew });
+    render();
+    $('wnLink').focus();
+  });
+
+  Promise.all([WF.loadSettings(), BM.list(), HI.list(), chrome.storage.local.get('whatsNew')]).then(([s, list, h, wn]) => {
     settings = s;
+    whatsNew = wn.whatsNew || null;
     all = list;
     hist = h;
     tab = all.length ? 'saved' : 'settings';

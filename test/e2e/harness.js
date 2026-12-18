@@ -8,7 +8,7 @@ const { spawn } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const MOCK_PORT = Number(process.env.MOCK_PORT) || 8767;
-const EXT_DIRS = ['_locales', 'icons', 'popup', 'library', 'src'];
+const EXT_DIRS = ['_locales', 'icons', 'popup', 'library', 'whatsnew', 'src'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function findChrome() {
@@ -58,8 +58,9 @@ const offline = (req) => {
   return { status: req.method === 'OPTIONS' ? 200 : 404, headers: cors, body: '' };
 };
 
-/** `from`: another copy of the extension's source. `home`: the folder of an earlier browser closed with close(true), to go on with its profile. */
-async function startChrome({ intercept, real, from, home } = {}) {
+/** `from`: another copy of the extension's source. `home`: the folder of an earlier browser closed with close(true), to go on with its profile.
+    `pipe`: also open the DevTools pipe, which alone may install an extension while the browser runs (loadUnpacked, used to update it). */
+async function startChrome({ intercept, real, from, home, pipe } = {}) {
   const tmp = home || fs.mkdtempSync(path.join(os.tmpdir(), 'wikilume-e2e-'));
   fs.rmSync(path.join(tmp, 'profile', 'DevToolsActivePort'), { force: true });
   const extDir = path.join(tmp, 'ext');
@@ -70,8 +71,27 @@ async function startChrome({ intercept, real, from, home } = {}) {
     '--disable-features=DisableLoadExtensionCommandLineSwitch', '--no-first-run', '--no-default-browser-check', '--window-size=1400,900',
   ];
   if (process.getuid && process.getuid() === 0) args.push('--no-sandbox');
+  if (pipe) args.push('--remote-debugging-pipe', '--enable-unsafe-extension-debugging');
   args.push('about:blank');
-  const chrome = spawn(findChrome(), args, { stdio: 'ignore' });
+  const chrome = spawn(findChrome(), args, { stdio: pipe ? ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] : 'ignore' });
+  /** Install (or update in place) the unpacked extension in `dir`, as the browser does with an update. Needs `pipe`. */
+  let pipeId = 0;
+  let pipeBuf = '';
+  const pipeWait = new Map();
+  if (pipe) {
+    chrome.stdio[4].on('data', (d) => {
+      pipeBuf += d;
+      for (let i; (i = pipeBuf.indexOf('\0')) >= 0; pipeBuf = pipeBuf.slice(i + 1)) {
+        const m = JSON.parse(pipeBuf.slice(0, i));
+        if (pipeWait.has(m.id)) { pipeWait.get(m.id)(m); pipeWait.delete(m.id); }
+      }
+    });
+  }
+  const loadUnpacked = (dir) => new Promise((res) => {
+    const i = ++pipeId;
+    pipeWait.set(i, (m) => res(m.result ? m.result.id : 'error: ' + JSON.stringify(m.error)));
+    chrome.stdio[3].write(JSON.stringify({ id: i, method: 'Extensions.loadUnpacked', params: { path: dir } }) + '\0');
+  });
 
   // with port 0 Chrome picks a free port and writes it to DevToolsActivePort
   let port = 0;
@@ -97,10 +117,13 @@ async function startChrome({ intercept, real, from, home } = {}) {
 
   const problems = [];
   const requests = []; // everything that tried to reach Wikimedia
+  const opened = []; // pages the extension opened by itself (the welcome and what's-new pages), recorded and closed
+  const ours = new Set(); // tabs the checks opened
 
   // the page is opened blank and navigated only once the listeners are on, so the first load is checked too
   async function newTab(url = 'about:blank') {
     const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
+    ours.add(t.id);
     const ws = new WebSocket(t.webSocketDebuggerUrl);
     await new Promise((r) => (ws.onopen = r));
     let id = 0;
@@ -175,7 +198,14 @@ async function startChrome({ intercept, real, from, home } = {}) {
   const watch = (async () => {
     while (watching) {
       try {
-        const own = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).filter((x) => x.type === 'page' && /^(edge|chrome):\/\/|^https:\/\/ntp\.msn\.com\//.test(x.url));
+        const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+        const own = list.filter((x) => x.type === 'page' && !ours.has(x.id) && /^(edge|chrome):\/\/|^https:\/\/ntp\.msn\.com\//.test(x.url));
+        for (const x of list) {
+          if (x.type === 'page' && !ours.has(x.id) && x.url.startsWith(`chrome-extension://${extId}/whatsnew/`)) {
+            opened.push(x.url);
+            own.push(x);
+          }
+        }
         for (const x of own) await fetch(`http://127.0.0.1:${port}/json/close/${x.id}`);
         if (own.length && front) await front('Page.bringToFront');
       } catch (e) { /* the browser is closing */ }
@@ -202,7 +232,7 @@ async function startChrome({ intercept, real, from, home } = {}) {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* ignore */ }
   }
 
-  return { newTab, close, problems, requests, ext, setSettings, extId, tmp, extDir, port };
+  return { newTab, close, problems, requests, opened, ext, setSettings, loadUnpacked, extId, tmp, extDir, port };
 }
 
 /** Tiny assertion collector: expect() records failures, report() prints them and returns the process exit code. */

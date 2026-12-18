@@ -12,8 +12,8 @@ class MemStorage {
   removeItem(k) { this.m.delete(k); }
 }
 Object.defineProperty(globalThis, 'localStorage', { value: new MemStorage(), configurable: true, writable: true });
-for (const f of ['i18n', 'bookmarks', 'anchor', 'history', 'backup']) require('../src/' + f + '.js');
-const { bookmarks: BM, history: HI, backup: BK } = globalThis.WF;
+for (const f of ['i18n', 'bookmarks', 'anchor', 'history', 'notes', 'stats', 'backup']) require('../src/' + f + '.js');
+const { bookmarks: BM, history: HI, notes: NO, stats: ST, backup: BK } = globalThis.WF;
 const clear = () => globalThis.localStorage.m.clear();
 const V1 = { host: 'en.wikipedia.org', key: 'Ada_Example', title: 'Ada Example', desc: 'Writer', thumb: 'https://upload.wikimedia.org/a.jpg', added: 1000 };
 
@@ -34,7 +34,7 @@ test('lists: read later is added and removed without touching the rest', async (
   await BM.add(V1);
   const id = BM.idOf(V1);
   await BM.setList(id, 'later', true);
-  assert.deepEqual((await BM.list())[0], { ...V1, lists: ['later'] });
+  assert.deepEqual((await BM.list())[0], { ...V1, lists: ['later'], order: 1 }); // its place in the queue
   await BM.setList(id, 'later', false);
   assert.deepEqual((await BM.list())[0], V1);
   await BM.setList('bm:nope|X', 'later', true); // not saved: nothing happens
@@ -46,19 +46,21 @@ test('everything survives export and import into an empty browser', async () => 
   await BM.add({ ...V1, lists: ['later'] });
   await HI.record({ host: 'he.wikipedia.org', key: 'ירח', title: 'ירח', pct: 12, anchor: { s: '', n: 2, h: 'zz', f: 0 } });
   await globalThis.WF.saveSettings({ theme: 'sepia', size: 21 });
+  await NO.save({ host: 'en.wikipedia.org', key: 'Ada_Example', title: 'Ada Example', quote: 'a fine sentence', note: 'mine', color: 'green' });
+  await ST.add(120000, 'en.wikipedia.org|Ada_Example');
   const file = await BK.exportAll();
-  const before = [await BM.list(), await HI.list()];
+  const before = [await BM.list(), await HI.list(), await NO.list(), await ST.all()];
   clear();
-  assert.deepEqual(await BK.importAll(file, true), { added: 1, skipped: 0, history: 1 });
-  assert.deepEqual([await BM.list(), await HI.list()], before);
+  assert.deepEqual(await BK.importAll(file, true), { added: 1, skipped: 0, history: 1, notes: 1 });
+  assert.deepEqual([await BM.list(), await HI.list(), await NO.list(), await ST.all()], before);
   const s = await globalThis.WF.loadSettings();
   assert.equal(s.theme + s.size, 'sepia21');
-  assert.deepEqual(await BK.importAll(file, false), { added: 0, skipped: 1, history: 0 }); // again: nothing new
+  assert.deepEqual(await BK.importAll(file, false), { added: 0, skipped: 1, history: 0, notes: 0 }); // again: nothing new
 });
 
 test('a version 1 export still imports, rubbish does not', async () => {
   clear();
-  assert.deepEqual(await BK.importAll(JSON.stringify({ app: 'WikiLume', version: 1, bookmarks: [V1, { host: 'evil.com', key: 'x' }] })), { added: 1, skipped: 1, history: 0 });
+  assert.deepEqual(await BK.importAll(JSON.stringify({ app: 'WikiLume', version: 1, bookmarks: [V1, { host: 'evil.com', key: 'x' }] })), { added: 1, skipped: 1, history: 0, notes: 0 });
   await assert.rejects(BK.importAll('nope'), /invalid/);
   await assert.rejects(BK.importAll('{"a":1}'), /invalid/);
 });

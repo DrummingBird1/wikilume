@@ -1,0 +1,13 @@
+/* the what's-new page; colours and controls come from library/library.css */
+.head { flex: 1 1 240px; }
+.head p { margin: 2px 0 0; color: var(--muted); }
+.intro { font-size: 17px; margin: 22px 0 6px; }
+h2 { font-size: 17px; margin: 26px 0 8px; }
+#lists ul { margin: 0; padding-inline-start: 22px; }
+#lists li { margin: 6px 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 28px 0 0; }
+a { color: var(--accent); }
+.support { margin-top: 34px; padding-top: 6px; border-top: 1px solid var(--border); }
+.donate { display: flex; flex-wrap: wrap; gap: 8px; }
+.donate a { padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); text-decoration: none; }
+.donate a:hover { border-color: var(--accent); }

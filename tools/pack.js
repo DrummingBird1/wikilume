@@ -8,7 +8,7 @@ const zlib = require('zlib');
 
 const root = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-const DIRS = ['icons', 'popup', 'library', 'src', '_locales'];
+const DIRS = ['icons', 'popup', 'library', 'whatsnew', 'src', '_locales'];
 
 const crcTable = (() => {
   const t = new Uint32Array(256);
@@ -108,7 +108,7 @@ const MANIFESTS = {
   firefox: (m) => ({
     ...m,
     // Firefox MV3 runs background code as an event page (scripts), not as a service worker
-    background: { scripts: [m.background.service_worker] },
+    background: { scripts: ['src/releases.js', m.background.service_worker] }, // releases.js: what the service worker imports itself
     // Firefox needs an add-on id (also required for storage.sync) and a data-collection declaration. The id is permanent: it is live on AMO.
     browser_specific_settings: {
       gecko: {
@@ -116,6 +116,8 @@ const MANIFESTS = {
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },
+      // Firefox for Android learned the data-collection key in 142 (web-ext lint warns about an older minimum)
+      gecko_android: { strict_min_version: '142.0' },
     },
   }),
 };

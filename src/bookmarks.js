@@ -7,6 +7,7 @@
   'use strict';
 
   const PREFIX = 'bm:';
+  const LATER = 'later'; // the read-later queue; every other list name is a collection the reader made
   const LS_PREFIX = 'wikilume-bm:';
   const HOST_RE = /^[a-z0-9-]{2,30}\.wikipedia\.org$/;
   const THUMB_RE = /^https:\/\/(upload|thumb)\.wikimedia\.org\//; // thumbnails moved to thumb.wikimedia.org in 2026
@@ -95,13 +96,17 @@
     }
     const added = Number(raw.added);
     const lists = Array.isArray(raw.lists) ? Array.from(new Set(raw.lists.map((l) => clip(l, 40)).filter(Boolean))).slice(0, 20) : [];
+    const done = Number(raw.done);
+    const order = Number(raw.order);
     return Object.assign({
       host, key,
       title: clip(raw.title || key.replace(/_/g, ' '), 200),
       desc: clip(raw.desc, 300),
       thumb,
       added: Number.isFinite(added) && added > 0 ? added : Date.now(),
-    }, lists.length ? { lists } : {}); // entries without lists look exactly as they did in version 1
+    }, lists.length ? { lists } : {}, // entries without lists look exactly as they did in version 1
+    Number.isFinite(done) && done > 0 ? { done } : {}, // marked as read
+    Number.isFinite(order) && lists.includes(LATER) ? { order } : {}); // place in the read-later queue
   }
 
   const urlFor = (e) => 'https://' + e.host + '/wiki/' + encodeURIComponent(e.key);
@@ -127,16 +132,65 @@
 
   const remove = (id) => store.remove(id);
 
-  /** Put a saved article on a list ('later' is "read later") or take it off. Reads the stored entry first, so nothing else changes. */
-  async function setList(id, name, on) {
-    const row = (await store.all()).find(([k]) => k === id);
+  /** Change one stored bookmark. Reads what is stored first, so a change made in another tab is not undone. */
+  async function change(id, fn) {
+    const rows = await store.all();
+    const row = rows.find(([k]) => k === id);
     const e = row && toEntry(row[1], false);
-    if (!e) return;
-    const lists = new Set(e.lists || []);
-    on ? lists.add(name) : lists.delete(name);
-    await store.set({ [id]: toEntry(Object.assign({}, e, { lists: Array.from(lists) }), false) });
+    if (!e) return null;
+    const next = toEntry(fn(Object.assign({}, e), rows.map(([, v]) => toEntry(v, false)).filter(Boolean)), false);
+    await store.set({ [id]: next });
+    return next;
   }
+
+  /** Put a saved article on a list ('later' is "read later") or take it off. An article put on the read-later list goes to its end. */
+  const setList = (id, name, on) => change(id, (e, all) => {
+    const lists = new Set(e.lists || []);
+    if (on && name === LATER && !lists.has(LATER)) e.order = queue(all).reduce((m, x) => Math.max(m, x.order || 0), 0) + 1;
+    on ? lists.add(name) : lists.delete(name);
+    e.lists = Array.from(lists);
+    return e;
+  });
   const onList = (e, name) => (e.lists || []).includes(name);
+
+  /** The collections an article is in (every list but read-later), and every collection in use, sorted. */
+  const collectionsOf = (e) => (e.lists || []).filter((l) => l !== LATER);
+  const allCollections = (entries) => Array.from(new Set(entries.flatMap(collectionsOf))).sort((a, b) => a.localeCompare(b));
+  /** Replace an article's collections; its place in the read-later queue stays. */
+  const setCollections = (id, names) => change(id, (e) => {
+    const clean = Array.from(new Set(names.map((n) => clip(n, 40)).filter((n) => n && n !== LATER))).slice(0, 19);
+    e.lists = (onList(e, LATER) ? [LATER] : []).concat(clean);
+    return e;
+  });
+
+  /** Mark an article as read, or as not read yet. */
+  const setDone = (id, on) => change(id, (e) => {
+    if (on) e.done = Date.now();
+    else delete e.done;
+    return e;
+  });
+
+  /** The read-later queue in its order: by the place the reader gave it, then oldest first. */
+  const queue = (entries) => entries.filter((e) => onList(e, LATER)).sort((a, b) => (a.order || 0) - (b.order || 0) || a.added - b.added);
+
+  /** New places for the queue after moving one article up (-1) or down (+1): [[id, order]] for every article in it. */
+  function reorder(entries, id, step) {
+    const q = queue(entries);
+    const i = q.findIndex((e) => idOf(e) === id);
+    const j = i + step;
+    if (i < 0 || j < 0 || j >= q.length) return [];
+    [q[i], q[j]] = [q[j], q[i]];
+    return q.map((e, k) => [idOf(e), k + 1]);
+  }
+
+  async function move(id, step) {
+    const all = await list();
+    const places = new Map(reorder(all, id, step));
+    if (!places.size) return;
+    const batch = {};
+    for (const e of all) if (places.has(idOf(e)) && e.order !== places.get(idOf(e))) batch[idOf(e)] = toEntry(Object.assign({}, e, { order: places.get(idOf(e)) }), false);
+    if (Object.keys(batch).length) await store.set(batch);
+  }
 
   function exportJSON(entries) {
     return JSON.stringify({ app: 'WikiLume', version: 2, exported: new Date().toISOString(), bookmarks: entries }, null, 2);
@@ -244,5 +298,5 @@
   }
 
   global.WF = global.WF || {};
-  global.WF.bookmarks = { idFor, idOf, urlFor, toEntry, list, has, add, remove, setList, onList, onChange, exportJSON, importJSON, download, pickFile, matches, renderList };
+  global.WF.bookmarks = { LATER, idFor, idOf, urlFor, toEntry, list, has, add, remove, setList, onList, collectionsOf, allCollections, setCollections, setDone, queue, reorder, move, onChange, exportJSON, importJSON, download, pickFile, matches, renderList };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

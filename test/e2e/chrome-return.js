@@ -115,7 +115,7 @@ const PAGE = BASE + '/wiki/Ada_Example';
     expect('the history shows how far each article was read', visits.n === 1 && visits.pct === 42, visits);
     const asked = await lib.ev(`(async () => { document.getElementById('clear').click(); const ask = !document.getElementById('ask').hidden; document.getElementById('askNo').click(); const kept = document.querySelectorAll('#rows li').length; document.getElementById('clear').click(); document.getElementById('askYes').click(); for (let i = 0; i < 40 && document.querySelector('#rows li'); i++) await new Promise((r) => setTimeout(r, 100)); return { ask, kept, left: document.querySelectorAll('#rows li').length }; })()`);
     expect('clearing the history asks first', asked.ask && asked.kept === 1 && asked.left === 0, asked);
-    await lib.ev(`document.querySelectorAll('#tabs button')[3].click()`);
+    await lib.ev(`document.querySelectorAll('#tabs button')[5].click()`);
     expect('the backup tab opens', await lib.ev(`!document.getElementById('panelBackup').hidden && document.getElementById('save').textContent.length > 3`));
     const round = await lib.ev(`(async () => { await chrome.storage.local.remove('bm:127.0.0.1|Ada_Example'); const before = JSON.stringify(await WF.bookmarks.list()); const file = await WF.backup.exportAll(); await chrome.storage.local.clear(); const r = await WF.backup.importAll(file, true); return { same: before === JSON.stringify(await WF.bookmarks.list()), r }; })()`);
     expect('a backup brings every bookmark back as it was', round.same && round.r.added === 60, round);

@@ -104,3 +104,59 @@ test('matches filters on title, description and wiki host', () => {
   assert.ok(BM.matches(e, 'en.wiki'));
   assert.ok(!BM.matches(e, 'zzz'));
 });
+
+test('collections: set, listed and kept apart from read-later', async () => {
+  clear();
+  await BM.add(sample());
+  await BM.add(sample({ key: 'Second', title: 'Second', added: 2000 }));
+  const id = BM.idFor('en.wikipedia.org', 'Ada Example');
+  await BM.setList(id, BM.LATER, true);
+  await BM.setCollections(id, ['Physics', ' Physics ', 'later', '', 'History']);
+  const [e] = (await BM.list()).filter((x) => x.key === 'Ada_Example');
+  assert.deepEqual(BM.collectionsOf(e), ['Physics', 'History']);
+  assert.ok(BM.onList(e, BM.LATER), 'still on the read-later list');
+  assert.deepEqual(BM.allCollections(await BM.list()), ['History', 'Physics']);
+  await BM.setCollections(id, []);
+  assert.deepEqual(BM.collectionsOf((await BM.list()).find((x) => x.key === 'Ada_Example')), []);
+});
+
+test('read marks are set and cleared', async () => {
+  clear();
+  await BM.add(sample());
+  const id = BM.idFor('en.wikipedia.org', 'Ada Example');
+  await BM.setDone(id, true);
+  assert.ok((await BM.list())[0].done > 0);
+  await BM.setDone(id, false);
+  assert.equal((await BM.list())[0].done, undefined);
+});
+
+test('the read-later queue keeps the order it was given', async () => {
+  clear();
+  for (const [k, added] of [['A', 3000], ['B', 1000], ['C', 2000]]) await BM.add(sample({ key: k, title: k, added }));
+  for (const k of ['A', 'B', 'C']) await BM.setList(BM.idFor('en.wikipedia.org', k), BM.LATER, true);
+  const names = async () => BM.queue(await BM.list()).map((e) => e.key);
+  assert.deepEqual(await names(), ['A', 'B', 'C'], 'in the order they were added to the queue');
+  await BM.move(BM.idFor('en.wikipedia.org', 'C'), -1);
+  assert.deepEqual(await names(), ['A', 'C', 'B']);
+  await BM.move(BM.idFor('en.wikipedia.org', 'A'), -1);
+  assert.deepEqual(await names(), ['A', 'C', 'B'], 'the first cannot move up');
+  await BM.setList(BM.idFor('en.wikipedia.org', 'C'), BM.LATER, false);
+  await BM.setList(BM.idFor('en.wikipedia.org', 'C'), BM.LATER, true);
+  assert.deepEqual(await names(), ['A', 'B', 'C'], 'taken off and put back: at the end');
+  assert.equal((await BM.list()).find((e) => e.key === 'C').order > 0, true);
+});
+
+test('a bookmark exported with collections, read mark and place comes back the same', async () => {
+  clear();
+  await BM.add(sample());
+  const id = BM.idFor('en.wikipedia.org', 'Ada Example');
+  await BM.setList(id, BM.LATER, true);
+  await BM.setCollections(id, ['Physics']);
+  await BM.setDone(id, true);
+  const file = BM.exportJSON(await BM.list());
+  clear();
+  await BM.importJSON(file);
+  const [e] = await BM.list();
+  assert.deepEqual([e.lists, e.order, e.done > 0], [['later', 'Physics'], 1, true]);
+  assert.equal(BM.toEntry({ host: 'en.wikipedia.org', key: 'X', order: 5 }).order, undefined, 'a place only for queued articles');
+});

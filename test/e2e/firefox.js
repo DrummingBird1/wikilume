@@ -72,8 +72,14 @@ function findFirefox() {
     const installed = await send('webExtension.install', { extensionData: { type: 'path', path: ext } });
     expect('Firefox accepts the package, under its permanent id', installed.extension === 'wikilume@drummingbird1.github.io', installed);
 
-    const { contexts } = await send('browsingContext.getTree', {});
-    const context = contexts[0].context;
+    // a first install opens the welcome page in a tab of its own: check it, close it, and keep working in the first tab
+    let tree = [];
+    for (let i = 0; i < 20 && tree.length < 2; i++) { await sleep(250); tree = (await send('browsingContext.getTree', {})).contexts; }
+    const welcome = tree.filter((t) => /^moz-extension:\/\/.*\/whatsnew\/whatsnew\.html\?welcome=1$/.test(t.url));
+    expect('a first install opens the welcome page', welcome.length === 1, tree.map((t) => t.url));
+    for (const t of welcome) await send('browsingContext.close', { context: t.context });
+    const context = tree.find((t) => !welcome.includes(t)).context;
+    await send('browsingContext.activate', { context });
     await send('storage.setCookie', { cookie: { name: 'wikilume-extension', value: { type: 'string', value: '1' }, domain: '127.0.0.1', path: '/' } });
     const go = async (u, ms = 1800) => { await send('browsingContext.navigate', { context, url: u, wait: 'complete' }); await sleep(ms); };
     const ev = async (expression) => {

@@ -636,6 +636,8 @@
     part('pictures', markPictures);
     part('late style sheets', watchStyleSheets);
     part('formulas', wireFormulas);
+    part('highlights', wireHighlights);
+    part('reading stats', wireStats);
     keepHashInPlace();
     return true;
   }
@@ -1065,9 +1067,9 @@
     pop.append(seg([['narrow', 'widthNarrow'], ['medium', 'widthMedium'], ['wide', 'widthWide']], 'width', 'width'));
     pop.append(seg([['compact', 'lineCompact'], ['normal', 'lineNormal'], ['relaxed', 'lineRelaxed']], 'line', 'line'));
 
-    for (const key of ['previews', 'cover', 'navboxes', 'justify', 'focus', 'keys']) {
+    for (const key of ['previews', 'cover', 'navboxes', 'justify', 'focus', 'keys', 'highlights']) {
       const swRow = h('div', 'wf-row');
-      const sw = h('label', 'wf-switch', h('span', null, t(key)));
+      const sw = h('label', 'wf-switch', h('span', null, t(key === 'highlights' ? 'highlightsSetting' : key)));
       const cb = h('input');
       cb.type = 'checkbox';
       cb.addEventListener('change', () => update({ [key]: cb.checked }));
@@ -1295,6 +1297,19 @@
     edit.href = location.origin + '/w/index.php?title=' + encodeURIComponent(title.replace(/ /g, '_')) + '&action=edit';
     actions.append(edit);
     text.append(actions);
+    // a second, quieter row: Cite, then Highlights once the article has one. Kept out of the row above, which may wrap: a button
+    // appearing there late would push the article down while it is being read.
+    const cite = h('button', 'wf-src wf-cite-chip', icon('quote'), h('span', null, t('citeThis')));
+    cite.type = 'button';
+    cite.setAttribute('aria-expanded', 'false');
+    cite.addEventListener('click', toggleCite);
+    ui.citeChip = cite;
+    const hl = h('button', 'wf-src wf-hl-chip', icon('edit'), h('span', null, t('highlights')));
+    hl.type = 'button';
+    hl.hidden = true; // shown once the article has a highlight
+    hl.setAttribute('aria-expanded', 'false');
+    ui.hlChip = hl;
+    text.append(h('div', 'wf-tools', cite, hl));
 
     ui.heroGrid = grid;
     showFacts(facts, hasInfobox);
@@ -1307,7 +1322,7 @@
   const TL = WF.timeline;
   let blocksCache = null;
   let tlEvents = [];
-  const panels = { sum: null, tl: null };
+  const panels = { sum: null, tl: null, cite: null };
 
   function getBlocks() {
     if (!blocksCache) {
@@ -1465,6 +1480,115 @@
     };
     if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go);
     else setTimeout(go, 300);
+  }
+
+  /* ---- cite this article: five styles, pointing to the revision on screen ---- */
+
+  const CITE_STYLES = [['apa', 'APA'], ['mla', 'MLA'], ['chicago', 'Chicago'], ['harvard', 'Harvard'], ['bibtex', 'BibTeX']];
+  let citeStyle = 'apa';
+
+  /** The revision id: from the page, else from the data the page asked for, else one small request when the panel is opened. */
+  async function revisionId() {
+    if (facts.revid) return facts.revid;
+    try {
+      const q = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', titles: pageBm.key, prop: 'revisions', rvprop: 'ids|timestamp' });
+      const page = (((await API.get(location.origin + '/w/api.php?' + q.toString())).query || {}).pages || [])[0];
+      const rev = page && page.revisions && page.revisions[0];
+      if (rev) {
+        facts.revid = String(rev.revid || '');
+        if (!facts.modified) facts.modified = rev.timestamp || '';
+      }
+    } catch (e) {
+      /* offline: the citation points to the article instead of the revision */
+    }
+    return facts.revid;
+  }
+
+  function renderCite(p) {
+    const info = { title: pageBm.title, host: location.hostname, revid: facts.revid, edited: facts.modified, accessed: new Date() };
+    const seg = h('div', 'wf-seg wf-cite-seg');
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', t('citeStyle'));
+    for (const [id, label] of CITE_STYLES) {
+      const b = h('button', null, label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(citeStyle === id));
+      b.addEventListener('click', () => {
+        citeStyle = id;
+        renderCite(p);
+        p.body.querySelector('[aria-pressed="true"]').focus();
+      });
+      seg.append(b);
+    }
+    const text = WF.cite.cite(info, citeStyle);
+    const out = h('pre', 'wf-cite-text', text);
+    out.dir = 'ltr';
+    out.tabIndex = 0;
+    out.setAttribute('aria-label', t('cite'));
+    const copy = h('button', 'wf-chip wf-chip-main', icon('copy'), h('span', null, t('copyCitation')));
+    copy.type = 'button';
+    copy.addEventListener('click', () => {
+      navigator.clipboard.writeText(text).then(
+        () => { copy.replaceChildren(icon('check'), h('span', null, t('copied'))); toast(t('copied')); },
+        () => { const r = document.createRange(); r.selectNodeContents(out); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } // no clipboard access: select it for Ctrl+C
+      );
+    });
+    p.sub.textContent = facts.revid ? t('citeRevision', { id: facts.revid }) : '';
+    p.body.replaceChildren(seg, out, copy, h('p', 'wf-panel-note', t(facts.revid ? 'citeNote' : 'citeNoRevision')));
+  }
+
+  async function toggleCite() {
+    if (!panels.cite) panels.cite = makePanel('wf-cite', 'quote', t('cite'), ui.citeChip);
+    const open = panels.cite.el.hidden;
+    setPanel(panels.cite, open);
+    if (!open) return;
+    renderCite(panels.cite);
+    if (!facts.revid) {
+      await revisionId();
+      if (!panels.cite.el.hidden) renderCite(panels.cite);
+    }
+  }
+
+  /* ---- highlights and notes (src/highlights.js) ---- */
+
+  function wireHighlights() {
+    const article = ui.root.querySelector('.wf-article .mw-parser-output');
+    if (!article || !WF.highlights || !pageBm) return;
+    ui.hl = WF.highlights.init({
+      root: ui.root, article, h, icon, t, dir: uiDir(), page: pageBm, makePanel, setPanel, jumpTo, toast, chip: ui.hlChip,
+      enabled: () => settings.highlights !== false,
+    });
+  }
+
+  /* ---- reading stats (src/stats.js): time spent actually reading, counted only while the page is in front and in use ---- */
+
+  function wireStats() {
+    if (!WF.stats || !pageBm) return;
+    const TICK = 5000;
+    const IDLE = 90000; // no scroll, key or pointer for this long: the reader stepped away
+    let lastUse = Date.now();
+    let pendingMs = 0;
+    let pageMs = 0; // on this page today, so an article counts as read after half a minute
+    let counted = false;
+    const used = () => (lastUse = Date.now());
+    for (const ev of ['scroll', 'keydown', 'pointermove', 'pointerdown', 'wheel', 'touchstart']) window.addEventListener(ev, used, { passive: true });
+    const reading = () => settings.stats !== false && document.visibilityState === 'visible' && (Date.now() - lastUse < IDLE || (window.speechSynthesis && speechSynthesis.speaking));
+    const flush = () => {
+      if (!pendingMs || settings.stats === false) return;
+      const article = pageMs >= 30000 && !counted ? pageBm.host + '|' + pageBm.key : '';
+      if (article) counted = true;
+      const ms = pendingMs;
+      pendingMs = 0;
+      WF.stats.add(ms, article).catch(() => {});
+    };
+    setInterval(() => {
+      if (!reading()) return;
+      pendingMs += TICK;
+      pageMs += TICK;
+      if (pendingMs >= 30000 || (pageMs >= 30000 && !counted)) flush();
+    }, TICK);
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
+    window.addEventListener('pagehide', flush);
   }
 
   let toastTimer = 0;
@@ -1953,6 +2077,7 @@
         ui.search.select();
       } else if (e.key === 'Escape') {
         if (ui.wide && ui.wide.close()) return;
+        if (ui.hl) ui.hl.hide();
         if (helpEl && !helpEl.hidden) return closeHelp();
         closePops();
         closeDrawer();
@@ -1965,6 +2090,10 @@
         update({ focus: !settings.focus });
       } else if (plain && e.key === 'o') {
         goOriginal();
+      } else if (plain && (e.key === 'h' || e.key === 'n') && ui.hl && ui.hl.key(e.key)) {
+        e.preventDefault();
+      } else if (plain && e.key === 'c') {
+        toggleCite();
       } else if (plain && e.key === 's') {
         toggleSummary();
       } else if (plain && e.key === '?') {
@@ -2001,7 +2130,7 @@
     if (helpEl && !helpEl.hidden) return closeHelp();
     if (!helpEl) {
       const rows = [
-        ['/', 'keySearch'], ['b', 'keyBookmark'], ['t', 'keyTheme'], ['f', 'focus'], ['s', 'keyPoints'], ['o', 'keyOriginal'], ['?', 'keyHelp'], ['Esc', 'keyClose'],
+        ['/', 'keySearch'], ['b', 'keyBookmark'], ['t', 'keyTheme'], ['f', 'focus'], ['s', 'keyPoints'], ['c', 'cite'], ['h', 'keyHighlight'], ['n', 'keyNote'], ['o', 'keyOriginal'], ['?', 'keyHelp'], ['Esc', 'keyClose'],
       ];
       const list = h('dl', 'wf-help-list');
       for (const [k, label] of rows) list.append(h('dt', null, h('kbd', null, k)), h('dd', null, t(label)));
@@ -2029,7 +2158,7 @@
       const q = new URLSearchParams({
         action: 'query', format: 'json', formatversion: '2', redirects: '1', titles: title,
         prop: 'langlinks|pageimages|description|revisions|pageprops', ppprop: 'wikibase_item', lllimit: 'max', llprop: 'url|autonym|langname',
-        piprop: 'thumbnail', pithumbsize: '960', rvprop: 'timestamp',
+        piprop: 'thumbnail', pithumbsize: '960', rvprop: 'timestamp|ids',
       });
       const page = (((await API.get(location.origin + '/w/api.php?' + q.toString())).query || {}).pages || [])[0];
       if (!page) return;
@@ -2038,6 +2167,7 @@
         complete: true,
         description: page.description || '',
         modified: (page.revisions && page.revisions[0] && page.revisions[0].timestamp) || '',
+        revid: (page.revisions && page.revisions[0] && String(page.revisions[0].revid || '')) || facts.revid || '',
         qid: (page.pageprops && page.pageprops.wikibase_item) || '',
         thumb: th.source || '',
         image: WIKI.leadImage(th.source, th.width, th.height),
