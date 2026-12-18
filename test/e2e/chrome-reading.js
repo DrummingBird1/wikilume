@@ -182,7 +182,8 @@ const MARKS = `(() => { const m = [...document.querySelectorAll('mark.wf-hl')]; 
       document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 250));
       document.querySelector('.wf-hlbar .wf-hl-dot').click();
-      await new Promise((r) => setTimeout(r, 600));
+      // the marks are drawn when the storage change arrives
+      for (let i = 0; i < 40 && !p.querySelector('mark.wf-hl'); i++) await new Promise((r) => setTimeout(r, 100));
       const math = p.querySelector('math');
       return { marks: p.querySelectorAll('mark.wf-hl').length, inMath: math.querySelectorAll('mark').length, mi: math.querySelectorAll('mi').length };
     })()`);
