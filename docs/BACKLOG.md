@@ -17,12 +17,12 @@ version is in `CHANGELOG.md`.
 - [ ] The interface text added in 2.0.0 is machine-translated in seven languages.
 
 ## Open
-- [ ] `test/e2e/chrome-return.js` can fail now and then on a very busy machine (it waits for real scrolling). Rerun it alone before looking
+- [ ] `tests/e2e/chrome-return.js` can fail now and then on a very busy machine (it waits for real scrolling). Rerun it alone before looking
   for a cause in the code.
 - [ ] CI runs only `npm run verify`; the browser checks are run by hand.
 - [ ] Ideas from the 2.0 plan that were not built: a dyslexia-friendly font, a reading ruler, the sentence being read highlighted
   during read-aloud, the same article in another language side by side.
-- [ ] `src/content.js` is still large. Storage, colours, requests, tables and text logic are in their own files; panels, player and lightbox
+- [ ] `extension/src/content.js` is still large. Storage, colours, requests, tables and text logic are in their own files; panels, player and lightbox
   could follow.
 - [ ] Trademark registry search for "WikiLume" (USPTO, EUIPO, Israel Patent Office); see `store-assets/NAME-CHECK.md`.
 

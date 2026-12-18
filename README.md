@@ -1,6 +1,6 @@
 # WikiLume – a clean Wikipedia reader (browser extension, completely free)
 
-[עברית](README.he.md) · English
+[עברית](docs/readme/README.he.md) · English
 
 WikiLume replaces Wikipedia's page chrome with a calm, modern reading layout. **Everything is free: no account, no subscription, no
 analytics, no third-party servers.** It talks only to Wikimedia's own servers.
@@ -36,8 +36,8 @@ WikiLume is built with the help of AI and reviewed by the developer.
 
 ## Install
 From the [Chrome Web Store](https://chromewebstore.google.com/detail/wikilume-%E2%80%93-clean-wikipedi/ijfhflgjhfnjfcjhcbfhgedpmgkikdlj),
-or in developer mode: open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the folder that holds
-`manifest.json`.
+or in developer mode: open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the
+`extension` folder (the one with `manifest.json`).
 
 ## Privacy
 The only permission is `storage`. Bookmarks, history, reading places, highlights, notes and reading stats stay in your browser;

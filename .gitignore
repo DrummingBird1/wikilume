@@ -65,5 +65,7 @@ Thumbs.db
 # build output
 dist/
 
+# local work files (rule R-AI-41)
+.artifacts/
 # older packages and store pictures, one folder per version (not in git)
 archive/
