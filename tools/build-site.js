@@ -148,7 +148,7 @@ const foot = (t) => `<footer><div class="wrap">${t.foot}<br>${t.by}</div></foote
 // the files in site/img are copies of the icon and the store screenshots
 copy('icons/icon128.png', 'site/img/icon.png');
 for (const code of ['en', 'he']) {
-  for (const s of shots) copy(`store/screenshots/${code}/${s}.png`, `site/img/${code}-${s}.png`);
+  for (const s of shots) copy(`store-assets/screenshots/${code}/${s}.png`, `site/img/${code}-${s}.png`);
 }
 
 for (const k of ['en', 'he']) {

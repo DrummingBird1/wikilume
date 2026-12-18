@@ -7,7 +7,7 @@ WikiLume מחליף את המעטפת של ויקיפדיה בתצוגת קרי�
 
 התוסף נבנה בעזרת בינה מלאכותית (AI) ועבר סקירה של המפתח.
 
-![ערך ב-WikiLume](store/screenshots/he/1-reader.png)
+![ערך ב-WikiLume](store-assets/screenshots/he/1-reader.png)
 
 ## מה יש בפנים
 - **פריסה:** כותרת גדולה, תיאור, זמן קריאה, תאריך עדכון, תוכן עניינים שמלווה את הקריאה ותיבת המידע בעמודה צדדית
@@ -52,11 +52,11 @@ npm run verify       # בדיקות סטטיות ובדיקות יחידה
 npm run e2e          # התוסף האמיתי ב-Chromium או ב-Edge מול אתר דמה (מגדירים CHROME_PATH)
 npm run e2e:firefox  # חבילת Firefox בתוך Firefox אמיתי
 npm run canary       # ידני, דורש אינטרנט: בודק ערכים חיים בוויקיפדיה
-npm run pack         # dist/wikilume-<version>-{chrome,edge,firefox}.zip
+npm run pack         # dist/{chrome,edge,firefox}/wikilume-<version>-<browser>.zip
 ```
 
 המבנה וההחלטות מתוארים ב-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), העבודה הפתוחה ב-[docs/BACKLOG.md](docs/BACKLOG.md),
-השינויים ב-[CHANGELOG.md](CHANGELOG.md) וחומרי החנות ב-[store/](store/PUBLISHING.md).
+השינויים ב-[CHANGELOG.md](CHANGELOG.md) וחומרי החנות ב-[store-assets/](store-assets/PUBLISHING.md).
 
 ## מה נבדק
 גרסה 2.0.0 עוברת בדיקות אוטומטיות ב-Chromium, ב-Edge וב-Firefox מול ויקיפדיה מדומה, ובדיקה של ערכים חיים בכמה שפות ב-Chromium.

@@ -1,7 +1,8 @@
 // Builds store-ready zips (no dependencies):   node tools/pack.js
-//   dist/wikilume-<version>-chrome.zip   Chrome Web Store
-//   dist/wikilume-<version>-edge.zip     Edge Add-ons (the same files)
-//   dist/wikilume-<version>-firefox.zip  addons.mozilla.org (its own manifest)
+//   dist/chrome/wikilume-<version>-chrome.zip    Chrome Web Store
+//   dist/edge/wikilume-<version>-edge.zip        Edge Add-ons (the same files)
+//   dist/firefox/wikilume-<version>-firefox.zip  addons.mozilla.org (its own manifest)
+// dist/ holds only these packages, one folder per browser (rule R-AI-40); store pictures and texts live in store-assets/.
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -148,7 +149,7 @@ function listZip(buf) {
 function build(variant) {
   const entries = files(variant);
   const zip = makeZip(entries);
-  const outDir = path.join(root, 'dist');
+  const outDir = path.join(root, 'dist', variant);
   fs.mkdirSync(outDir, { recursive: true });
   const file = path.join(outDir, `wikilume-${manifest.version}-${variant}.zip`);
   fs.writeFileSync(file, zip);

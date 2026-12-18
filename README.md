@@ -7,7 +7,7 @@ analytics, no third-party servers.** It talks only to Wikimedia's own servers.
 
 WikiLume is built with the help of AI and reviewed by the developer.
 
-![An article in WikiLume](store/screenshots/en/1-reader.png)
+![An article in WikiLume](store-assets/screenshots/en/1-reader.png)
 
 ## Features
 - **Layout:** large title, description, reading time, last-edited date, contents that follow you, infobox in a side column
@@ -52,11 +52,11 @@ npm run verify       # static checks + unit tests
 npm run e2e          # the real extension in headless Chromium or Edge against a mock site (set CHROME_PATH)
 npm run e2e:firefox  # the Firefox package in a real Firefox
 npm run canary       # by hand, needs internet: checks live Wikipedia articles
-npm run pack         # dist/wikilume-<version>-{chrome,edge,firefox}.zip
+npm run pack         # dist/{chrome,edge,firefox}/wikilume-<version>-<browser>.zip
 ```
 
 Contributing humans and AI agents: start with [AGENTS.md](AGENTS.md), then [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
-[docs/BACKLOG.md](docs/BACKLOG.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md); store material is in [store/](store/PUBLISHING.md).
+[docs/BACKLOG.md](docs/BACKLOG.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md); store material is in [store-assets/](store-assets/PUBLISHING.md).
 
 ## What was checked
 Version 2.0.0 runs through automated checks in Chromium, Edge and Firefox against a mock Wikipedia, and through a check of live

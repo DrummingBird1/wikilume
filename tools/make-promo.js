@@ -1,12 +1,12 @@
-// Renders the store promo images for each listing language from the icon and that language's screenshots in store/screenshots/<code>/.
-// Run: node tools/make-promo.js   (after tools/make-screenshots.js; needs Chrome)  ->  store/promo/<code>/promo-{small-440x280,marquee-1400x560}.png
+// Renders the store promo images for each listing language from the icon and that language's screenshots in store-assets/screenshots/<code>/.
+// Run: node tools/make-promo.js   (after tools/make-screenshots.js; needs Chrome)  ->  store-assets/promo/<code>/promo-{small-440x280,marquee-1400x560}.png
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { ROOT, sleep, startChrome } = require('../test/e2e/harness');
 
-const OUT = path.join(ROOT, 'store', 'promo');
+const OUT = path.join(ROOT, 'store-assets', 'promo');
 const b64 = (f) => fs.readFileSync(path.join(ROOT, f)).toString('base64');
 const icon = 'data:image/png;base64,' + b64('icons/icon128.png');
 const NAME = 'WikiLume';
@@ -32,8 +32,8 @@ background:linear-gradient(135deg,#4f46e5 0%,#2563eb 45%,#14b8a6 100%);position:
 
 /** The two pictures for one language, from that language's own screenshots; right-to-left languages are mirrored. */
 function pages([code, dir, tagSmall, tagBig]) {
-  const shotA = 'data:image/png;base64,' + b64(`store/screenshots/${code}/1-reader.png`);
-  const shotB = 'data:image/png;base64,' + b64(`store/screenshots/${code}/2-dark.png`);
+  const shotA = 'data:image/png;base64,' + b64(`store-assets/screenshots/${code}/1-reader.png`);
+  const shotB = 'data:image/png;base64,' + b64(`store-assets/screenshots/${code}/2-dark.png`);
   const s = dir === 'rtl' ? 'left' : 'right';
   const e = dir === 'rtl' ? 'right' : 'left';
   const small = `<style>${base}
@@ -67,7 +67,7 @@ body{width:1400px;height:560px}
       await sleep(300);
       const shot = await tab.send('Page.captureScreenshot', { format: 'png' });
       fs.writeFileSync(path.join(dir, file), Buffer.from(shot.result.data, 'base64'));
-      console.log(`wrote store/promo/${lang[0]}/${file}`);
+      console.log(`wrote store-assets/promo/${lang[0]}/${file}`);
       fs.rmSync(tmp, { force: true });
     }
     tab.close();

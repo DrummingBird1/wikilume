@@ -26,9 +26,9 @@ function expectSize(rel, w, h) {
 
 // images
 expectSize('icons/icon128.png', 128, 128);
-expectSize('store/edge-logo-300x300.png', 300, 300);
+expectSize('store-assets/edge-logo-300x300.png', 300, 300);
 const SHOTS = ['1-reader', '2-dark', '3-table', '4-key-points', '5-library'];
-const credits = fs.existsSync(path.join(root, 'store/screenshots/CREDITS.md')) ? fs.readFileSync(path.join(root, 'store/screenshots/CREDITS.md'), 'utf8') : '';
+const credits = fs.existsSync(path.join(root, 'store-assets/screenshots/CREDITS.md')) ? fs.readFileSync(path.join(root, 'store-assets/screenshots/CREDITS.md'), 'utf8') : '';
 
 // text limits
 // name and short description are localized (_locales); the store limits apply to every language
@@ -42,18 +42,18 @@ for (const [code, folder] of LISTING_LANGS) {
     continue;
   }
   // R-AI-37: every listing language has its own full set of pictures (screenshots, small tile, marquee)
-  expectSize(`store/promo/${code}/promo-small-440x280.png`, 440, 280);
-  expectSize(`store/promo/${code}/promo-marquee-1400x560.png`, 1400, 560);
+  expectSize(`store-assets/promo/${code}/promo-small-440x280.png`, 440, 280);
+  expectSize(`store-assets/promo/${code}/promo-marquee-1400x560.png`, 1400, 560);
   for (const n of SHOTS) {
-    expectSize(`store/screenshots/${code}/${n}.png`, 1280, 800);
-    if (!credits.includes(`${code}/${n}.png`)) fail(`store/screenshots/CREDITS.md: no line for ${code}/${n}.png`);
+    expectSize(`store-assets/screenshots/${code}/${n}.png`, 1280, 800);
+    if (!credits.includes(`${code}/${n}.png`)) fail(`store-assets/screenshots/CREDITS.md: no line for ${code}/${n}.png`);
   }
   const name = msgs.extName && msgs.extName.message;
   const desc = msgs.extDescription && msgs.extDescription.message;
   if (!name || name.length > 75) fail(`${folder}: name missing or longer than 75 characters`);
   if (!desc || desc.length > 132) fail(`${folder}: short description missing or longer than 132 characters`);
   // the iron rule (AGENTS.md): one listing per language, in step with the manifest strings and the permission list
-  const lf = `store/listing.${code}.md`;
+  const lf = `store-assets/listing.${code}.md`;
   if (!fs.existsSync(path.join(root, lf))) {
     fail(`${lf} is missing (store listings must exist in all 8 languages)`);
     continue;
@@ -62,7 +62,7 @@ for (const [code, folder] of LISTING_LANGS) {
   if (desc && !notes.includes(desc)) fail(`${lf}: short description differs from _locales/${folder}/messages.json`);
   ok.push(lf);
   // the detailed description is its own plain-text file, so it can be pasted whole into the dashboard
-  const df = `store/descriptions/${code}.txt`;
+  const df = `store-assets/descriptions/${code}.txt`;
   if (!fs.existsSync(path.join(root, df))) {
     fail(`${df} is missing (the detailed description of each language lives in its own file)`);
     continue;
@@ -75,8 +75,8 @@ for (const [code, folder] of LISTING_LANGS) {
   ok.push(df);
 }
 if (manifest.default_locale !== 'en') fail('default_locale must be en');
-if (JSON.stringify(manifest.permissions) !== '["storage"]') fail('permissions changed: update store/listing.en.md justification and the privacy policy first');
-if (manifest.host_permissions && manifest.host_permissions.length) fail('host_permissions present: needs a written justification in store/listing.en.md');
+if (JSON.stringify(manifest.permissions) !== '["storage"]') fail('permissions changed: update store-assets/listing.en.md justification and the privacy policy first');
+if (manifest.host_permissions && manifest.host_permissions.length) fail('host_permissions present: needs a written justification in store-assets/listing.en.md');
 if (manifest.version !== JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version) fail('manifest and package versions differ');
 
 // every interface language in _locales is a listing language with its pictures
@@ -84,17 +84,23 @@ for (const folder of fs.readdirSync(path.join(root, '_locales'))) {
   if (!LISTING_LANGS.some(([, f]) => f === folder)) fail(`_locales/${folder} has no listing language and no pictures in check-store.js`);
 }
 
-// R-AI-38: dist/ holds only the current version; older packages belong in archive/<version>/
+// R-AI-38 and R-AI-40: dist/ holds only the current packages, one folder per browser; older ones belong in archive/<version>/
+const BROWSERS = ['chrome', 'edge', 'firefox'];
 if (fs.existsSync(path.join(root, 'dist'))) {
-  for (const f of fs.readdirSync(path.join(root, 'dist'))) {
-    if (!f.includes(`-${manifest.version}-`)) fail(`dist/${f} is not version ${manifest.version}: move it to archive/<version>/`);
+  for (const e of fs.readdirSync(path.join(root, 'dist'), { withFileTypes: true })) {
+    if (!e.isDirectory() || !BROWSERS.includes(e.name)) { fail(`dist/${e.name}: dist/ holds only the folders ${BROWSERS.join(', ')}`); continue; }
+    for (const f of fs.readdirSync(path.join(root, 'dist', e.name))) {
+      if (f !== `wikilume-${manifest.version}-${e.name}.zip`) fail(`dist/${e.name}/${f} is not the ${manifest.version} package: move it to archive/<version>/`);
+    }
   }
 }
+for (const b of BROWSERS) if (!fs.existsSync(path.join(root, 'dist', b, `wikilume-${manifest.version}-${b}.zip`))) fail(`dist/${b}/wikilume-${manifest.version}-${b}.zip is missing: run npm run pack`);
+expectSize('store-assets/icon128.png', 128, 128);
+if (fs.existsSync(path.join(root, 'store-assets/icon128.png')) && !fs.readFileSync(path.join(root, 'store-assets/icon128.png')).equals(fs.readFileSync(path.join(root, 'icons/icon128.png')))) fail('store-assets/icon128.png differs from icons/icon128.png: run npm run icons');
 
 // the package
-const zip = path.join(root, 'dist', `wikilume-${manifest.version}-chrome.zip`);
-if (!fs.existsSync(zip)) fail(`dist/wikilume-${manifest.version}-chrome.zip is missing: run npm run pack`);
-else {
+const zip = path.join(root, 'dist', 'chrome', `wikilume-${manifest.version}-chrome.zip`);
+if (fs.existsSync(zip)) {
   const names = [];
   const buf = fs.readFileSync(zip);
   for (let i = buf.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])); i >= 0 && i < buf.length - 46; ) {
@@ -121,7 +127,7 @@ function walk(dir, out = []) {
   return out;
 }
 const placeholders = new Map();
-for (const f of [...walk('site'), ...walk('store')]) {
+for (const f of [...walk('site'), ...walk('store-assets')]) {
   for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/\[\[([A-Z_]+)\]\]/g)) {
     if (!placeholders.has(m[1])) placeholders.set(m[1], new Set());
     placeholders.get(m[1]).add(f);

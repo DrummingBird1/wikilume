@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const dir = path.join(root, 'store', 'descriptions');
+const dir = path.join(root, 'store-assets', 'descriptions');
 // _locales folder names use "_" (pt_BR); description files use the store's code (pt-BR)
 const codeOf = (folder) => folder.replace('_', '-');
 const locales = fs.readdirSync(path.join(root, '_locales'));
@@ -33,7 +33,7 @@ for (const folder of locales) {
   const code = codeOf(folder);
   test(`description ${code}: structure, links, plain text, length`, () => {
     const file = path.join(dir, code + '.txt');
-    assert.ok(fs.existsSync(file), `store/descriptions/${code}.txt is missing`);
+    assert.ok(fs.existsSync(file), `store-assets/descriptions/${code}.txt is missing`);
     const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     for (const url of LINKS) assert.ok(text.includes(url), `${code}: link missing: ${url}`);
     // the headings appear at the start of a line, in order
