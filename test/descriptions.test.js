@@ -34,7 +34,7 @@ for (const folder of locales) {
   test(`description ${code}: structure, links, plain text, length`, () => {
     const file = path.join(dir, code + '.txt');
     assert.ok(fs.existsSync(file), `store/descriptions/${code}.txt is missing`);
-    const text = fs.readFileSync(file, 'utf8');
+    const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     for (const url of LINKS) assert.ok(text.includes(url), `${code}: link missing: ${url}`);
     // the headings appear at the start of a line, in order
     let at = -1;
@@ -53,6 +53,7 @@ for (const folder of locales) {
     assert.ok([...text].length <= 10000, `${code}: longer than Edge's 10,000 characters`);
     // no personal details: the publisher is Solvaris
     assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}|[A-Z]:\\|\/Users\/|idanlights/i.test(text), `${code}: personal address, e-mail or local path`);
-    assert.ok(!text.includes('\r') && text.charCodeAt(0) !== 0xfeff, `${code}: use LF line endings and no BOM`);
+    // line endings follow the checkout (git may write CRLF on Windows); the stores accept both
+    assert.ok(text.charCodeAt(0) !== 0xfeff, `${code}: starts with a byte-order mark`);
   });
 }
