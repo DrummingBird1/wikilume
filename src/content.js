@@ -87,8 +87,8 @@
     s.setAttribute('aria-hidden', 'true');
     const g = document.createElementNS(NS, 'linearGradient');
     Object.entries({ id: 'wf-logo-grad', x1: 0, y1: 0, x2: 1, y2: 1 }).forEach(([k, v]) => g.setAttribute(k, v));
-    s.append(shapes(g, '<stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#14b8a6"/>'));
-    return shapes(s, '<rect width="32" height="32" rx="8" fill="url(#wf-logo-grad)"/><path d="M7 10l4.5 12L16 13l4.5 9L25 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+    s.append(shapes(g, '<stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#0d9488"/>'));
+    return shapes(s, '<rect x="1" y="1" width="30" height="30" rx="7.5" fill="url(#wf-logo-grad)"/><path d="M6.5 13 11 24.5l5-9 5 9 4.5-11.5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="7.25" r="2.5" fill="#fcd34d"/>');
   }
 
   const domReady = () =>

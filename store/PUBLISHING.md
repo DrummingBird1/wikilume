@@ -44,5 +44,18 @@ for Chrome. Data collection: none (the package declares it).
 Upload `dist/wikilume-<version>-edge.zip`. Description from `descriptions/<code>.txt`, logo `edge-logo-300x300.png`, promo tile 440×280 of that language (`promo/<code>/`),
 large tile 1400×560, screenshots 1280×800. Single purpose, permission reasons and privacy answers as for Chrome.
 
+## Store form fields (the same addresses in every store and language)
+The descriptions in `descriptions/<code>.txt` carry the same links in their Links section; `test/descriptions.test.js` checks that every
+language has its file, every link, the section order and no Markdown.
+
+| Field | Chrome Web Store | Microsoft Edge (Partner Center) | Firefox (AMO) | Address |
+|---|---|---|---|---|
+| Website | Store listing → Official URL / Homepage URL | Store listings → Website | Homepage | https://solvaris-website.pages.dev/projects/wikilume/ |
+| Support | Store listing → Support URL | Store listings → Support contact info | Support site | https://github.com/DrummingBird1/wikilume/issues |
+| Privacy policy | Privacy practices → Privacy policy URL | Properties → Privacy policy URL | Privacy policy (paste the page text, or link it in the description) | https://drummingbird1.github.io/wikilume/privacy.html |
+
+The description files are plain text with emoji headings and `•` bullets, so they paste unchanged into all three stores (AMO keeps the line
+breaks and makes the addresses links). Limits: Edge 10,000 characters, Chrome 16,000; every file stays under 10,000.
+
 ## Every later release
 Bump `manifest.json` and `package.json` together, `npm run verify && npm run e2e && npm run pack`, upload the new zip, add notes. Keep the privacy policy, permissions text, screenshots and **all eight listings** in step with the code (`check-store` guards the permission list and that every listing exists and matches `_locales`).

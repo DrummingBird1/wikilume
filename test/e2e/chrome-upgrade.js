@@ -66,13 +66,22 @@ const PAGE = `http://127.0.0.1:${MOCK_PORT}/wiki/Ada_Example`;
     expect('the what\'s-new page names the version, in the reader\'s language, with what is new and fixed', /2\.0\.0/.test(wn.title) && wn.dir === 'rtl' && wn.added >= 5 && wn.fixed >= 2, wn);
     expect('the what\'s-new page links the Solvaris page and the three donation pages', FOUR.every((u) => wn.links.includes(u)), wn.links);
     page.close();
-    await browser.ext(`(setTimeout(() => location.reload(), 50), true)`);
-    await new Promise((r) => setTimeout(r, 900));
+    // a reload of the popup counts as done only once the new page has loaded (a fixed wait read the old page under load)
+    const popupReloaded = async () => {
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        const fresh = await browser.ext(`!window.__beforeReload && document.readyState === 'complete'`).catch(() => false);
+        if (fresh) return new Promise((r) => setTimeout(r, 400)); // the popup draws after it reads storage
+      }
+      throw new Error('the popup did not reload');
+    };
+    await browser.ext(`(window.__beforeReload = true, setTimeout(() => location.reload(), 50), true)`);
+    await popupReloaded();
     const summary = await browser.ext(`({ shown: !document.getElementById('wn').hidden, lines: document.querySelectorAll('#wnLines li').length, more: document.getElementById('wnMore').getAttribute('href'), links: ${links} })`);
     expect('the popup shows a summary of 3 to 5 lines with a link to the page', summary.shown && summary.lines >= 3 && summary.lines <= 5 && /whatsnew\.html$/.test(summary.more), summary);
     expect('the popup links the Solvaris page and the three donation pages', FOUR.every((u) => summary.links.includes(u)), summary.links);
-    const closed = await browser.ext(`(async () => { document.getElementById('wnClose').click(); await new Promise((r) => setTimeout(r, 300)); setTimeout(() => location.reload(), 50); return (await chrome.storage.local.get('whatsNew')).whatsNew.open === false; })()`);
-    await new Promise((r) => setTimeout(r, 900));
+    const closed = await browser.ext(`(async () => { document.getElementById('wnClose').click(); await new Promise((r) => setTimeout(r, 300)); window.__beforeReload = true; setTimeout(() => location.reload(), 50); return (await chrome.storage.local.get('whatsNew')).whatsNew.open === false; })()`);
+    await popupReloaded();
     const after2 = await browser.ext(`({ shown: !document.getElementById('wn').hidden, link: !!document.getElementById('wnLink') && !document.getElementById('wnLink').hidden && document.getElementById('wnLink').textContent.length > 0 })`);
     expect('a closed summary stays closed, and a permanent "What\'s new" link remains', closed && !after2.shown && after2.link, after2);
 

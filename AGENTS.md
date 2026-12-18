@@ -111,7 +111,7 @@ WikiLume is **published** in the Chrome Web Store (first release 2026-11-10) and
   Russian and Japanese: `store/descriptions/<code>.txt` (the paste-ready detailed description) and `store/listing.<code>.md` (notes, short description) (`en`, `he`, `es`, `fr`, `de`, `pt-BR`, `ru`, `ja`) and the localized name/short description in
   `_locales/<code>/messages.json` (`pt_BR` there). Whenever the extension changes significantly (new or removed feature, permission, network
   domain, data handling, or a big UI change), update **all eight** in the same PR; `npm run check-store` checks that they exist, fit the limits
-  and still list the current permission. Keep the same structure in every language (short description, "what you get", "private by design", "how it works").
+  and still list the current permission. Keep the same structure in every language: one opening line, emoji headings with `•` bullets (reading, looks, library, tools), privacy, "new in <version>", how it works, and a links block (extension page, Solvaris site, privacy policy, support, Ko-fi, Buy Me a Coffee, Patreon). No Markdown; `test/descriptions.test.js` checks it (rule R-AI-39).
 - Definition of done: `npm run verify` passes, `npm run e2e` passes for UI changes (or say why it was not run), docs updated
   (`README.md` (English) and `README.he.md` (Hebrew) for user-facing changes, `docs/` for design changes), and the report states what was **not** tested.
 

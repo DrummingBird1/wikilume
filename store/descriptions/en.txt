@@ -1,38 +1,61 @@
-WikiLume turns Wikipedia into a calm, modern reading experience. Everything is free: no account, no subscription, no ads, no tracking.
+WikiLume turns Wikipedia into a calm, modern page for anyone who reads it a lot. Free: no account, no subscription, no ads, no tracking.
 
-WHAT YOU GET
-• A clean layout: large title, short description, reading time, last-edited date, and contents that follow you as you read
+📖 A CLEAN PAGE TO READ
+• Large title, short description, reading time, last-edited date, and contents that follow you as you read
 • The infobox in a side column, so the text stays readable
+• Wide tables open in the full window; where the table allows it, the header row and the first column stay in view
+• A wide cover photo, an image viewer with captions, and a clean page when you print or save as PDF
+• Hover previews for links, and notes that stay open when you click them
+
+🎨 MAKE IT YOURS
 • Six looks: automatic, light, sepia, dark, black, and “as on Wikipedia”. Headings, tables, templates and formulas are adapted to each
 • Your font, text size, line spacing and reading width, plus a focus mode that hides both side columns
-• Wide tables open in the full window; where the table allows it, the header row and the first column stay in view
-• Continue reading: come back to the paragraph where you stopped (stored only on your device; you can switch it off)
-• A library page for bookmarks, read-later and history: put bookmarks in collections of your own, order the read-later queue, mark articles as read, search, sort, save everything in one backup file (highlights, notes and reading stats included), or export a Markdown list
-• Highlights and notes: select text in an article to highlight it in four colours or add a note. They are found again on the same words after the article is edited. See them in a list for each article or in the library’s Highlights tab with search, and export them as Markdown. Stored only on your device; you can switch highlighting off
-• Cite this article in APA, MLA, Chicago, Harvard or BibTeX, pointing to the exact revision you are reading, with the access date, copied in one click
-• Reading stats: time read (counted only while an article is in front and in use), articles per week, streaks, a yearly summary and an optional daily goal. Stored only on your device; you can switch them off and clear them
+• Interface in English, Hebrew, Spanish, French, German, Portuguese (Brazil), Russian and Japanese, with full right-to-left support
+• Keyboard shortcuts (press ? in an article), and Alt+Shift+W to switch between the reader and Wikipedia’s own view
+
+📚 KEEP WHAT YOU READ
+• Continue reading: come back to the paragraph where you stopped (you can switch it off)
+• A library page for bookmarks, read-later and history: collections of your own, a read-later queue in your order, “read” marks, search, sorting, and export as a Markdown list
+• Highlights and notes: select text to highlight it in four colours or add a note. They are found again on the same words after the article is edited. A list for each article, a Highlights tab in the library with search, and export as Markdown
+• One backup file for everything: bookmarks, history, highlights, notes and reading stats
+• Reading stats: time read (counted only while an article is in front and in use), articles per week, streaks, a yearly summary and an optional daily goal. You can switch them off and clear them
+
+🧭 TOOLS FOR THE ARTICLE
+• Cite this article in APA, MLA, Chicago, Harvard or BibTeX, pointing to the exact revision you read, with the access date, copied in one click
 • Key points: sentences taken word for word from the article, each with a link to where it says so. No AI involved
-• Optional summary by your browser’s built-in AI, written on your own device. It needs a recent desktop Chrome and asks before the one-time model download (several GB). It is meant for articles in English, Spanish, Japanese, German and French; other languages depend on what the browser’s AI supports
 • Timeline: dated events picked out of the article, plus dates such as birth, death and founding from Wikidata
-• Hover previews for links, and notes that stay open when you click them
 • Search with suggestions (press /), with results from several Wikipedias side by side
 • Read-aloud with pause, paragraph skipping, speed and voice, using only voices installed on your device
-• A wide cover photo, an image viewer with captions, and a clean page when you print or save as PDF
-• Keyboard shortcuts (press ? in an article), and Alt+Shift+W to switch between the reader and Wikipedia’s own view
-• Interface in English, Hebrew, Spanish, French, German, Portuguese (Brazil), Russian and Japanese, with full right-to-left support
-• After every update, a page shows what is new, and the toolbar popup shows a short summary you can close
+• Optional summary by your browser’s built-in AI, written on your own device. It needs a recent desktop Chrome and asks before the one-time model download (several GB). It is meant for articles in English, Spanish, Japanese, German and French; other languages depend on what the browser’s AI supports
 
-PRIVATE BY DESIGN
+🔒 PRIVACY
 • No account, no analytics, no ads, no remote code
 • The only network traffic is to Wikimedia’s own servers (Wikipedia, Wikidata and their images)
-• Your bookmarks and collections, reading history, highlights and notes, reading stats and backup stay with you. Settings may sync between your own browsers through your browser account
+• Bookmarks, collections, history, highlights, notes, reading stats and backups stay on your device. Settings may sync between your own browsers through your browser account
 • The only permission requested is "storage"
 
-HOW IT WORKS
+✨ NEW IN 2.0.0
+• Highlights and notes, found again after the article is edited
+• Collections, a read-later queue and “read” marks, in a new library page
+• Cite this article, and reading stats with an optional daily goal
+• Six looks, a read-aloud player, key points and wide tables in the full window
+• Interface in 8 languages, and a page that shows what is new after each update
+
+⚙️ HOW IT WORKS
 WikiLume keeps Wikipedia’s own article content (so templates, tables and formulas keep working) and replaces the page around it. Turn it off at any time from the toolbar popup, or press “Original view” to see the normal page.
 
 Built with the help of AI and reviewed by the developer.
 
 Wikipedia articles are available under CC BY-SA 4.0, and every page keeps a link to the source article and its history.
 
-WikiLume is an independent project. It is not affiliated with or endorsed by the Wikimedia Foundation. Wikipedia is a trademark of the Wikimedia Foundation.
+WikiLume is an independent project by Solvaris. It is not affiliated with or endorsed by the Wikimedia Foundation. Wikipedia is a trademark of the Wikimedia Foundation.
+
+🔗 LINKS
+• WikiLume page: https://solvaris-website.pages.dev/projects/wikilume/
+• Solvaris: https://solvaris-website.pages.dev/
+• Privacy policy: https://drummingbird1.github.io/wikilume/privacy.html
+• Support and bug reports: https://github.com/DrummingBird1/wikilume/issues
+• Support the work (optional):
+  Ko-fi: https://ko-fi.com/solvaris1
+  Buy Me a Coffee: https://buymeacoffee.com/solvaris
+  Patreon: https://www.patreon.com/c/Solvaris

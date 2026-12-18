@@ -34,11 +34,13 @@
 - Single-key shortcuts can be switched off.
 
 ### Changed
+- A new icon: the W, bolder and rounder, with a point of light above it. The header logo, the store pictures and the site use it too.
 - The article's description, dates and links are read from the page itself, so opening an article normally sends no extra data request.
 - Read-aloud uses only voices installed on the device; voices that send the text to a server are left out.
 - Data requests to Wikimedia carry no cookies.
 - Requests to Wikimedia name the extension, as Wikimedia asks, and wait when its servers ask for it.
 - Three packages: Chrome, Edge and Firefox.
+- The store descriptions in all eight languages follow one layout, with links to the WikiLume page, the Solvaris site, the privacy policy, support and the donation pages.
 
 Bookmarks, history and settings from 1.x are kept. The interface strings added in this version were machine-translated from English for the seven other languages.
 
