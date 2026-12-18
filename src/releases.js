@@ -19,7 +19,7 @@
   const CHANGELOG_URL = 'https://github.com/DrummingBird1/wikilume/blob/main/CHANGELOG.md';
   const SITE_URL = 'https://solvaris-website.pages.dev/';
   const DONATE = [
-    ['Ko-fi', 'https://ko-fi.com/idanlights'],
+    ['Ko-fi', 'https://ko-fi.com/solvaris1'],
     ['Buy Me a Coffee', 'https://buymeacoffee.com/solvaris'],
     ['Patreon', 'https://www.patreon.com/c/Solvaris'],
   ];

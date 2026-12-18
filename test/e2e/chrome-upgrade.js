@@ -58,7 +58,7 @@ const PAGE = `http://127.0.0.1:${MOCK_PORT}/wiki/Ada_Example`;
     // a new install. A same-version reload opening nothing is checked in test/releases.test.js.)
     expect('the update is remembered for the popup', whatsNew && whatsNew.open === true && whatsNew.from === '1.1.1' && whatsNew.version === after.version, whatsNew);
     const links = `[...document.querySelectorAll('a[href]')].map((a) => a.href)`;
-    const FOUR = ['https://solvaris-website.pages.dev/he/projects/wikilume/', 'https://ko-fi.com/idanlights', 'https://buymeacoffee.com/solvaris', 'https://www.patreon.com/c/Solvaris'];
+    const FOUR = ['https://solvaris-website.pages.dev/he/projects/wikilume/', 'https://ko-fi.com/solvaris1', 'https://buymeacoffee.com/solvaris', 'https://www.patreon.com/c/Solvaris'];
     if (!wnUrl) throw new Error('the what\'s-new page did not open');;
     const page = await browser.newTab(wnUrl);
     await page.until(`document.querySelectorAll('#added li').length`);
