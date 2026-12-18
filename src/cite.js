@@ -22,7 +22,9 @@
     return 'https://' + info.host + '/wiki/' + encodeURIComponent(title);
   }
 
-  const bib = (s) => String(s).replace(/[\\{}]/g, (c) => '\\' + c).replace(/[%&$#_]/g, (c) => '\\' + c);
+  // BibTeX field text inside "…": braces, backslash and the special characters escaped, the quote mark and ~ ^ in braces
+  const bib = (s) => String(s).replace(/[\\{}]/g, (c) => '\\' + c).replace(/[%&$#_]/g, (c) => '\\' + c)
+    .replace(/"/g, '{"}').replace(/~/g, '{\\textasciitilde}').replace(/\^/g, '{\\textasciicircum}');
 
   /**
    * info: { title, host, revid?, edited? (time stamp of the revision), accessed (Date) }. Returns the citation as plain text.

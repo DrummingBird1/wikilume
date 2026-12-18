@@ -64,3 +64,6 @@ Thumbs.db
 
 # build output
 dist/
+
+# older packages and store pictures, one folder per version (not in git)
+archive/

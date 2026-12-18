@@ -18,7 +18,7 @@
   const mem = new Map();
   const lsOrNull = () => { try { return global.localStorage || null; } catch (e) { return null; } };
   const listeners = new Set();
-  const emit = () => listeners.forEach((fn) => { try { fn(); } catch (e) { /* one broken listener must not break the others */ } });
+  const emit = (keys) => listeners.forEach((fn) => { try { fn(keys); } catch (e) { /* one broken listener must not break the others */ } });
 
   const store = hasChrome
     ? {
@@ -45,12 +45,12 @@
         async set(obj) {
           const ls = lsOrNull();
           for (const k in obj) ls ? ls.setItem(LS_PREFIX + k, JSON.stringify(obj[k])) : mem.set(k, obj[k]);
-          emit();
+          emit(Object.keys(obj));
         },
         async remove(keys) {
           const ls = lsOrNull();
           [].concat(keys).forEach((k) => (ls ? ls.removeItem(LS_PREFIX + k) : mem.delete(k)));
-          emit();
+          emit([].concat(keys));
         },
       };
 
@@ -58,7 +58,8 @@
     listeners.add(fn);
     if (hasChrome && listeners.size === 1) {
       chrome.storage.onChanged.addListener((changes, area) => {
-        if (area === 'local' && Object.keys(changes).some((k) => k.startsWith(PREFIX))) emit();
+        const keys = Object.keys(changes).filter((k) => k.startsWith(PREFIX));
+        if (area === 'local' && keys.length) emit(keys);
       });
     }
     return () => listeners.delete(fn);
@@ -138,10 +139,11 @@
     const A = global.WF.anchor;
     const text = blocks[i].text;
     const a = A.describe(blocks, i, 0);
+    const stop = Math.min(end, start + MAX_QUOTE); // a long selection is cut; the text after it is what follows the cut
     return {
-      quote: text.slice(start, Math.min(end, start + MAX_QUOTE)),
+      quote: text.slice(start, stop),
       prefix: text.slice(Math.max(0, start - CONTEXT), start),
-      suffix: text.slice(end, end + CONTEXT),
+      suffix: text.slice(stop, stop + CONTEXT),
       anchor: a ? { s: a.s, n: a.n, h: a.h } : null,
     };
   }
@@ -210,5 +212,5 @@
   const matches = (e, q) => !q || (e.title + ' ' + e.quote + ' ' + e.note).toLowerCase().includes(q.toLowerCase());
 
   global.WF = global.WF || {};
-  global.WF.notes = { COLORS, MAX_NOTE, toEntry, findQuote, locate, describe, toMarkdown, idOf, list, listFor, save, remove, merge, clear, matches, onChange };
+  global.WF.notes = { PREFIX, normKey, COLORS, MAX_NOTE, toEntry, findQuote, locate, describe, toMarkdown, idOf, list, listFor, save, remove, merge, clear, matches, onChange };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

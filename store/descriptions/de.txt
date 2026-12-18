@@ -7,7 +7,10 @@ WAS DU BEKOMMST
 • Deine Schriftart, Textgröße, Zeilenabstand und Lesebreite, dazu ein Fokusmodus, der beide Seitenspalten ausblendet
 • Breite Tabellen öffnen sich im ganzen Fenster; wo es die Tabelle zulässt, bleiben Kopfzeile und erste Spalte sichtbar
 • Weiterlesen: zurück zu dem Absatz, an dem du aufgehört hast (nur auf deinem Gerät gespeichert, abschaltbar)
-• Eine Bibliothek für Lesezeichen, „Später lesen“ und Verlauf: suchen, sortieren, alles in einer Sicherungsdatei speichern oder als Markdown-Liste exportieren
+• Eine Bibliothek für Lesezeichen, „Später lesen“ und Verlauf: Lesezeichen in eigenen Sammlungen ordnen, die Reihenfolge der „Später lesen“-Liste festlegen, Artikel als gelesen markieren, suchen, sortieren, alles in einer Sicherungsdatei speichern (samt Markierungen, Notizen und Lesestatistik) oder als Markdown-Liste exportieren
+• Markierungen und Notizen: Text im Artikel auswählen und in vier Farben markieren oder eine Notiz hinzufügen. Sie werden auch nach einer Bearbeitung des Artikels an denselben Wörtern wiedergefunden. Eine Liste zu jedem Artikel und ein Tab „Markierungen“ in der Bibliothek, mit Suche und Export als Markdown. Nur auf deinem Gerät gespeichert; das Markieren ist abschaltbar
+• Artikel zitieren nach APA, MLA, Chicago, Harvard oder BibTeX, mit Verweis auf genau die Version, die du liest, und dem Abrufdatum, mit einem Klick kopiert
+• Lesestatistik: Lesezeit (gezählt nur, solange ein Artikel im Vordergrund ist und du ihn nutzt), Artikel pro Woche, Serien, ein Jahresrückblick und ein optionales Tagesziel. Nur auf deinem Gerät gespeichert; abschaltbar und löschbar
 • Kernpunkte: Sätze, die Wort für Wort aus dem Artikel stammen, jeweils mit Link zur Stelle im Text. Ohne KI
 • Optionale Zusammenfassung durch die im Browser eingebaute KI, geschrieben auf deinem eigenen Gerät. Sie braucht ein aktuelles Chrome auf dem Computer und fragt vor dem einmaligen Download des Modells (mehrere GB). Sie ist für Artikel auf Englisch, Spanisch, Japanisch, Deutsch und Französisch gedacht; andere Sprachen hängen davon ab, was die KI des Browsers unterstützt
 • Zeitleiste: datierte Ereignisse aus dem Artikel, dazu Daten wie Geburt, Tod und Gründung aus Wikidata
@@ -17,11 +20,12 @@ WAS DU BEKOMMST
 • Ein breites Titelbild, eine Bildansicht mit Bildunterschriften und eine saubere Seite beim Drucken oder Speichern als PDF
 • Tastenkürzel (Taste ? im Artikel) und Alt+Shift+W zum Wechsel zwischen WikiLume und der eigenen Ansicht von Wikipedia
 • Oberfläche auf Deutsch, Englisch, Hebräisch, Spanisch, Französisch, Portugiesisch (Brasilien), Russisch und Japanisch, mit voller Unterstützung für Schrift von rechts nach links
+• Nach jedem Update öffnet sich eine Seite mit den Neuigkeiten, und das Fenster der Symbolleiste zeigt eine kurze Zusammenfassung, die du schließen kannst
 
 VON GRUND AUF PRIVAT
 • Kein Konto, keine Analyse, keine Werbung, kein nachgeladener Code
 • Netzwerkverkehr geht nur an die Server von Wikimedia (Wikipedia, Wikidata und deren Bilder)
-• Lesezeichen, Leseverlauf und Sicherung bleiben bei dir. Einstellungen können über dein Browserkonto zwischen deinen eigenen Browsern synchronisiert werden
+• Lesezeichen und Sammlungen, Leseverlauf, Markierungen und Notizen, Lesestatistik und Sicherung bleiben bei dir. Einstellungen können über dein Browserkonto zwischen deinen eigenen Browsern synchronisiert werden
 • Die einzige angeforderte Berechtigung ist „storage“
 
 SO FUNKTIONIERT ES

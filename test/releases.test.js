@@ -20,6 +20,7 @@ test('a reload in development (same version) and browser updates open nothing', 
   assert.equal(R.onInstalled({ reason: 'chrome_update', previousVersion: '1.0.0' }, '2.0.0'), null);
   assert.equal(R.onInstalled({ reason: 'update' }, '2.0.0'), null);
   assert.equal(R.onInstalled(null, '2.0.0'), null);
+  assert.equal(R.onInstalled({ reason: 'update', previousVersion: '2.1.0' }, '2.0.0'), null); // a downgrade
 });
 
 test('versions compare by number, not as text', () => {

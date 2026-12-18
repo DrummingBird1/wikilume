@@ -7,7 +7,10 @@ QUÉ OFRECE
 • Tu fuente, tamaño de texto, interlineado y ancho de lectura, y un modo de concentración que oculta las dos columnas laterales
 • Las tablas anchas se abren a ventana completa, y, si la tabla lo permite, la fila de encabezado y la primera columna quedan a la vista
 • Seguir leyendo: vuelve al párrafo donde lo dejaste (se guarda solo en tu dispositivo; puedes desactivarlo)
-• Una página de biblioteca con marcadores, «Leer después» e historial: busca, ordena, guarda todo en un único archivo de copia de seguridad o exporta una lista en Markdown
+• Una página de biblioteca con marcadores, «Leer después» e historial: organiza tus marcadores en colecciones propias, ordena la cola de «Leer después», marca artículos como leídos, busca, guarda todo en un único archivo de copia de seguridad (con resaltados, notas y estadísticas de lectura) o exporta una lista en Markdown
+• Resaltados y notas: selecciona texto en un artículo para resaltarlo en cuatro colores o añadir una nota. Se vuelven a encontrar sobre las mismas palabras aunque se edite el artículo. Una lista en cada artículo y una pestaña Resaltados en la biblioteca, con búsqueda y exportación en Markdown. Se guardan solo en tu dispositivo; puedes desactivar el resaltado
+• Cita este artículo en APA, MLA, Chicago, Harvard o BibTeX, con la revisión exacta que estás leyendo y la fecha de acceso, copiada con un clic
+• Estadísticas de lectura: tiempo leído (contado solo mientras un artículo está en primer plano y lo estás usando), artículos por semana, rachas, un resumen anual y un objetivo diario opcional. Se guardan solo en tu dispositivo; puedes desactivarlas y borrarlas
 • Puntos clave: frases tomadas palabra por palabra del artículo, cada una con un enlace al lugar donde aparece. Sin IA
 • Resumen opcional con la IA integrada del navegador, escrito en tu propio dispositivo. Necesita un Chrome de escritorio reciente y pregunta antes de la descarga única del modelo (varios GB). Está pensado para artículos en inglés, español, japonés, alemán y francés; los demás idiomas dependen de lo que admita la IA del navegador
 • Cronología: hechos con fecha extraídos del artículo, además de fechas como nacimiento, muerte y fundación de Wikidata
@@ -17,11 +20,12 @@ QUÉ OFRECE
 • Una foto de portada ancha, un visor de imágenes con pies de foto y una página limpia al imprimir o guardar en PDF
 • Atajos de teclado (pulsa ? en un artículo) y Alt+Shift+W para alternar entre el lector y la vista propia de Wikipedia
 • Interfaz en español, inglés, hebreo, francés, alemán, portugués (Brasil), ruso y japonés, con soporte completo de derecha a izquierda
+• Tras cada actualización se abre una página con las novedades, y la ventana de la barra de herramientas muestra un breve resumen que puedes cerrar
 
 PRIVADA POR DISEÑO
 • Sin cuenta, sin analíticas, sin anuncios y sin código remoto
 • El único tráfico de red va a los servidores de Wikimedia (Wikipedia, Wikidata y sus imágenes)
-• Tus marcadores, tu historial de lectura y tu copia de seguridad se quedan contigo. Los ajustes pueden sincronizarse entre tus propios navegadores a través de tu cuenta del navegador
+• Tus marcadores y colecciones, tu historial de lectura, tus resaltados y notas, tus estadísticas de lectura y tu copia de seguridad se quedan contigo. Los ajustes pueden sincronizarse entre tus propios navegadores a través de tu cuenta del navegador
 • El único permiso que se solicita es «storage»
 
 CÓMO FUNCIONA

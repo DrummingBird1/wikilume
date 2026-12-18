@@ -1555,7 +1555,7 @@
     const article = ui.root.querySelector('.wf-article .mw-parser-output');
     if (!article || !WF.highlights || !pageBm) return;
     ui.hl = WF.highlights.init({
-      root: ui.root, article, h, icon, t, dir: uiDir(), page: pageBm, makePanel, setPanel, jumpTo, toast, chip: ui.hlChip,
+      root: ui.root, article, h, icon, t, dir: uiDir(), page: pageBm, makePanel, setPanel, jumpTo, toast, trapFocus, chip: ui.hlChip,
       enabled: () => settings.highlights !== false,
     });
   }
@@ -1572,7 +1572,10 @@
     let counted = false;
     const used = () => (lastUse = Date.now());
     for (const ev of ['scroll', 'keydown', 'pointermove', 'pointerdown', 'wheel', 'touchstart']) window.addEventListener(ev, used, { passive: true });
-    const reading = () => settings.stats !== false && document.visibilityState === 'visible' && (Date.now() - lastUse < IDLE || (window.speechSynthesis && speechSynthesis.speaking));
+    // a window counts only while it has the focus (two windows side by side do not count twice), or while it reads aloud
+    const speaking = () => !!(window.speechSynthesis && speechSynthesis.speaking);
+    const reading = () => settings.stats !== false && document.visibilityState === 'visible'
+      && ((document.hasFocus() && Date.now() - lastUse < IDLE) || speaking());
     const flush = () => {
       if (!pendingMs || settings.stats === false) return;
       const article = pageMs >= 30000 && !counted ? pageBm.host + '|' + pageBm.key : '';
@@ -1905,7 +1908,7 @@
   function trapFocus(el, when) {
     el.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab' || (when && !when())) return;
-      const all = Array.from(el.querySelectorAll('a[href], button, input, select, [tabindex="0"]')).filter((x) => !x.hidden && !x.disabled && x.getClientRects().length);
+      const all = Array.from(el.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')).filter((x) => !x.hidden && !x.disabled && x.getClientRects().length);
       if (!all.length) return;
       const edge = e.shiftKey ? all[0] : all[all.length - 1];
       if (document.activeElement !== edge && el.contains(document.activeElement) && document.activeElement !== el) return;
@@ -2167,7 +2170,8 @@
         complete: true,
         description: page.description || '',
         modified: (page.revisions && page.revisions[0] && page.revisions[0].timestamp) || '',
-        revid: (page.revisions && page.revisions[0] && String(page.revisions[0].revid || '')) || facts.revid || '',
+        // the page's own "Permanent link" names the revision on screen; the API may already know a newer one
+        revid: facts.revid || (page.revisions && page.revisions[0] && String(page.revisions[0].revid || '')) || '',
         qid: (page.pageprops && page.pageprops.wikibase_item) || '',
         thumb: th.source || '',
         image: WIKI.leadImage(th.source, th.width, th.height),

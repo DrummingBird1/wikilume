@@ -12,11 +12,16 @@ version is in `CHANGELOG.md`.
 - [ ] The upgrade from 1.1.1 was checked in Chromium and Edge with a filled profile; from 1.1.0 in Firefox it was not.
 - [ ] Publish the site together with the release: the privacy policy changed (reading place, backup, `Api-User-Agent`).
 - [ ] Paste the eight descriptions and upload the new screenshots in each store.
+- [ ] By hand: highlights on real articles with many templates, in RTL, and with a screen reader; the what's-new page after a real
+  store update (the automated check installs the new files over 1.1.1 through the browser's DevTools pipe).
+- [ ] The interface text added in 2.0.0 is machine-translated in seven languages.
 
 ## Open
 - [ ] `test/e2e/chrome-return.js` can fail now and then on a very busy machine (it waits for real scrolling). Rerun it alone before looking
   for a cause in the code.
 - [ ] CI runs only `npm run verify`; the browser checks are run by hand.
+- [ ] Ideas from the 2.0 plan that were not built: a dyslexia-friendly font, a reading ruler, the sentence being read highlighted
+  during read-aloud, the same article in another language side by side.
 - [ ] `src/content.js` is still large. Storage, colours, requests, tables and text logic are in their own files; panels, player and lightbox
   could follow.
 - [ ] Trademark registry search for "WikiLume" (USPTO, EUIPO, Israel Patent Office); see `store/NAME-CHECK.md`.
@@ -39,7 +44,6 @@ version is in `CHANGELOG.md`.
 - Bookmarks and history do not sync between devices (`storage.sync` quotas are too small); the backup file moves them.
 
 ## Ideas
-- Highlights and notes on the same anchors as the reading place (left out of 2.0.0).
 - A Hebrew summary through on-device translation (left out of 2.0.0: the quality was not checked).
 - A link to Wikipedia's own notices for logged-in readers.
 - "Ask about this article" via Chrome's Prompt API.

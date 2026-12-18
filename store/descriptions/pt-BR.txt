@@ -7,7 +7,10 @@ O QUE VOCÊ RECEBE
 • Sua fonte, tamanho do texto, espaçamento entre linhas e largura de leitura, além de um modo de foco que esconde as duas colunas laterais
 • Tabelas largas abrem na janela inteira, e, quando a tabela permite, a linha de cabeçalho e a primeira coluna continuam visíveis
 • Continuar lendo: volte ao parágrafo em que você parou (salvo só no seu dispositivo; dá para desativar)
-• Uma página de biblioteca para favoritos, ler depois e histórico: pesquise, ordene, salve tudo em um único arquivo de backup ou exporte uma lista em Markdown
+• Uma página de biblioteca para favoritos, ler depois e histórico: coloque favoritos em coleções suas, defina a ordem da fila de “Ler depois”, marque artigos como lidos, pesquise, ordene, salve tudo em um único arquivo de backup (com destaques, notas e estatísticas de leitura) ou exporte uma lista em Markdown
+• Destaques e notas: selecione um trecho de um artigo para destacá-lo em quatro cores ou adicionar uma nota. Eles são reencontrados nas mesmas palavras mesmo depois que o artigo é editado. Uma lista em cada artigo e uma aba Destaques na biblioteca, com busca e exportação em Markdown. Salvos só no seu dispositivo; dá para desativar os destaques
+• Citar este artigo em APA, MLA, Chicago, Harvard ou BibTeX, apontando para a revisão exata que você está lendo, com a data de acesso, copiado com um clique
+• Estatísticas de leitura: tempo lido (contado só enquanto um artigo está em primeiro plano e você está usando), artigos por semana, sequências, um resumo anual e uma meta diária opcional. Salvas só no seu dispositivo; dá para desativar e limpar
 • Pontos principais: frases tiradas palavra por palavra do artigo, cada uma com um link para o trecho. Sem IA
 • Resumo opcional pela IA integrada ao navegador, escrito no seu próprio dispositivo. Precisa de um Chrome recente no computador e pergunta antes do download único do modelo (vários GB). É voltado para artigos em inglês, espanhol, japonês, alemão e francês; os outros idiomas, inclusive português, dependem do que a IA do navegador suporta
 • Linha do tempo: acontecimentos com data tirados do artigo, mais datas como nascimento, morte e fundação do Wikidata
@@ -17,11 +20,12 @@ O QUE VOCÊ RECEBE
 • Uma foto de capa larga, um visualizador de imagens com legendas e uma página limpa ao imprimir ou salvar em PDF
 • Atalhos de teclado (tecle ? em um artigo) e Alt+Shift+W para alternar entre o leitor e a visualização da própria Wikipédia
 • Interface em português (Brasil), inglês, hebraico, espanhol, francês, alemão, russo e japonês, com suporte completo da direita para a esquerda
+• Depois de cada atualização, abre uma página com as novidades, e a janela da barra de ferramentas mostra um resumo curto que você pode fechar
 
 PRIVADO POR PRINCÍPIO
 • Sem conta, sem análise de uso, sem anúncios e sem código remoto
 • O único tráfego de rede vai para os servidores da Wikimedia (Wikipédia, Wikidata e suas imagens)
-• Seus favoritos, histórico de leitura e backup ficam com você. As configurações podem ser sincronizadas entre os seus próprios navegadores pela sua conta do navegador
+• Seus favoritos e coleções, histórico de leitura, destaques e notas, estatísticas de leitura e backup ficam com você. As configurações podem ser sincronizadas entre os seus próprios navegadores pela sua conta do navegador
 • A única permissão solicitada é “storage”
 
 COMO FUNCIONA

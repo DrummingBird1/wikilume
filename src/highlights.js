@@ -6,6 +6,17 @@
   'use strict';
 
   const N = global.WF.notes;
+  // text that is not read as words: formulas (MathML and their hidden LaTeX), hidden sort keys, styles. It is left out of the quote and
+  // never wrapped, so a highlight across a formula keeps the formula intact.
+  const IGNORE = 'math, svg, .mwe-math-element, .sortkey, [hidden], [style*="display:none"], [style*="display: none"], style, script';
+  const ignored = (n) => !!n.parentElement && !!n.parentElement.closest(IGNORE);
+  /** The block's text as the highlights count it: its text nodes without the ignored ones. */
+  const textOf = (el) => {
+    let s = '';
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (!ignored(n)) s += n.data;
+    return s;
+  };
   const SKIP = '.navbox, .infobox, .hatnote, .metadata, .ambox, .toc, figure, .gallery, .reference, .mw-editsection, .wf-tw-bar, style, script';
 
   /**
@@ -23,7 +34,7 @@
       if (!blocks) {
         blocks = global.WF.anchor.collect(article)
           .filter((b) => b.el.tagName !== 'TABLE' && !b.el.closest(SKIP))
-          .map((b) => ({ el: b.el, s: b.s, text: b.el.textContent }));
+          .map((b) => ({ el: b.el, s: b.s, text: textOf(b.el) }));
       }
       return blocks;
     };
@@ -35,12 +46,19 @@
       }
       return -1;
     };
-    /** Characters of the block's text before (node, offset): what Range.toString() and textContent both count. */
+    /** Characters of the block's text (as textOf counts it) before the point (node, offset). */
     const offsetIn = (el, node, offset) => {
       const r = document.createRange();
       r.setStart(el, 0);
       r.setEnd(node, offset);
-      return r.toString().length;
+      let pos = 0;
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (n === node) return pos + (ignored(n) ? 0 : offset);
+        if (!r.intersectsNode(n)) break;
+        if (!ignored(n)) pos += n.data.length;
+      }
+      return pos;
     };
 
     /* ---- marks ---- */
@@ -52,10 +70,11 @@
       const parts = [];
       let pos = 0;
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (ignored(n)) continue;
         const len = n.data.length;
         const a = Math.max(at.start, pos);
         const b = Math.min(end, pos + len);
-        if (a < b && !n.parentElement.closest('style, script')) parts.push([n, a - pos, b - pos]);
+        if (a < b) parts.push([n, a - pos, b - pos]);
         pos += len;
         if (pos >= end) break;
       }
@@ -165,8 +184,9 @@
       if (i < 0) return null;
       const el = getBlocks()[i].el;
       const start = offsetIn(el, r.startContainer, r.startOffset);
-      const end = el.contains(r.endContainer) ? offsetIn(el, r.endContainer, r.endOffset) : el.textContent.length;
-      const text = el.textContent.slice(start, end);
+      const all = getBlocks()[i].text;
+      const end = el.contains(r.endContainer) ? offsetIn(el, r.endContainer, r.endOffset) : all.length;
+      const text = all.slice(start, end);
       if (!text.trim()) return null;
       // leave out the blanks at both ends
       const lead = text.length - text.trimStart().length;
@@ -174,25 +194,35 @@
       return { i, start: start + lead, end: end - trail, rect: r.getBoundingClientRect() };
     }
 
-    function showForSelection() {
+    let barFrom = null; // where focus goes back to when the toolbar closes with Escape
+    function showForSelection(byKeyboard) {
       if (!deps.enabled()) return hideBar();
+      if (target && target.entry && !bar.hidden) return; // the toolbar of a clicked mark stays
       const s = currentSelection();
       if (!s) return hideBar();
       target = { sel: s };
       buildBar();
       place(s.rect);
+      if (byKeyboard === true) {
+        barFrom = document.activeElement;
+        bar.querySelector('button').focus({ preventScroll: true });
+      }
     }
 
     let pending = 0;
-    const later = () => {
+    const later = (byKeyboard) => {
       clearTimeout(pending);
-      pending = setTimeout(showForSelection, 30);
+      pending = setTimeout(() => showForSelection(byKeyboard === true), 30);
     };
     document.addEventListener('mouseup', (e) => {
-      if (!bar.contains(e.target) && !(editor && editor.contains(e.target))) later();
+      if (bar.contains(e.target) || (editor && editor.contains(e.target))) return;
+      // a plain click on a mark opens its own toolbar (the click handler below); only a drag over it is a new selection
+      if (e.target.closest && e.target.closest('mark.wf-hl') && window.getSelection().isCollapsed) return;
+      later();
     });
     document.addEventListener('keyup', (e) => {
-      if (e.shiftKey || e.key === 'Shift') later();
+      if (e.key === 'Shift' && !bar.contains(e.target)) later(true); // a selection made with Shift+arrows: the toolbar takes the focus
+      else if (e.shiftKey && !bar.contains(e.target)) later();
     });
     document.addEventListener('selectionchange', () => {
       if (target && target.sel && window.getSelection().isCollapsed) hideBar();
@@ -214,6 +244,7 @@
       target = { entry };
       buildBar();
       place(m.getBoundingClientRect());
+      barFrom = null;
       bar.querySelector('button').focus({ preventScroll: true });
     });
     document.addEventListener('mousedown', (e) => {
@@ -222,7 +253,10 @@
     bar.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
+        const back = barFrom;
         hideBar();
+        if (back && back.isConnected && back !== document.body) back.focus({ preventScroll: true });
+        else if (!deps.chip.hidden) deps.chip.focus({ preventScroll: true });
       }
     });
 
@@ -232,21 +266,18 @@
       const e = await N.save(Object.assign({ host: page.host, key: page.key, title: page.title, color }, N.describe(getBlocks(), s.i, s.start, s.end)));
       window.getSelection().removeAllRanges();
       hideBar();
-      if (!e) return;
-      await refresh();
+      if (!e) return; // the marks are drawn again by the storage change (N.onChange)
       if (withNote) openEditor(entries.find((x) => x.id === e.id) || e);
     }
 
     async function change(e, patch) {
       hideBar();
       await N.save(Object.assign({}, e, patch));
-      await refresh();
     }
 
     async function removeEntry(e) {
       hideBar();
       await N.remove(e);
-      await refresh();
       deps.toast(t('highlightRemoved'));
     }
 
@@ -255,14 +286,18 @@
     let editor = null;
     let editorFrom = null;
     function openEditor(e) {
+      // focus returns to where the editor was opened from; a toolbar button disappears, so then to the highlights button
+      const from = document.activeElement;
+      editorFrom = from && bar.contains(from) ? deps.chip : from;
       hideBar();
       if (!editor) {
         editor = h('div', 'wf-note-pop');
         editor.setAttribute('role', 'dialog');
         editor.dir = deps.dir;
+        editor.setAttribute('aria-modal', 'true');
         root.append(editor);
+        deps.trapFocus(editor);
       }
-      editorFrom = document.activeElement;
       const label = h('label', null, h('b', null, t('note')));
       const quote = h('blockquote', null, e.quote.length > 220 ? e.quote.slice(0, 220) + '…' : e.quote);
       quote.dir = 'auto';
@@ -278,7 +313,7 @@
       cancel.type = 'button';
       const close = () => {
         editor.hidden = true;
-        if (editorFrom && editorFrom.isConnected) editorFrom.focus({ preventScroll: true });
+        if (editorFrom && editorFrom.isConnected && !editorFrom.hidden) editorFrom.focus({ preventScroll: true });
       };
       save.addEventListener('click', async () => {
         close();
@@ -358,7 +393,10 @@
       return true;
     }
 
-    N.onChange(() => refresh());
+    const mine = N.PREFIX + page.host + '|' + N.normKey(page.key) + '|';
+    N.onChange((keys) => {
+      if (!keys || keys.some((k) => k.startsWith(mine))) refresh();
+    });
     refresh();
     return { refresh, key, hide: hideBar };
   }

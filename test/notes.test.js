@@ -85,3 +85,11 @@ test('Markdown export groups by article and keeps the licence line', () => {
   assert.match(md, /line 1 {2}\nline 2/);
   assert.match(md, /CC BY-SA 4\.0/);
 });
+
+test('a long selection is cut, and the text after the cut is kept as its suffix', () => {
+  const N = globalThis.WF.notes;
+  const text = 'a'.repeat(700) + 'TAIL after the end';
+  const d = N.describe([{ s: 'x', text }], 0, 0, text.length);
+  assert.equal(d.quote.length, 600);
+  assert.equal(d.suffix, text.slice(600, 632));
+});

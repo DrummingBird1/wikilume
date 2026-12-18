@@ -32,10 +32,15 @@ The content scripts load in the order of `manifest.json`. Everything attaches to
 | `src/wide.js` | wide tables and formulas | yes |
 | `src/timeline.js`, `src/wikidata.js`, `src/keypoints.js`, `src/summary.js` | text in, data out | no |
 | `src/voices.js` | which voices may read aloud: on-device ones only | no |
+| `src/notes.js` | highlights and notes: storage, matching a saved quote in the text again, Markdown | no |
+| `src/highlights.js` | the selection toolbar, `<mark>` elements over Wikipedia's own text nodes, the note editor and panel | yes |
+| `src/cite.js` | citations in five styles from title, host, revision and dates | no |
+| `src/stats.js` | reading time per day, streaks, weeks, the year, the daily goal | no |
+| `src/releases.js` | release notes, when the what's-new page opens, the developer's and donation links | no |
 | `src/content.js` | the reader itself: puts the above together | yes |
-| `src/background.js` | the keyboard command and opening the library | no |
+| `src/background.js` | the keyboard command, opening the library, opening the what's-new page on install and update | no |
 
-`library/` is an extension page, `popup/` the toolbar popup; both use the storage modules above.
+`library/` and `whatsnew/` are extension pages, `popup/` the toolbar popup; they use the storage modules above.
 
 ## Layout
 `#wf-root` contains the sticky header, a CSS grid (`.wf-layout`: TOC, hero, article, aside, footer) and floating UI (back-to-top,
@@ -51,6 +56,10 @@ direction for placement and set `dir` on their content.
 | Read later | the same bookmark, with `lists: ['later']` | 1.x ignores the field |
 | Reading history | `chrome.storage.local`, one key per article `hist:<host>|<Title>` = `{title, ts, pct, anchor}` | newest 200 kept; setting `history` turns it off; entries are re-validated before anything links to them |
 | Reading place | `anchor` in the history entry: section id, number of the block, FNV hash of its first 48 characters, fraction | no article text is stored; after an edit the hash is looked for nearby, then the section, then the percentage |
+| Collections, read marks, queue | the same bookmark: other names in `lists`, `done` (time), `order` (place in the read-later queue) | 1.x ignores the fields |
+| Highlights and notes | `chrome.storage.local`, one key each `hl:<host>|<Title>|<id>` = `{quote ≤600, prefix ≤32, suffix ≤32, note ≤2000, color, anchor}` | the quote with a few characters around it is what finds it again; the anchor (as for the reading place) only says where to look first. Not stored when highlighting is off |
+| Reading stats | `chrome.storage.local`, one key per day `stat:YYYY-MM-DD` = `{ms, a: [host|Title…]}` | about 400 days kept; time counts only while the tab is visible and was used in the last 90 s (or reads aloud); setting `stats` turns it off |
+| Update note | `chrome.storage.local` `whatsNew` = `{version, from, open}` | written on update by the background script; the popup shows the summary while `open` |
 | Bypass flag | `sessionStorage` | per tab, per wiki origin |
 
 Outside the extension (mock page tests) `i18n.js` and `bookmarks.js` fall back to `localStorage` or memory.
@@ -62,6 +71,10 @@ Outside the extension (mock page tests) `i18n.js` and `bookmarks.js` fall back t
 - Wikidata, when the timeline opens: `wbgetentities` with `origin=*` for the article's item id. Only the id is sent. Failures leave the
   text timeline as it is.
 - Other wikis (multi-language search): action API with `origin=*` (anonymous CORS).
+- Citing: the revision id is read from the page's "Permanent link"; only if it is missing, one action API query (`prop=revisions`,
+  same wiki) when the cite panel opens.
+- The what's-new page, the popup and the library link to the developer's website and three donation pages. They are plain links
+  without parameters, opened only by a click; nothing is fetched from them.
 - Every request goes through `src/api.js`, which refuses other hosts, sends no cookies and sends `Api-User-Agent: WikiLume/<version> (<repository>)`, as
   Wikimedia's policy asks.
 
@@ -105,3 +118,16 @@ Outside the extension (mock page tests) `i18n.js` and `bookmarks.js` fall back t
 4. `npm run e2e:firefox` – the Firefox package in a real Firefox over WebDriver BiDi.
 5. `npm run canary` – by hand: live articles; contrast, overflow, layout shift, fragments, requests.
 6. By hand before a release: checklist in `docs/BACKLOG.md`.
+
+## Highlights
+A highlight is stored as the quoted text plus up to 32 characters before and after it, and the anchor of its paragraph. To draw it
+again, `notes.locate()` searches the paragraphs nearest the anchored one first, and within a paragraph takes the occurrence whose
+surroundings match best, so an edit elsewhere in the article does not move it. Words that are gone are listed as lost in the panel, never guessed. The
+marks are `<mark class="wf-hl">` elements around Wikipedia's own text nodes (split where needed); the text and the article DOM
+otherwise stay as they were. All marks are removed and drawn again when the stored highlights change.
+
+## What's new
+`chrome.runtime.onInstalled` decides through `WF.releases.onInstalled()`: an install opens `whatsnew/whatsnew.html?welcome=1`, an
+update from another version opens `whatsnew.html?from=<old>` and sets `whatsNew` for the popup; the same version (a development
+reload) opens nothing. Every release adds an entry to `RELEASES` in `src/releases.js` with string keys for the summary (3 to 5
+lines), what was added, changed and fixed; a patch without its own entry shows the notes of its minor version.

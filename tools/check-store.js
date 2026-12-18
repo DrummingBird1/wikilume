@@ -26,8 +26,6 @@ function expectSize(rel, w, h) {
 
 // images
 expectSize('icons/icon128.png', 128, 128);
-expectSize('store/promo-small-440x280.png', 440, 280);
-expectSize('store/promo-marquee-1400x560.png', 1400, 560);
 expectSize('store/edge-logo-300x300.png', 300, 300);
 const SHOTS = ['1-reader', '2-dark', '3-table', '4-key-points', '5-library'];
 const credits = fs.existsSync(path.join(root, 'store/screenshots/CREDITS.md')) ? fs.readFileSync(path.join(root, 'store/screenshots/CREDITS.md'), 'utf8') : '';
@@ -43,6 +41,9 @@ for (const [code, folder] of LISTING_LANGS) {
     fail(`_locales/${folder}/messages.json is missing or invalid`);
     continue;
   }
+  // R-AI-37: every listing language has its own full set of pictures (screenshots, small tile, marquee)
+  expectSize(`store/promo/${code}/promo-small-440x280.png`, 440, 280);
+  expectSize(`store/promo/${code}/promo-marquee-1400x560.png`, 1400, 560);
   for (const n of SHOTS) {
     expectSize(`store/screenshots/${code}/${n}.png`, 1280, 800);
     if (!credits.includes(`${code}/${n}.png`)) fail(`store/screenshots/CREDITS.md: no line for ${code}/${n}.png`);
@@ -77,6 +78,18 @@ if (manifest.default_locale !== 'en') fail('default_locale must be en');
 if (JSON.stringify(manifest.permissions) !== '["storage"]') fail('permissions changed: update store/listing.en.md justification and the privacy policy first');
 if (manifest.host_permissions && manifest.host_permissions.length) fail('host_permissions present: needs a written justification in store/listing.en.md');
 if (manifest.version !== JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version) fail('manifest and package versions differ');
+
+// every interface language in _locales is a listing language with its pictures
+for (const folder of fs.readdirSync(path.join(root, '_locales'))) {
+  if (!LISTING_LANGS.some(([, f]) => f === folder)) fail(`_locales/${folder} has no listing language and no pictures in check-store.js`);
+}
+
+// R-AI-38: dist/ holds only the current version; older packages belong in archive/<version>/
+if (fs.existsSync(path.join(root, 'dist'))) {
+  for (const f of fs.readdirSync(path.join(root, 'dist'))) {
+    if (!f.includes(`-${manifest.version}-`)) fail(`dist/${f} is not version ${manifest.version}: move it to archive/<version>/`);
+  }
+}
 
 // the package
 const zip = path.join(root, 'dist', `wikilume-${manifest.version}-chrome.zip`);

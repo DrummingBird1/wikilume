@@ -17,16 +17,17 @@ Productivity (alternative: Accessibility). Languages: English (default), Hebrew,
 Moved out so it can be pasted whole: [`descriptions/en.txt`](descriptions/en.txt) (plain text, nothing else in the file).
 
 ## Single purpose (dashboard → Privacy practices)
-Restyles Wikipedia article pages into a clean reading layout (table of contents, themes, previews, bookmarks, reading history) without changing the article text.
+Restyles Wikipedia article pages into a clean reading layout (table of contents, themes, previews, bookmarks and collections, reading history, highlights and notes, reading stats) without changing the article text.
 
 ## Permission justification
-- `storage`: saves your reading settings (theme, font, language), your bookmarks and read-later list, and your reading history with the place where you stopped, in the browser. Nothing is sent to us or to any third party.
-- Content script on `*://*.wikipedia.org/*`: this is the single purpose – it reads the Wikipedia article already on the page and re-lays it out. No other sites. Dates of the article's subject are read from `www.wikidata.org` with an anonymous cross-origin request (no host permission needed).
+- `storage`: saves your reading settings (theme, font, language), your bookmarks, collections and read-later list, your reading history with the place where you stopped, your highlights and notes, and your reading stats, in the browser. Nothing is sent to us or to any third party.
+- Content script on `*://*.wikipedia.org/*`: this is the single purpose – it reads the Wikipedia article already on the page and re-lays it out. No other sites. Dates of the article's subject are read from `www.wikidata.org` with an anonymous cross-origin request (no host permission needed). When you cite an article, its revision number may be read from the same Wikipedia site.
 - No remote code, no host permissions beyond that match pattern.
 
 ## Data usage disclosures (dashboard → Privacy practices)
 Collected data: none of the listed categories. Tick all three certifications (no selling, no use unrelated to the single purpose, no creditworthiness use).
 Note for the "Website content" category: the extension reads the page you are on locally to lay it out; it does not collect or transmit it.
+Highlights, notes and reading stats stay on the device (browser storage); they are never sent anywhere.
 
 ## Privacy policy URL
 Use the published `privacy.html` of the site (see `PUBLISHING.md`).
@@ -34,8 +35,8 @@ Use the published `privacy.html` of the site (see `PUBLISHING.md`).
 ## Images
 - Icon 128×128: `icons/icon128.png` (inside the zip)
 - Screenshots (1280×800): `store/screenshots/<code>/1…5-*.png`, one set per listing language (picture credits: `store/screenshots/CREDITS.md`)
-- Small promo tile (440×280): `store/promo-small-440x280.png`
-- Marquee (1400×560): `store/promo-marquee-1400x560.png`
+- Small promo tile (440×280): `store/promo/en/promo-small-440x280.png` (each language has its own in `store/promo/<code>/`)
+- Marquee (1400×560): `store/promo/en/promo-marquee-1400x560.png`
 - Microsoft Edge logo (300×300): `store/edge-logo-300x300.png`
 - Microsoft Edge logo (300×300): `store/edge-logo-300x300.png`
 
@@ -47,6 +48,10 @@ Use the published `privacy.html` of the site (see `PUBLISHING.md`).
 5. Your library: bookmarks, read-later, history
 
 ## What is new in 2.0.0
+- Highlight text and add notes; they stay in place when the article changes
+- Collections, a read-later queue you can order, and “read” marks
+- Cite any article in APA, MLA, Chicago, Harvard or BibTeX
+- Reading stats and a daily goal, kept only on your device
 - Dark mode rebuilt: headings, tables and templates are readable on every Wikipedia colour setting
 - Continue reading returns to the exact paragraph
 - Library page with read-later lists and one backup file

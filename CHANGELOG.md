@@ -12,6 +12,12 @@
 - Centuries BCE are no longer read as years in the timeline.
 
 ### New
+- **Highlights and notes:** select text to highlight it in four colours or add a note. They are found again on the same words after the article is edited. A list per article, a Highlights tab in the library with search, and export as Markdown. Single keys: `h` highlights the selection, `n` adds a note.
+- **Collections:** bookmarks in collections of your own, a read-later queue with its own order, and "read" marks.
+- **Cite this article:** APA, MLA, Chicago, Harvard and BibTeX, pointing to the exact revision you read, with today's date, copied in one click (`c`).
+- **Reading stats:** time read (only while an article is in front and in use), articles per week, streaks, a yearly summary and an optional daily goal. Kept on your device only; it can be switched off and cleared.
+- **What's new:** every update opens a page that says what changed, in the interface language, and the toolbar popup shows a short summary until you close it. A first install opens a welcome page. The popup, the library and that page link to the developer's website and donation pages (plain links, opened only on click).
+- The backup file also holds highlights, notes and reading stats.
 - **Continue reading** returns to the paragraph where you stopped, also after the article was edited.
 - **Library page:** bookmarks, read-later and history with search and sorting, one backup file for everything, export as a Markdown list.
 - **Wide tables** open in the full window; where the table allows it, the header row and the first column stay in view. Formulas can be copied as LaTeX.
@@ -32,7 +38,7 @@
 - Requests to Wikimedia name the extension, as Wikimedia asks, and wait when its servers ask for it.
 - Three packages: Chrome, Edge and Firefox.
 
-Bookmarks, history and settings from 1.x are kept.
+Bookmarks, history and settings from 1.x are kept. The interface strings added in this version were machine-translated from English for the seven other languages.
 
 ## 1.1.1 – 2026-12
 - Website links updated; more reliable browser checks.

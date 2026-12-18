@@ -51,7 +51,8 @@
   function onInstalled(details, current) {
     if (!details) return null;
     if (details.reason === 'install') return { page: 'welcome', version: current, from: '' };
-    if (details.reason === 'update' && details.previousVersion && details.previousVersion !== current) {
+    // only a move to a newer version (patches included); a downgrade or a reload of the same version opens nothing
+    if (details.reason === 'update' && details.previousVersion && compare(String(details.previousVersion), current) < 0) {
       return { page: 'update', version: current, from: String(details.previousVersion) };
     }
     return null;

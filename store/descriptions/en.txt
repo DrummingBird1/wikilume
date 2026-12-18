@@ -7,7 +7,10 @@ WHAT YOU GET
 • Your font, text size, line spacing and reading width, plus a focus mode that hides both side columns
 • Wide tables open in the full window; where the table allows it, the header row and the first column stay in view
 • Continue reading: come back to the paragraph where you stopped (stored only on your device; you can switch it off)
-• A library page for bookmarks, read-later and history: search, sort, save everything in one backup file, or export a Markdown list
+• A library page for bookmarks, read-later and history: put bookmarks in collections of your own, order the read-later queue, mark articles as read, search, sort, save everything in one backup file (highlights, notes and reading stats included), or export a Markdown list
+• Highlights and notes: select text in an article to highlight it in four colours or add a note. They are found again on the same words after the article is edited. See them in a list for each article or in the library’s Highlights tab with search, and export them as Markdown. Stored only on your device; you can switch highlighting off
+• Cite this article in APA, MLA, Chicago, Harvard or BibTeX, pointing to the exact revision you are reading, with the access date, copied in one click
+• Reading stats: time read (counted only while an article is in front and in use), articles per week, streaks, a yearly summary and an optional daily goal. Stored only on your device; you can switch them off and clear them
 • Key points: sentences taken word for word from the article, each with a link to where it says so. No AI involved
 • Optional summary by your browser’s built-in AI, written on your own device. It needs a recent desktop Chrome and asks before the one-time model download (several GB). It is meant for articles in English, Spanish, Japanese, German and French; other languages depend on what the browser’s AI supports
 • Timeline: dated events picked out of the article, plus dates such as birth, death and founding from Wikidata
@@ -17,11 +20,12 @@ WHAT YOU GET
 • A wide cover photo, an image viewer with captions, and a clean page when you print or save as PDF
 • Keyboard shortcuts (press ? in an article), and Alt+Shift+W to switch between the reader and Wikipedia’s own view
 • Interface in English, Hebrew, Spanish, French, German, Portuguese (Brazil), Russian and Japanese, with full right-to-left support
+• After every update, a page shows what is new, and the toolbar popup shows a short summary you can close
 
 PRIVATE BY DESIGN
 • No account, no analytics, no ads, no remote code
 • The only network traffic is to Wikimedia’s own servers (Wikipedia, Wikidata and their images)
-• Your bookmarks, reading history and backup stay with you. Settings may sync between your own browsers through your browser account
+• Your bookmarks and collections, reading history, highlights and notes, reading stats and backup stay with you. Settings may sync between your own browsers through your browser account
 • The only permission requested is "storage"
 
 HOW IT WORKS

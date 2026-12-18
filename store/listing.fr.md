@@ -19,6 +19,10 @@ Moved out so it can be pasted whole: [`descriptions/fr.txt`](descriptions/fr.txt
 5. Votre bibliothèque : favoris, à lire plus tard, historique
 
 ## Nouveautés de la version 2.0.0
+- Surlignez du texte et ajoutez des notes ; ils restent en place quand l’article change
+- Des collections, une file « Lire plus tard » que vous pouvez ordonner, et des marques « lu »
+- Citez n’importe quel article en APA, MLA, Chicago, Harvard ou BibTeX
+- Statistiques de lecture et objectif quotidien, conservés uniquement sur votre appareil
 - Mode sombre refait : titres, tableaux et modèles lisibles avec tous les réglages de couleur de Wikipédia
 - La reprise de lecture revient au paragraphe exact
 - Page bibliothèque avec lectures à venir et sauvegarde en un seul fichier

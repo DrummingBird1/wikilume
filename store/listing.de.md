@@ -19,6 +19,10 @@ Moved out so it can be pasted whole: [`descriptions/de.txt`](descriptions/de.txt
 5. Deine Bibliothek: Lesezeichen, Später lesen, Verlauf
 
 ## Neu in Version 2.0.0
+- Text markieren und Notizen hinzufügen; sie bleiben an ihrem Platz, auch wenn sich der Artikel ändert
+- Sammlungen, eine sortierbare „Später lesen“-Liste und „Gelesen“-Markierungen
+- Jeden Artikel nach APA, MLA, Chicago, Harvard oder BibTeX zitieren
+- Lesestatistik und ein Tagesziel, nur auf deinem Gerät gespeichert
 - Dunkelmodus neu gebaut: Überschriften, Tabellen und Vorlagen sind bei jeder Farbeinstellung von Wikipedia lesbar
 - Weiterlesen führt genau zum richtigen Absatz zurück
 - Bibliothek mit „Später lesen“ und Sicherung in einer Datei

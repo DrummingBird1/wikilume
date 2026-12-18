@@ -89,10 +89,10 @@
     if (tab === 'later') {
       const q = BM.queue(saved);
       const i = q.findIndex((x) => BM.idOf(x) === id);
-      const up = button('↑', 'step', () => BM.move(id, -1));
+      const up = button('↑', 'step up', () => BM.move(id, -1));
       up.disabled = i <= 0;
       up.setAttribute('aria-label', t('moveUp') + ': ' + e.title);
-      const down = button('↓', 'step', () => BM.move(id, 1));
+      const down = button('↓', 'step down', () => BM.move(id, 1));
       down.disabled = i >= q.length - 1;
       down.setAttribute('aria-label', t('moveDown') + ': ' + e.title);
       box.append(up, down);
@@ -114,7 +114,13 @@
     const list = shown();
     const onHistory = tab === 'history';
     const rows = onHistory ? list.map((e) => ({ ...e, desc: t('histProgress', { n: e.pct }), thumb: '' })) : list;
-    const held = $('rows').contains(document.activeElement) ? [Array.from($('rows').children).findIndex((li) => li.contains(document.activeElement)), document.activeElement.className] : null;
+    // keep the focus on the same article and the same control after the list is drawn again (a moved item keeps its focus)
+    let held = null;
+    if ($('rows').contains(document.activeElement)) {
+      const at = Array.from($('rows').children).findIndex((li) => li.contains(document.activeElement));
+      const prev = $('rows').__rows || [];
+      held = { at, id: prev[at] ? BM.idOf(prev[at]) : '', cls: document.activeElement.className };
+    }
     BM.renderList($('rows'), rows, { t, extra, onRemove: (e) => (onHistory ? HI.remove(e.host, e.key) : BM.remove(BM.idOf(e))) });
     if (!onHistory) {
       Array.from($('rows').children).forEach((li, i) => {
@@ -124,9 +130,14 @@
         if (names.length) li.querySelector('.wf-bm-text').append(el('span', 'tags', ...names.map((n) => el('span', null, n))));
       });
     }
+    $('rows').__rows = rows;
     if (held) {
-      const li = $('rows').children[Math.min(held[0], rows.length - 1)];
-      (li ? li.querySelector('.' + held[1].split(' ')[0]) || li.querySelector('a') : $('q')).focus();
+      const same = rows.findIndex((e) => BM.idOf(e) === held.id);
+      const li = $('rows').children[same >= 0 ? same : Math.min(held.at, rows.length - 1)];
+      const sel = held.cls ? '.' + held.cls.trim().split(/\s+/).join('.') : '';
+      let target = li && sel ? li.querySelector(sel) : null;
+      if (target && target.disabled) target = li.querySelector('.step:not([disabled])'); // moved to the top or the bottom
+      (target || (li && li.querySelector('a')) || $('q')).focus();
     }
     const none = onHistory ? !visits.length : tab === 'later' ? !BM.queue(saved).length : !saved.length;
     $('empty').hidden = !!rows.length;

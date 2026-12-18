@@ -33,7 +33,7 @@
     document.title = $('title').textContent = t(welcome ? 'wnWelcome' : 'wnTitle', { v: version });
     $('sub').textContent = t('wnName', { v: version, name: rel.name }) + (q.get('from') && R.parse(q.get('from')) ? ' · ' + t('wnFrom', { v: q.get('from') }) : '');
     $('intro').textContent = t(welcome ? 'wnWelcomeIntro' : 'wnIntro');
-    $('lists').replaceChildren(...list(t, 'wnAdded', rel.added), ...list(t, 'wnChanged', rel.changed), ...list(t, 'wnFixed', rel.fixed));
+    $('lists').replaceChildren(...list(t, 'wnAdded', rel.added), ...list(t, 'wnChanged', rel.changed), ...(welcome ? [] : list(t, 'wnFixed', rel.fixed))); // a new reader has nothing that was fixed
     $('library').textContent = t('openLibrary');
     $('library').addEventListener('click', () => (location.href = '../library/library.html'));
     $('changelog').textContent = t('wnAll');

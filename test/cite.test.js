@@ -35,3 +35,11 @@ test('titles in other scripts and with special characters are kept and escaped w
 });
 
 test('an unknown style gives nothing', () => assert.equal(C.cite(info, 'nope'), ''));
+
+test('BibTeX keeps a title with quote marks, tilde and caret parseable', () => {
+  const out = C.cite(Object.assign({}, info, { title: '"Weird Al" Yankovic ~ x^2' }), 'bibtex');
+  const line = out.split('\n').find((l) => l.trim().startsWith('title'));
+  assert.ok(line.includes('{"}Weird Al{"} Yankovic {\\textasciitilde} x{\\textasciicircum}2'), line);
+  const inner = line.slice(line.indexOf('"') + 1, line.lastIndexOf('"'));
+  assert.ok(!/(^|[^{])"/.test(inner), 'no bare quote mark inside the field: ' + inner);
+});

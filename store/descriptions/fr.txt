@@ -7,7 +7,10 @@ CE QUE VOUS OBTENEZ
 • Votre police, taille de texte, interligne et largeur de lecture, plus un mode concentration qui masque les deux colonnes latérales
 • Les tableaux larges s’ouvrent en pleine fenêtre, et, quand le tableau le permet, la ligne d’en-tête et la première colonne restent visibles
 • Reprendre la lecture : revenez au paragraphe où vous vous êtes arrêté (enregistré uniquement sur votre appareil ; désactivable)
-• Une page bibliothèque pour les favoris, « Lire plus tard » et l’historique : recherche, tri, sauvegarde complète dans un seul fichier ou export d’une liste en Markdown
+• Une page bibliothèque pour les favoris, « Lire plus tard » et l’historique : rangez vos favoris dans vos propres collections, ordonnez la file « Lire plus tard », marquez les articles comme lus ; recherche, tri, sauvegarde complète dans un seul fichier (surlignages, notes et statistiques de lecture compris) ou export d’une liste en Markdown
+• Surlignages et notes : sélectionnez du texte dans un article pour le surligner en quatre couleurs ou y ajouter une note. Ils sont retrouvés sur les mêmes mots, même après une modification de l’article. Une liste pour chaque article et un onglet Surlignages dans la bibliothèque, avec recherche et export en Markdown. Enregistrés uniquement sur votre appareil ; le surlignage est désactivable
+• Citer cet article en APA, MLA, Chicago, Harvard ou BibTeX, avec un renvoi à la version exacte que vous lisez et la date de consultation, copié en un clic
+• Statistiques de lecture : temps de lecture (compté uniquement quand un article est au premier plan et que vous l’utilisez), articles par semaine, séries, bilan annuel et objectif quotidien facultatif. Enregistrées uniquement sur votre appareil ; vous pouvez les désactiver et les effacer
 • Points clés : des phrases reprises mot pour mot de l’article, chacune avec un lien vers l’endroit où elle figure. Sans IA
 • Résumé facultatif par l’IA intégrée au navigateur, rédigé sur votre appareil. Il nécessite un Chrome récent sur ordinateur et demande votre accord avant le téléchargement unique du modèle (plusieurs Go). Il est prévu pour les articles en anglais, espagnol, japonais, allemand et français ; les autres langues dépendent de ce que l’IA du navigateur prend en charge
 • Chronologie : des événements datés tirés de l’article, plus des dates comme la naissance, la mort et la fondation issues de Wikidata
@@ -17,11 +20,12 @@ CE QUE VOUS OBTENEZ
 • Une large photo de couverture, une visionneuse d’images avec légendes et une page propre à l’impression ou en PDF
 • Raccourcis clavier (touche ? dans un article) et Alt+Shift+W pour passer du lecteur à l’affichage d’origine de Wikipédia
 • Interface en français, anglais, hébreu, espagnol, allemand, portugais (Brésil), russe et japonais, avec prise en charge complète de l’écriture de droite à gauche
+• Après chaque mise à jour, une page présente les nouveautés, et la fenêtre de la barre d’outils affiche un court résumé que vous pouvez fermer
 
 CONFIDENTIEL PAR CONCEPTION
 • Sans compte, sans outil d’analyse, sans publicité et sans code distant
 • Le seul trafic réseau va vers les serveurs de Wikimedia (Wikipédia, Wikidata et leurs images)
-• Vos favoris, votre historique de lecture et votre sauvegarde restent chez vous. Les réglages peuvent se synchroniser entre vos propres navigateurs via votre compte de navigateur
+• Vos favoris et collections, votre historique de lecture, vos surlignages et notes, vos statistiques de lecture et votre sauvegarde restent chez vous. Les réglages peuvent se synchroniser entre vos propres navigateurs via votre compte de navigateur
 • La seule autorisation demandée est « storage »
 
 COMMENT ÇA MARCHE

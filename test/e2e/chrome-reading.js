@@ -26,6 +26,14 @@ const SELECT = `(async () => {
   const bar = document.querySelector('.wf-hlbar');
   return { bar: !!bar && !bar.hidden, buttons: bar ? bar.querySelectorAll('button').length : 0, label: bar ? bar.getAttribute('aria-label') : '' };
 })()`;
+/** A real mouse click (press and release, as a person makes it) in the middle of the first element matching `sel`. */
+async function mouseClick(tab, sel) {
+  const p = await tab.ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  await sleep(150);
+  await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y });
+  await tab.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'left', clickCount: 1 });
+  await tab.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: 1 });
+}
 const MARKS = `(() => { const m = [...document.querySelectorAll('mark.wf-hl')]; return { n: new Set(m.map((x) => x.dataset.wfHl)).size, text: m.map((x) => x.textContent).join(''), cls: m[0] ? m[0].className : '' }; })()`;
 
 (async () => {
@@ -125,6 +133,10 @@ const MARKS = `(() => { const m = [...document.querySelectorAll('mark.wf-hl')]; 
     await sleep(500);
     const q2 = await order();
     expect('"move up" changes the order of the queue', JSON.stringify(q2) === JSON.stringify(['Queue A', 'Ada Example', 'Queue B']), q2);
+    await lib.ev(`(() => { const b = [...document.querySelectorAll('#rows .wf-bm-item')][1].querySelector('.step.down'); b.focus(); b.click(); return true; })()`);
+    await sleep(500);
+    const moved = await lib.ev(`({ order: [...document.querySelectorAll('#rows .wf-bm-item b')].map((b) => b.textContent), focus: (document.activeElement.closest('.wf-bm-item') || {}).textContent || '', cls: document.activeElement.className })`);
+    expect('after "move down" the focus stays on the moved article', moved.order[2] === 'Ada Example' && moved.focus.includes('Ada Example') && /step/.test(moved.cls), moved);
 
     await lib.ev(`[...document.querySelectorAll('#tabs button')][0].click()`);
     await sleep(300);
@@ -148,11 +160,34 @@ const MARKS = `(() => { const m = [...document.querySelectorAll('mark.wf-hl')]; 
     // removing it from the reader takes it out everywhere
     await tab.nav(PAGE);
     await tab.until(`document.querySelector('mark.wf-hl')`);
-    await tab.ev(`document.querySelector('mark.wf-hl').click()`);
+    await mouseClick(tab, 'mark.wf-hl');
+    await sleep(400); // longer than the toolbar's selection check after mouseup
+    const realBar = await tab.ev(`(() => { const b = document.querySelector('.wf-hlbar'); return !b.hidden && b.querySelectorAll('button').length; })()`);
+    expect('a real mouse click on a highlight keeps its toolbar open', realBar === 6, realBar);
     await tab.ev(`[...document.querySelectorAll('.wf-hlbar .wf-hl-btn')].pop().click()`);
     const gone = await tab.until(`!document.querySelector('mark.wf-hl') && document.querySelector('.wf-hl-chip').hidden`);
     const left = await browser.ext(`chrome.storage.local.get(null).then((o) => Object.keys(o).filter((k) => k.startsWith('hl:')).length)`);
     expect('removing a highlight takes away the mark and the stored entry', gone && left === 0, { gone, left });
+
+    // a highlight across a formula: the formula keeps its own markup, and its hidden LaTeX is not part of the quote
+    const fx = await tab.ev(`(async () => {
+      const p = [...document.querySelectorAll('.wf-article p')].find((x) => x.textContent.startsWith('Inline formula:'));
+      p.scrollIntoView({ block: 'center' });
+      await new Promise((r) => setTimeout(r, 200));
+      const r = document.createRange();
+      r.setStart(p.firstChild, 0);
+      r.setEnd(p.lastChild, p.lastChild.data.length);
+      getSelection().removeAllRanges();
+      getSelection().addRange(r);
+      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 250));
+      document.querySelector('.wf-hlbar .wf-hl-dot').click();
+      await new Promise((r) => setTimeout(r, 600));
+      const math = p.querySelector('math');
+      return { marks: p.querySelectorAll('mark.wf-hl').length, inMath: math.querySelectorAll('mark').length, mi: math.querySelectorAll('mi').length };
+    })()`);
+    const fxQuote = await browser.ext(`chrome.storage.local.get(null).then((o) => Object.entries(o).filter(([k]) => k.startsWith('hl:')).map(([, v]) => v.quote).join('|'))`);
+    expect('a highlight across a formula leaves the formula intact and keeps its LaTeX out of the quote', fx.marks >= 2 && fx.inMath === 0 && fx.mi === 1 && /^Inline formula: +and a wide one:$/.test(fxQuote), { fx, fxQuote });
 
     // switched off: no toolbar
     await browser.setSettings({ highlights: false });

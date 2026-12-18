@@ -4,7 +4,8 @@
 (function (global) {
   'use strict';
 
-  const norm = (s) => String(s || '').replace(/\[[^\]]{1,24}\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48).toLowerCase();
+  // only the first 200 characters can matter (collect() keeps no more), so long paragraphs are cut before the regular expressions run
+  const norm = (s) => String(s || '').slice(0, 200).replace(/\[[^\]]{1,24}\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48).toLowerCase();
 
   /** FNV-1a over the first 48 characters, as a short string. '' for a block without text. */
   function hash(text) {
@@ -31,7 +32,10 @@
     blocks.forEach((b, i) => b.s === a.s && same.push(i));
     if (a.h) {
       const hits = [];
-      blocks.forEach((b, i) => hash(b.text) === a.h && hits.push(i));
+      blocks.forEach((b, i) => {
+        if (b.hash === undefined) b.hash = hash(b.text); // remembered on the block: a page with many highlights asks once per block
+        if (b.hash === a.h) hits.push(i);
+      });
       if (hits.length) {
         const home = same.length ? same[0] + a.n : 0;
         const inSection = hits.filter((i) => blocks[i].s === a.s);
