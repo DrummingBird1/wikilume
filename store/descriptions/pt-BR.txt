@@ -1,33 +1,61 @@
-O WikiLume transforma a Wikipédia em uma experiência de leitura tranquila e moderna. Tudo é grátis: sem conta, sem assinatura, sem anúncios e sem rastreamento.
+O WikiLume transforma a Wikipédia em uma página tranquila e moderna para quem lê muito. Gratuito: sem conta, sem assinatura, sem anúncios e sem rastreamento.
 
-O QUE VOCÊ RECEBE
-• Um layout limpo: título grande, descrição curta, tempo de leitura e data da última edição
-• Um sumário flutuante que destaca a seção em que você está
-• A caixa de informações em uma coluna lateral, para o texto continuar legível
-• Temas: automático, claro, sépia e escuro, com tabelas, predefinições e fórmulas adaptadas a cada um
-• Fonte, tamanho do texto e largura de leitura à sua escolha
-• Pré-visualizações ao passar o mouse sobre links e citações
-• Busca com sugestões (pressione / para focá-la), botão de artigo aleatório e seletor de idioma
-• Busca em vários idiomas: marque outras Wikipédias ao lado da caixa de busca e compare os resultados lado a lado
-• Favoritos: salve artigos, filtre, exporte e importe como arquivo; disponíveis na página e no pop-up da barra de ferramentas
-• Linha do tempo: eventos com data extraídos do texto, mais datas de nascimento, morte e fundação do Wikidata
-• Histórico de leitura com o botão «Continuar lendo» (guardado só no seu dispositivo, pode ser desativado)
-• Atalhos de teclado (pressione ? em um artigo) e o comando Alt+Shift+W para alternar entre o leitor e a visualização original da Wikipédia
-• Resumo: escrito no seu próprio dispositivo pela IA integrada do Chrome. Ela pergunta antes de baixar o modelo uma única vez (vários GB) e, se a IA não estiver disponível, mostra o início do artigo. O modelo do Chrome escreve apenas em inglês, espanhol e japonês
-• Uma foto de capa panorâmica para imagens horizontais e um visualizador de imagens com legendas e navegação pelo teclado
-• Leitura em voz alta, suporte completo a escrita da direita para a esquerda, interface em inglês ou hebraico e «visualização original» com um clique em qualquer guia
+📖 UMA PÁGINA LIMPA PARA LER
+• Título grande, descrição curta, tempo de leitura, data da última edição e um sumário que acompanha a leitura
+• A infocaixa em uma coluna lateral, para o texto continuar legível
+• Tabelas largas abrem na janela inteira, e, quando a tabela permite, a linha de cabeçalho e a primeira coluna continuam visíveis
+• Uma foto de capa larga, um visualizador de imagens com legendas e uma página limpa ao imprimir ou salvar em PDF
+• Prévia ao passar o mouse sobre links, e notas que ficam abertas quando você clica
 
-PRIVACIDADE POR PADRÃO
-• Sem conta, sem análises, sem anúncios, sem código remoto
-• O único tráfego de rede vai para os servidores da Wikimedia (Wikipédia e Wikidata), os mesmos que a página já usa
-• Suas configurações, favoritos e histórico de leitura ficam no seu navegador
-• A única permissão solicitada é «storage»
+🎨 DO SEU JEITO
+• Seis aparências: automática, clara, sépia, escura, preta e “como na Wikipédia”. Títulos, tabelas, predefinições e fórmulas são adaptados a cada uma
+• Sua fonte, tamanho do texto, espaçamento entre linhas e largura de leitura, além de um modo de foco que esconde as duas colunas laterais
+• Interface em inglês, hebraico, espanhol, francês, alemão, português (Brasil), russo e japonês, com suporte completo da direita para a esquerda
+• Atalhos de teclado (tecle ? em um artigo) e Alt+Shift+W para alternar entre o leitor e a visualização da própria Wikipédia
 
-COMO FUNCIONA
-O WikiLume mantém o próprio conteúdo do artigo da Wikipédia (assim predefinições, tabelas e fórmulas continuam funcionando) e substitui apenas a moldura da página. Você pode desativá-lo a qualquer momento no pop-up da barra de ferramentas ou clicar em «visualização original» para ver a página normal.
+📚 GUARDE O QUE VOCÊ LÊ
+• Continuar lendo: volte ao parágrafo em que você parou (dá para desativar)
+• Uma página de biblioteca para favoritos, ler depois e histórico: coleções suas, uma fila de “Ler depois” na ordem que você quiser, marcas de “lido”, busca, ordenação e exportação como lista em Markdown
+• Destaques e notas: selecione um trecho para destacá-lo em quatro cores ou adicionar uma nota. Eles são reencontrados nas mesmas palavras mesmo depois que o artigo é editado. Uma lista em cada artigo, uma aba Destaques na biblioteca com busca, e exportação em Markdown
+• Um único arquivo de backup para tudo: favoritos, histórico, destaques, notas e estatísticas de leitura
+• Estatísticas de leitura: tempo lido (contado só enquanto um artigo está em primeiro plano e em uso), artigos por semana, sequências, um resumo anual e uma meta diária opcional. Dá para desativar e limpar
 
-Criada com a ajuda de IA e revisada pelo desenvolvedor.
+🧭 FERRAMENTAS PARA O ARTIGO
+• Citar este artigo em APA, MLA, Chicago, Harvard ou BibTeX, apontando para a revisão exata que você leu, com a data de acesso, copiado com um clique
+• Pontos principais: frases tiradas palavra por palavra do artigo, cada uma com um link para o trecho. Sem IA
+• Linha do tempo: acontecimentos com data tirados do artigo, mais datas como nascimento, morte e fundação do Wikidata
+• Busca com sugestões (tecle /), com resultados de várias Wikipédias lado a lado
+• Leitura em voz alta com pausa, salto de parágrafos, velocidade e voz, usando apenas vozes instaladas no seu dispositivo
+• Resumo opcional pela IA integrada ao navegador, escrito no seu próprio dispositivo. Precisa de um Chrome recente no computador e pergunta antes do download único do modelo (vários GB). É voltado para artigos em inglês, espanhol, japonês, alemão e francês; os outros idiomas dependem do que a IA do navegador suporta
 
-Os artigos da Wikipédia estão disponíveis sob a licença CC BY-SA 4.0, e cada página mantém um link para o artigo original e seu histórico.
+🔒 PRIVACIDADE
+• Sem conta, sem análise de uso, sem anúncios e sem código remoto
+• O único tráfego de rede vai para os próprios servidores da Wikimedia (Wikipédia, Wikidata e suas imagens)
+• Favoritos, coleções, histórico, destaques, notas, estatísticas de leitura e backups ficam no seu dispositivo. As configurações podem ser sincronizadas entre os seus próprios navegadores pela sua conta do navegador
+• A única permissão solicitada é "storage"
 
-O WikiLume é um projeto independente. Não é afiliado à Fundação Wikimedia nem endossado por ela. Wikipédia é uma marca da Fundação Wikimedia.
+✨ NOVIDADES DA 2.0.0
+• Destaques e notas, reencontrados depois que o artigo é editado
+• Coleções, uma fila de “Ler depois” e marcas de “lido”, em uma nova página de biblioteca
+• Citar este artigo, e estatísticas de leitura com meta diária opcional
+• Seis aparências, um player de leitura em voz alta, pontos principais e tabelas largas na janela inteira
+• Interface em 8 idiomas, e uma página que mostra as novidades depois de cada atualização
+
+⚙️ COMO FUNCIONA
+O WikiLume mantém o conteúdo do próprio artigo da Wikipédia (por isso predefinições, tabelas e fórmulas continuam funcionando) e troca apenas o que está em volta. Desative quando quiser na janela da barra de ferramentas ou clique em “Visualização original” para ver a página normal.
+
+Criado com a ajuda de IA e revisado pelo desenvolvedor.
+
+Os artigos da Wikipédia estão disponíveis sob a licença CC BY-SA 4.0, e cada página mantém um link para o artigo de origem e seu histórico.
+
+O WikiLume é um projeto independente da Solvaris. Não é afiliado à Wikimedia Foundation nem endossado por ela. Wikipedia é uma marca registrada da Wikimedia Foundation.
+
+🔗 LINKS
+• Página do WikiLume: https://solvaris-website.pages.dev/projects/wikilume/
+• Solvaris: https://solvaris-website.pages.dev/
+• Política de privacidade: https://drummingbird1.github.io/wikilume/privacy.html
+• Suporte e relatos de erros: https://github.com/DrummingBird1/wikilume/issues
+• Apoie o trabalho (opcional):
+  Ko-fi: https://ko-fi.com/solvaris1
+  Buy Me a Coffee: https://buymeacoffee.com/solvaris
+  Patreon: https://www.patreon.com/c/Solvaris

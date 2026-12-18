@@ -22,13 +22,13 @@ function sections(prefix, count) {
     out += longText();
     out += para(`In ${1830 + i * 3} the subject published a notable work on topic ${i}, which was widely read in the following years. A later reprint appeared in ${1860 + i * 5} to renewed interest.`);
     if (i === 3) {
-      out += `<figure class="mw-default-size"><div class="thumb tleft"><div class="thumbinner" style="width:222px;"><a href="/wiki/File:Wide.jpg" class="image"><img class="thumbimage" src="/img/thumb/a/ab/Wide.jpg/220px-Wide.jpg" data-file-width="3000" data-file-height="2000" width="220" height="147" alt="Wide test"></a><div class="thumbcaption">A second picture for the lightbox gallery.</div></div></div></figure>`;
+      out += `<figure class="mw-default-size"><div class="thumb tleft"><div class="thumbinner" style="width:222px;"><a href="/wiki/File:Wide.jpg" class="mw-file-description"><img class="thumbimage" src="/img/thumb/a/ab/Wide.jpg/220px-Wide.jpg" data-file-width="3000" data-file-height="2000" width="220" height="147" alt="Wide test"></a><div class="thumbcaption">A second picture for the lightbox gallery.</div></div></div></figure>`;
     }
     if (i % 2 === 1) {
       out += `<div class="mw-heading mw-heading3"><h3 id="${prefix}_${i}_sub">Subsection ${i}.1</h3><span class="mw-editsection">[edit]</span></div>` + para(LOREM[0]);
     }
     if (i === 1) {
-      out += `<figure class="mw-default-size" typeof="mw:File/Thumb"><div class="thumb tright"><div class="thumbinner" style="width:222px;"><a href="/wiki/File:Portrait.svg" class="image"><img class="thumbimage" src="/img/portrait.svg" width="220" height="220" alt=""></a><div class="thumbcaption">A portrait used as a test image with a fairly long caption to see wrapping.</div></div></div></figure>`;
+      out += `<figure class="mw-default-size" typeof="mw:File/Thumb"><div class="thumb tright"><div class="thumbinner" style="width:222px;"><a href="/wiki/File:Portrait.svg" class="mw-file-description"><img class="thumbimage" src="/img/portrait.svg" width="220" height="220" alt=""></a><div class="thumbcaption">A portrait used as a test image with a fairly long caption to see wrapping.</div></div></div></figure>`;
     }
     if (i === 2) {
       out += `<table class="wikitable"><caption>Test table</caption><tbody><tr><th>Year</th><th>Event</th><th>Place</th><th>Notes</th><th>More notes</th><th>Even more notes</th><th>Wide column wide column</th></tr>` +
@@ -37,7 +37,10 @@ function sections(prefix, count) {
       // current MediaWiki thumbnail markup: a bare <figure> with a <figcaption>, light colours from Wikipedia's own CSS
       out += `<figure class="mw-default-size" typeof="mw:File/Thumb" id="modern-thumb" style="background:#f8f9fa;border:1px solid #c8ccd1;padding:3px"><a href="/wiki/File:Portrait.svg" class="mw-file-description"><img src="/img/portrait.svg" width="220" height="220" alt=""></a><figcaption style="color:#202122;background:#f8f9fa">A modern figure caption.</figcaption></figure>`;
       out += `<table id="wide-bracket" style="white-space:nowrap;border-collapse:separate"><tbody><tr><td>Round of 16 bracket cell one</td><td>Quarter-finals bracket cell two</td><td>Semi-finals bracket cell three</td><td>Final bracket cell four</td><td>Third place bracket cell five</td><td>Trailing cell six</td></tr></tbody></table>`;
-      out += `<p>Inline formula: <span class="mwe-math-element"><img class="mwe-math-fallback-image-inline" src="/img/math.svg" alt="x squared" style="vertical-align:-0.3ex;height:2.3ex;"></span> and a box:</p>`;
+      out += `<p>Inline formula: <math class="mwe-math-element mwe-math-element-inline" xmlns="http://www.w3.org/1998/Math/MathML" alttext="{\\displaystyle x^{2}+1}"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">{\\displaystyle x^{2}+1}</annotation></semantics></math> and a wide one:</p>`;
+      out += `<dl><dd><math id="wide-math" class="mwe-math-element mwe-math-element-block" xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="{\\displaystyle S}"><semantics><mrow>${'<mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo>'.repeat(40)}<mi>c</mi></mrow><annotation encoding="application/x-tex">{\\displaystyle S}</annotation></semantics></math></dd></dl>`;
+      out += `<p id="navy"><b style="color:#00008B">Navy text an editor hard-coded</b></p>`;
+      out += `<table class="wikitable" id="pastel"><tbody><tr><td style="background:#80ffff">7.4</td><td style="background:#80ffff"><a href="/wiki/Charles_Example">Link in a pastel cell</a></td></tr></tbody></table>`;
       out += `<div style="background:#eaf3ff;border:1px solid #99b;padding:8px">A light blue note box with inline background.</div>`;
       out += `<table class="box-Unreferenced plainlinks metadata ambox ambox-content"><tbody><tr><td class="mbox-text">This article needs additional citations. (ambox)</td></tr></tbody></table>`;
     }
@@ -45,11 +48,11 @@ function sections(prefix, count) {
   return out;
 }
 
-function articleBody(lang) {
+function articleBody(lang, edited) {
   const he = lang === 'he';
   const infobox = `<table class="infobox biography vcard"><tbody>` +
     `<tr><th colspan="2" class="infobox-above" style="background:#cfe2f3;font-size:125%">${he ? 'עדה דוגמה' : 'Ada Example'}</th></tr>` +
-    `<tr><td colspan="2" class="infobox-image"><a href="/wiki/File:Portrait.svg" class="image"><img src="/img/portrait.svg" width="220" height="220" alt=""></a></td></tr>` +
+    `<tr><td colspan="2" class="infobox-image"><a href="/wiki/File:Portrait.svg" class="mw-file-description"><img src="/img/portrait.svg" width="220" height="220" alt=""></a></td></tr>` +
     `<tr><th scope="row" class="infobox-label">Born</th><td class="infobox-data">10 December 1815<br>London</td></tr>` +
     `<tr><th scope="row" class="infobox-label">Died</th><td class="infobox-data">27 November 1852</td></tr>` +
     `<tr><th scope="row" class="infobox-label">Known for</th><td class="infobox-data"><a href="/wiki/Analytical_Engine">Analytical Engine</a> notes</td></tr>` +
@@ -61,37 +64,55 @@ function articleBody(lang) {
   return `<div class="mw-content-${he ? 'rtl' : 'ltr'} mw-parser-output" lang="${lang}" dir="${he ? 'rtl' : 'ltr'}">` +
     `<div class="hatnote navigation-not-searchable">${he ? 'הערך הזה עוסק בדמות בדיונית.' : 'This article is about a fictional person. For other uses, see <a href="/wiki/Example_(disambiguation)">Example</a>.'}</div>` +
     infobox +
+    (edited ? para('A paragraph added in a later edit, so that every block after it moves down by one.') : '') +
     `<p><b>${he ? 'עדה דוגמה' : 'Ada Example'}</b> ${he ? 'הייתה מתמטיקאית וסופרת בדיונית שכתבה על מכונות חישוב.' : 'was a fictional mathematician and writer, known for her notes on a proposed mechanical computer.'}<sup id="cite_ref-1b" class="reference"><a href="#cite_note-1">[1]</a></sup></p>` +
     para(LOREM[2]) +
     sections(he ? 'Heb' : 'History', 6) + refs + navbox + `</div>`;
 }
 
+const LANGS = [['he', 'עברית', 'Hebrew', 'עדה דוגמה'], ['fr', 'français', 'French', 'Ada Exemple'], ['de', 'Deutsch', 'German', 'Ada Beispiel'], ['es', 'español', 'Spanish', 'Ada Ejemplo']];
+
 // `standalone` pages load the extension's files themselves, so the reader can be tried in a normal tab. The e2e checks run the
 // real extension and ask for a page without them (two copies of the reader would hide a broken extension).
-function page(name, lang, standalone) {
+function page(name, lang, standalone, edited) {
+  const legacy = name.startsWith('Legacy'); // a skin without night mode or colour preference
+  const wide = name.startsWith('Wide');
+  const ld = { '@type': 'Article', name: 'Ada Example', headline: 'Fictional mathematician and writer', dateModified: '2026-10-03T10:20:00Z', mainEntity: 'http://www.wikidata.org/entity/Q9999999' };
   const he = lang === 'he';
   const dir = he ? 'rtl' : 'ltr';
   const title = he ? 'עדה דוגמה' : 'Ada Example';
   return `<!DOCTYPE html>
-<html class="client-nojs" lang="${lang}" dir="${dir}">
+<html class="client-nojs${legacy ? '' : ' skin-theme-clientpref-day'}" lang="${lang}" dir="${dir}">
 <head><meta charset="UTF-8"><title>${title} - Wikipedia</title>
 <link rel="canonical" href="http://127.0.0.1:${PORT}/wiki/${name}">
-<script>(RLCONF={"wgNamespaceNumber":0,"wgAction":"view","wgIsMainPage":false});</script>
+${wide ? `<meta property="og:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Wide.jpg/1280px-Wide.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=index">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="500">` : `<meta property="og:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Flag.svg/1280px-Flag.svg.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="720">`}
+<script>/* as on Wikipedia: an inline script writes the reader's saved preference into the class list */
+(function(){var m=document.cookie.match(/wikimwclientpreferences=(skin-theme-clientpref-\\w+)/);document.documentElement.className=document.documentElement.className.replace('client-nojs','client-js').replace(/skin-theme-clientpref-\\w+/,m?m[1]:'$&')})();</script>
+<script>(RLCONF={"wgNamespaceNumber":0,"wgAction":"view","wgIsMainPage":${name.startsWith('Declined')}});</script>
 <style>
-/* a rough imitation of Wikipedia's own CSS, to check that our overrides win */
-body{margin:0;background:#f6f6f6;font-family:sans-serif;color:#202122}
+/* a rough imitation of Wikipedia's own CSS (Vector 2022, December 2026), to check that our overrides win */
+html{--color-base:#202122;--color-emphasized:#101418;--color-subtle:#54595d;--background-color-base:#fff;--background-color-neutral-subtle:#f8f9fa;--border-color-base:#a2a9b1}
+${legacy ? '' : `@media screen{html.skin-theme-clientpref-night{color-scheme:dark;--color-base:#eaecf0;--color-emphasized:#f8f9fa;--color-subtle:#a2a9b1;--background-color-base:#101418;--background-color-neutral-subtle:#202122;--border-color-base:#72777d}
+html.skin-theme-clientpref-night .infobox-above{background:#1f3a52 !important}html.skin-theme-clientpref-night .navbox-title{background:#2a2a55 !important}}
+@media screen and (prefers-color-scheme:dark){html.skin-theme-clientpref-os{color-scheme:dark;--color-base:#eaecf0;--color-emphasized:#f8f9fa;--background-color-base:#101418;--background-color-neutral-subtle:#202122}}`}
+.mw-heading,h1,h2,h3,h4,h5,h6{color:var(--color-emphasized,#101418)}
+.mw-heading h1,.mw-heading h2,.mw-heading h3,.mw-heading h4{color:inherit;font-size:inherit;margin:0;padding:0;border:0;scroll-margin-top:75px}
+html{scroll-padding-top:50px}
+body{margin:0;background:#f6f6f6;font-family:sans-serif;color:var(--color-base)}
 .mw-page-container{background:#fff;max-width:960px;margin:0 auto;padding:16px}
 h1,h2{font-family:'Linux Libertine',Georgia,'Times',serif;font-weight:normal}
 .mw-heading2{border-bottom:1px solid #a2a9b1;margin-bottom:.5em}
 .mw-body-content{font-size:.875em;line-height:1.6}
 .mw-body-content p{margin:.5em 0}
 a{color:#0645ad;text-decoration:none} a.new{color:#ba0000}
-.infobox{float:right;clear:right;width:22em;margin:.5em 0 1em 1em;border:1px solid #a2a9b1;background:#f8f9fa;font-size:88%;line-height:1.5em;border-spacing:3px;padding:.2em}
+.infobox{float:right;clear:right;width:22em;margin:.5em 0 1em 1em;border:1px solid #a2a9b1;background:var(--background-color-neutral-subtle);font-size:88%;line-height:1.5em;border-spacing:3px;padding:.2em}
 .infobox th,.infobox td{vertical-align:top;padding:.2em}
 .thumb.tright{float:right;clear:right;margin:.5em 0 1.3em 1.4em}
 .thumbinner{border:1px solid #c8ccd1;background:#f8f9fa;font-size:94%;overflow:hidden;padding:3px}
-.wikitable{background:#f8f9fa;border:1px solid #a2a9b1;border-collapse:collapse;margin:1em 0}
-.wikitable th,.wikitable td{border:1px solid #a2a9b1;padding:.2em .4em}.wikitable th{background:#eaecf0;text-align:center}
+.wikitable{background:var(--background-color-neutral-subtle);color:var(--color-base);border:1px solid #a2a9b1;border-collapse:collapse;margin:1em 0}
+.wikitable th,.wikitable td{border:1px solid #a2a9b1;padding:.2em .4em}.wikitable th{background:var(--background-color-neutral,#eaecf0);text-align:center}
 .ambox{border:1px solid #a2a9b1;border-inline-start:10px solid #36c;background:#fbfbfb;margin:0 10%;width:80%}
 .navbox{clear:both;margin-top:1em;font-size:88%}
 .hatnote{font-style:italic;padding-left:1.6em;margin-bottom:.5em}
@@ -101,34 +122,31 @@ a{color:#0645ad;text-decoration:none} a.new{color:#ba0000}
 #footer{color:#54595d;font-size:.75em;padding:2em 0}
 </style>
 ${standalone ? `<link rel="stylesheet" href="/ext/src/reader.css">
-<script src="/ext/src/i18n.js"></script>
-<script src="/ext/src/bookmarks.js"></script>
-<script src="/ext/src/history.js"></script>
-<script src="/ext/src/wikidata.js"></script>
-<script src="/ext/src/timeline.js"></script>
-<script src="/ext/src/summary.js"></script>
-<script src="/ext/src/content.js"></script>` : ''}
+${JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8')).content_scripts[0].js.map((f) => `<script src="/ext/${f}"></script>`).join('\n')}` : ''}
 </head>
-<body class="skin-vector-2022 ns-0 ns-subject page-${name} mw-editable action-view">
+<body class="${legacy ? 'skin-monobook' : 'skin-vector-2022'} ns-0 ns-subject page-${name} mw-editable action-view">
 <div class="vector-header-container" style="background:#eee;padding:10px">ORIGINAL WIKIPEDIA HEADER (should be hidden)</div>
 <div class="mw-page-container">
-<nav id="mw-panel">ORIGINAL SIDEBAR (should be hidden) <ul><li id="n-mainpage-description"><a href="/wiki/Main_Page">Main page</a></li></ul></nav>
+<nav id="mw-panel">ORIGINAL SIDEBAR (should be hidden) <ul><li id="n-mainpage-description"><a href="/wiki/Main_Page">Main page</a></li><li id="t-permalink"><a href="/w/index.php?title=${name}&amp;oldid=123456789">Permanent link</a></li></ul></nav>
 <main id="content" class="mw-body">
+<ul id="p-talk"><li id="ca-talk"><a href="/wiki/Talk:${name}">Talk</a></li></ul>
+<ul id="p-lang">${LANGS.map(([lang, autonym, langname, title]) => `<li class="interlanguage-link interwiki-${lang}"><a href="https://${lang}.example.org/wiki/${encodeURIComponent(title)}" hreflang="${lang}" data-title="${title}" data-language-autonym="${autonym}" data-language-local-name="${langname}" class="interlanguage-link-target"><span>${autonym}</span></a></li>`).join('')}</ul>
+<div class="mw-indicators"><div id="mw-indicator-good-star" class="mw-indicator"><a href="/wiki/Good_articles" title="This is a good article"><img src="/img/portrait.svg" width="19" height="20" alt="This is a good article"></a></div></div>
 <header class="mw-body-header"><h1 id="firstHeading" class="firstHeading mw-first-heading"><span class="mw-page-title-main">${title}</span></h1></header>
 <div id="bodyContent" class="vector-body">
 <div id="contentSub"><div id="mw-content-subtitle"></div></div>
-<div id="mw-content-text" class="mw-body-content">${articleBody(lang)}</div>
+<div id="mw-content-text" class="mw-body-content">${articleBody(lang, edited)}</div>
 <div id="catlinks" class="catlinks"><div id="mw-normal-catlinks" class="mw-normal-catlinks"><a href="/wiki/Special:Categories">Categories</a>: <ul><li><a href="/wiki/Category:Fictional_people">Fictional people</a></li><li><a href="/wiki/Category:Test_pages">Test pages</a></li></ul></div></div>
 </div></main>
 <footer id="footer">ORIGINAL FOOTER (should be hidden)</footer>
 </div>
+${legacy ? '' : `<script type="application/ld+json">${JSON.stringify(ld)}</script>`}
 </body></html>`;
 }
 
 const svg = {
   'portrait.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#be185d"/></linearGradient></defs><rect width="220" height="220" fill="url(#g)"/><circle cx="110" cy="85" r="38" fill="#fff" opacity=".9"/><path d="M40 220c0-48 31-80 70-80s70 32 70 80z" fill="#fff" opacity=".9"/></svg>',
   'wide.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400"><defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><rect width="960" height="400" fill="url(#w)"/><circle cx="700" cy="120" r="60" fill="#fde68a"/><path d="M0 400 L260 180 L420 330 L600 210 L960 400Z" fill="#0f172a" opacity=".55"/></svg>',
-  'math.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="24" viewBox="0 0 40 24"><text x="2" y="19" font-size="20" font-family="serif" fill="#000">x²+1</text></svg>',
 };
 
 const SUMMARY = {
@@ -154,12 +172,9 @@ http.createServer((req, res) => {
   if (p.startsWith('/img/thumb/')) { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); return res.end(svg['portrait.svg']); }
   if (p.startsWith('/img/')) { const s = svg[p.slice(5)]; if (s) { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); return res.end(s); } }
   if (p === '/w/api.php') {
-    const wide = (u.searchParams.get('titles') || '').includes('Wide');
-    return json(res, { query: { pages: [{ pageid: 1, title: 'Ada Example', description: 'Fictional mathematician and writer',
-      thumbnail: wide ? { source: '/img/wide.svg', width: 960, height: 400 } : { source: '/img/portrait.svg', width: 220, height: 220 },
-      original: wide ? { source: '/img/wide.svg', width: 3000, height: 1250 } : undefined,
-      pageprops: wide ? { wikibase_item: 'Q9999999' } : undefined, // only the page that has a Wikidata intercept in chrome-features.js revisions: [{ timestamp: '2026-10-03T10:20:00Z' }],
-      langlinks: [['he', 'עברית', 'Hebrew', 'עדה דוגמה'], ['fr', 'français', 'French', 'Ada Exemple'], ['de', 'Deutsch', 'German', 'Ada Beispiel'], ['es', 'español', 'Spanish', 'Ada Ejemplo']].map(([lang, autonym, langname, title]) => ({ lang, autonym, langname, title, url: `https://${lang}.example.org/wiki/${encodeURIComponent(title)}` })) }] } });
+    return json(res, { query: { pages: [{ pageid: 1, title: 'Ada Example', description: 'Fictional mathematician and writer (from the API)',
+      thumbnail: { source: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Face.jpg/960px-Face.jpg', width: 700, height: 960 },
+      pageprops: { wikibase_item: 'Q9999999' }, revisions: [{ timestamp: '2026-10-03T10:20:00Z' }], langlinks: [] }] } });
   }
   if (p === '/w/rest.php/v1/search/title') {
     const q = (u.searchParams.get('q') || '').toLowerCase();
@@ -171,7 +186,8 @@ http.createServer((req, res) => {
   if (p.startsWith('/wiki/')) {
     const name = p.slice(6);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(page(name, name.startsWith('Hebrew') ? 'he' : 'en', !/\bwikilume-extension=1\b/.test(req.headers.cookie || '')));
+    // the "edited" cookie: the same article after someone added a paragraph near the top
+    return res.end(page(name, name.startsWith('Hebrew') ? 'he' : 'en', !/\bwikilume-extension=1\b/.test(req.headers.cookie || ''), /\bwikilume-edited=1\b/.test(req.headers.cookie || '')));
   }
   res.writeHead(404); res.end('nf');
 }).listen(PORT, '127.0.0.1', () => console.log('test server on ' + PORT));

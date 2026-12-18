@@ -1,5 +1,5 @@
 /* WikiLume – reading history ("continue reading").
-   Storage: one chrome.storage.local key per article ("hist:<host>|<Title>") holding { host, key, title, ts, pct }, so two tabs never
+   Storage: one chrome.storage.local key per article ("hist:<host>|<Title>") holding { host, key, title, ts, pct, anchor? }, so two tabs never
    overwrite each other. Local only, capped at MAX entries (oldest dropped). Falls back to memory when chrome.storage is missing
    (unit tests, plain-page testing). The pure helpers (clampPct, toEntry, oldestToDrop) are unit-tested in test/history.test.js. */
 (function (global) {
@@ -85,7 +85,8 @@
     if (!host || !key || key.length > 255) return null;
     if (strict && !HOST_RE.test(host)) return null;
     const ts = Number(raw.ts);
-    return { host, key, title: clip(raw.title || key.replace(/_/g, ' '), 200), ts: Number.isFinite(ts) && ts > 0 ? ts : Date.now(), pct: clampPct(raw.pct) };
+    const anchor = global.WF.anchor ? global.WF.anchor.clean(raw.anchor) : null; // the exact place, see src/anchor.js; records from before 2.0 have only pct
+    return Object.assign({ host, key, title: clip(raw.title || key.replace(/_/g, ' '), 200), ts: Number.isFinite(ts) && ts > 0 ? ts : Date.now(), pct: clampPct(raw.pct) }, anchor ? { anchor } : {});
   }
 
   /** Given [id, entry] rows, the ids to delete so that at most `max` (the newest) remain. */
@@ -121,6 +122,23 @@
     return (await store.all()).map(([, v]) => toEntry(v, true)).filter(Boolean).sort((a, b) => b.ts - a.ts);
   }
 
+  /** Add records from a backup: the newer visit wins, and the cap still holds. Returns how many were taken. */
+  async function merge(list) {
+    const have = new Map((await store.all()).map(([k, v]) => [k, Number(v && v.ts) || 0]));
+    const batch = {};
+    for (const raw of list.slice(0, 5000)) {
+      const e = toEntry(raw, true);
+      if (e) e.ts = Math.min(e.ts, Date.now()); // a date in the future would push out real visits for ever
+      const id = e && idFor(e.host, e.key);
+      if (e && e.ts > Math.max(have.get(id) || 0, batch[id] ? batch[id].ts : 0)) batch[id] = e;
+    }
+    const n = Object.keys(batch).length;
+    if (n) await store.set(batch);
+    const drop = oldestToDrop(await store.all(), MAX);
+    if (drop.length) await store.remove(drop);
+    return n;
+  }
+
   const remove = (host, key) => store.remove(idFor(host, key));
   async function clear() {
     const ids = (await store.all()).map(([k]) => k);
@@ -128,5 +146,5 @@
   }
 
   global.WF = global.WF || {};
-  global.WF.history = { MAX, idFor, clampPct, toEntry, oldestToDrop, get, record, list, remove, clear, onChange };
+  global.WF.history = { MAX, idFor, clampPct, toEntry, oldestToDrop, get, record, merge, list, remove, clear, onChange };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

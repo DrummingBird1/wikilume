@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "WikiLume",
   "default_locale": "en",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "description": "__MSG_extDescription__",
   "icons": {
     "16": "icons/icon16.png",
@@ -33,7 +33,7 @@
     {
       "matches": ["*://*.wikipedia.org/*"],
       "exclude_matches": ["*://*.m.wikipedia.org/*"],
-      "js": ["src/i18n.js", "src/bookmarks.js", "src/history.js", "src/wikidata.js", "src/timeline.js", "src/summary.js", "src/content.js"],
+      "js": ["src/i18n.js", "src/strings/en.js", "src/strings/he.js", "src/strings/es.js", "src/strings/fr.js", "src/strings/de.js", "src/strings/pt-BR.js", "src/strings/ru.js", "src/strings/ja.js", "src/theme.js", "src/wiki-dom.js", "src/api.js", "src/bookmarks.js", "src/anchor.js", "src/history.js", "src/wikidata.js", "src/wide.js", "src/timeline.js", "src/keypoints.js", "src/summary.js", "src/voices.js", "src/notes.js", "src/highlights.js", "src/cite.js", "src/stats.js", "src/content.js"],
       "css": ["src/reader.css"],
       "run_at": "document_start"
     }

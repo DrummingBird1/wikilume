@@ -90,3 +90,31 @@ test('splitSentences keeps initials together and splits Japanese sentences that 
   assert.deepEqual(TL.splitSentences('1879年に生まれた。1880年に移住した。'), ['1879年に生まれた。', '1880年に移住した。']);
   assert.deepEqual(TL.splitSentences('One. Two! Three?'), ['One.', 'Two!', 'Three?']);
 });
+
+test('findYear tells decades, ranges and years before the common era apart', () => {
+  const f = (s) => { const h = TL.findYear(s); return h && [h.kind, h.year, h.end].filter((x) => x !== undefined).join(' '); };
+  assert.equal(f('In the 1930s the party grew quickly.'), 'decade 1930');
+  assert.equal(f("During the 1840's she travelled."), 'decade 1840');
+  assert.equal(f('In den 1930er Jahren wuchs die Stadt.'), 'decade 1930');
+  assert.equal(f('Dans les années 1960, la ville changea.'), 'decade 1960');
+  assert.equal(f('En la década de 1920 se construyó.'), 'decade 1920');
+  assert.equal(f('בשנות ה־1930 העיר גדלה.'), 'decade 1930');
+  assert.equal(f('В 1930-х годах город рос.'), 'decade 1930');
+  assert.equal(f('1930年代に都市は成長した。'), 'decade 1930');
+  assert.equal(f('In 1930 the party grew.'), 'year 1930');
+  assert.equal(f('The war of 1918–1919 ended badly.'), 'range 1918 1919');
+  assert.equal(f('The season 1998-99 was good.'), 'range 1998 1999');
+  assert.equal(f('He lived there 1939–1945.'), 'range 1939 1945');
+  assert.equal(f('Caesar was killed in 44 BC in Rome.'), 'bce -44');
+  assert.equal(f('Alexander died in 323 BCE.'), 'bce -323');
+  assert.equal(f('אלכסנדר כבש את הארץ ב־332 לפנה״ס.'), 'bce -332');
+  assert.equal(f('紀元前44年に暗殺された。'), 'bce -44');
+  assert.equal(f('Er starb 44 v. Chr. in Rom.'), 'bce -44');
+  assert.equal(f('במאה ה־19 לפנה״ס נחרט על קערה השם.'), null);
+  assert.equal(f('Nothing here.'), null);
+});
+
+test('clean drops the marks of audio templates and the brackets they leave', () => {
+  assert.equal(TL.clean('Berlin ( \u24d8 ) ist die Hauptstadt.'), 'Berlin ist die Hauptstadt.');
+  assert.equal(TL.clean('A (kept) word.[3]'), 'A (kept) word.');
+});

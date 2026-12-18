@@ -18,7 +18,14 @@
         <h1>WikiLume</h1>
         <p id="free"></p>
       </div>
+      <a class="wn-link" id="wnLink" href="../whatsnew/whatsnew.html" target="_blank"></a>
     </header>
+
+    <section class="wn" id="wn" aria-labelledby="wnHead" hidden>
+      <div class="wn-top"><b id="wnHead"></b><button type="button" class="wn-x" id="wnClose"></button></div>
+      <ul id="wnLines"></ul>
+      <a id="wnMore" href="../whatsnew/whatsnew.html" target="_blank"></a>
+    </section>
 
     <div class="seg" id="tabs" role="tablist"></div>
 
@@ -27,6 +34,7 @@
       <ul class="wf-bmlist" id="bmList"></ul>
       <p class="empty" id="bmEmpty"></p>
       <div class="bm-foot">
+        <button type="button" id="bmLibrary"></button>
         <button type="button" id="bmExport"></button>
       </div>
     </section>
@@ -60,6 +68,16 @@
         <input type="checkbox" id="historyOn">
       </label>
 
+      <label class="row switch">
+        <span><b id="hlLabel"></b><small id="hlHint"></small></span>
+        <input type="checkbox" id="highlightsOn">
+      </label>
+
+      <label class="row switch">
+        <span><b id="statsLabel"></b><small id="statsHint"></small></span>
+        <input type="checkbox" id="statsOn">
+      </label>
+
       <section class="row">
         <span class="label" id="langLabel"></span>
         <select id="uiLang"></select>
@@ -70,20 +88,31 @@
         <small id="about"></small>
       </footer>
 
-      <div class="support">
-        <a class="site-link" id="moreSolvaris" target="_blank" rel="noopener noreferrer"></a>
-        <span class="label" id="supportLabel"></span>
-        <div class="donate">
-          <a id="donateKofi" target="_blank" rel="noopener noreferrer">Ko-fi</a>
-          <a id="donateBmc" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
-          <a id="donatePatreon" target="_blank" rel="noopener noreferrer">Patreon</a>
-        </div>
-      </div>
     </section>
+
+    <div class="support">
+      <a class="site-link" id="moreSolvaris" target="_blank" rel="noopener noreferrer"></a>
+      <span class="label" id="supportLabel"></span>
+      <div class="donate">
+        <a id="donateKofi" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        <a id="donateBmc" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+        <a id="donatePatreon" target="_blank" rel="noopener noreferrer">Patreon</a>
+      </div>
+    </div>
   </main>
   <script src="../src/i18n.js"></script>
+  <script src="../src/strings/en.js"></script>
+  <script src="../src/strings/he.js"></script>
+  <script src="../src/strings/es.js"></script>
+  <script src="../src/strings/fr.js"></script>
+  <script src="../src/strings/de.js"></script>
+  <script src="../src/strings/pt-BR.js"></script>
+  <script src="../src/strings/ru.js"></script>
+  <script src="../src/strings/ja.js"></script>
   <script src="../src/bookmarks.js"></script>
+  <script src="../src/anchor.js"></script>
   <script src="../src/history.js"></script>
+  <script src="../src/releases.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

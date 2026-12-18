@@ -38,12 +38,18 @@ const sdSegment = (px, py, ax, ay, bx, by) => {
   return Math.hypot(pax - bax * h, pay - bay * h);
 };
 
-// "W" polyline in unit coordinates (matches the in-page logo)
-const W = [[7, 10], [11.5, 22], [16, 13], [20.5, 22], [25, 10]].map(([x, y]) => [x / 32, y / 32]);
-const STROKE = 1.35 / 32; // half of the 2.6 stroke width, in unit coords
+// The "lit W" (chosen 2026-12-18), in 128-unit coordinates; it matches the in-page logo in src/content.js:
+// a rounded tile (inset 4, radius 30) with a diagonal indigo-to-teal gradient and a soft highlight at the top,
+// a white W with round ends and joins, and a warm point of light over the middle peak.
+const U = 128;
+const W = [[26, 52], [44, 98], [64, 62], [84, 98], [102, 52]].map(([x, y]) => [x / U, y / U]);
+const STROKE = 7 / U; // half of the 14-unit stroke
+const DOT = { x: 64 / U, y: 29 / U, r: 10 / U };
+const C0 = [0x4f, 0x46, 0xe5], C1 = [0x0d, 0x94, 0x88], LIGHT = [0xfc, 0xd3, 0x4d];
+const INSET = 4 / U, SIDE = 120 / U;
 
 function render(size) {
-  const SS = 4; // supersampling
+  const SS = 6; // supersampling
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) {
     raw[y * (size * 4 + 1)] = 0; // filter: none
@@ -53,14 +59,17 @@ function render(size) {
         for (let sx = 0; sx < SS; sx++) {
           const u = (x + (sx + 0.5) / SS) / size;
           const v = (y + (sy + 0.5) / SS) / size;
-          if (sdRoundRect(u, v, 0.25) > 0) continue; // outside the tile
-          // gradient #6366f1 -> #14b8a6 along the diagonal
-          const k = (u + v) / 2;
-          let cr = 0x63 + (0x14 - 0x63) * k, cg = 0x66 + (0xb8 - 0x66) * k, cb = 0xf1 + (0xa6 - 0xf1) * k;
+          const tu = (u - INSET) / SIDE, tv = (v - INSET) / SIDE; // position inside the tile, 0..1
+          if (tu < 0 || tv < 0 || tu > 1 || tv > 1 || sdRoundRect(tu, tv, 30 / 120) > 0) continue; // outside the tile
+          const k = Math.min(1, Math.max(0, (tu + tv) / 2));
+          let c = C0.map((c0, i) => c0 + (C1[i] - c0) * k);
+          const hl = tv < 0.5 ? 0.22 * (1 - tv / 0.5) : 0; // the highlight fades out halfway down
+          c = c.map((ch) => ch * (1 - hl) + 255 * hl);
           let d = Infinity;
           for (let i = 0; i < W.length - 1; i++) d = Math.min(d, sdSegment(u, v, W[i][0], W[i][1], W[i + 1][0], W[i + 1][1]));
-          if (d <= STROKE) { cr = cg = cb = 255; }
-          r += cr; g += cg; b += cb; a += 255;
+          if (d <= STROKE) c = [255, 255, 255];
+          else if (Math.hypot(u - DOT.x, v - DOT.y) <= DOT.r) c = LIGHT;
+          r += c[0]; g += c[1]; b += c[2]; a += 255;
         }
       }
       const n = SS * SS;
@@ -91,3 +100,5 @@ for (const s of [16, 32, 48, 128]) {
   fs.writeFileSync(path.join(out, `icon${s}.png`), render(s));
   console.log('wrote icon' + s + '.png');
 }
+fs.writeFileSync(path.join(__dirname, '..', 'store', 'edge-logo-300x300.png'), render(300)); // the Edge store asks for a larger logo
+console.log('wrote store/edge-logo-300x300.png');

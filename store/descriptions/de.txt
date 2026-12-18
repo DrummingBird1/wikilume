@@ -1,33 +1,61 @@
-WikiLume macht aus Wikipedia ein ruhiges, modernes Leseerlebnis. Alles ist kostenlos: kein Konto, kein Abo, keine Werbung, kein Tracking.
+WikiLume macht aus Wikipedia eine ruhige, moderne Seite für alle, die viel darin lesen. Kostenlos: kein Konto, kein Abo, keine Werbung, kein Tracking.
 
-DAS BEKOMMEN SIE
-• Ein aufgeräumtes Layout: große Überschrift, Kurzbeschreibung, Lesezeit und Datum der letzten Bearbeitung
-• Ein schwebendes Inhaltsverzeichnis, das den aktuellen Abschnitt hervorhebt
+📖 EINE AUFGERÄUMTE SEITE ZUM LESEN
+• Großer Titel, Kurzbeschreibung, Lesezeit, Datum der letzten Änderung und ein Inhaltsverzeichnis, das beim Lesen mitläuft
 • Die Infobox in einer Seitenspalte, damit der Text gut lesbar bleibt
-• Themes: automatisch, hell, Sepia und dunkel – mit angepassten Tabellen, Vorlagen und Formeln
-• Schriftart, Textgröße und Lesebreite nach Wunsch
-• Vorschau beim Überfahren von Links und Einzelnachweisen
-• Suche mit Vorschlägen (mit / aufrufen), Zufallsartikel-Schaltfläche und Sprachumschalter
-• Mehrsprachige Suche: weitere Wikipedias neben dem Suchfeld auswählen und die Ergebnisse nebeneinander vergleichen
-• Lesezeichen: Artikel speichern, filtern, als Datei exportieren und importieren; auf der Seite und im Popup der Symbolleiste verfügbar
-• Zeitleiste: datierte Ereignisse aus dem Artikeltext sowie Geburts-, Sterbe- und Gründungsdaten aus Wikidata
-• Leseverlauf mit der Schaltfläche „Weiterlesen“ (nur auf Ihrem Gerät gespeichert, abschaltbar)
-• Tastaturkürzel (im Artikel ? drücken) und der Befehl Alt+Umschalt+W zum Wechseln zwischen Reader und Original-Ansicht von Wikipedia
-• Zusammenfassung: von der in Chrome integrierten KI auf Ihrem eigenen Gerät erstellt. Sie fragt vor dem einmaligen Download des Modells (mehrere GB) nach und zeigt den Artikelanfang, wenn die KI nicht verfügbar ist. Das Chrome-Modell schreibt nur Englisch, Spanisch und Japanisch
-• Ein breites Titelbild für Querformat-Aufmacher und eine Bildansicht mit Bildunterschriften und Tastaturnavigation
-• Vorlesen, vollständige Unterstützung für Rechts-nach-links-Schrift, Oberfläche auf Englisch oder Hebräisch und eine „Original-Ansicht“ per Klick in jedem Tab
+• Breite Tabellen öffnen sich im ganzen Fenster; wo es die Tabelle zulässt, bleiben Kopfzeile und erste Spalte sichtbar
+• Ein breites Titelbild, eine Bildansicht mit Bildunterschriften und eine saubere Seite beim Drucken oder Speichern als PDF
+• Vorschau beim Überfahren von Links, und Fußnoten, die nach einem Klick offen bleiben
 
-PRIVATSPHÄRE ALS GRUNDPRINZIP
+🎨 GANZ NACH DEINEM GESCHMACK
+• Sechs Darstellungen: automatisch, hell, sepia, dunkel, schwarz und „wie in Wikipedia“. Überschriften, Tabellen, Vorlagen und Formeln sind jeweils angepasst
+• Deine Schriftart, Textgröße, Zeilenabstand und Lesebreite, dazu ein Fokusmodus, der beide Seitenspalten ausblendet
+• Oberfläche auf Englisch, Hebräisch, Spanisch, Französisch, Deutsch, Portugiesisch (Brasilien), Russisch und Japanisch, mit voller Unterstützung für Schrift von rechts nach links
+• Tastenkürzel (Taste ? im Artikel) und Alt+Shift+W zum Wechsel zwischen WikiLume und der eigenen Ansicht von Wikipedia
+
+📚 BEHALTEN, WAS DU LIEST
+• Weiterlesen: zurück zu dem Absatz, an dem du aufgehört hast (abschaltbar)
+• Eine Bibliotheksseite für Lesezeichen, „Später lesen“ und Verlauf: eigene Sammlungen, eine „Später lesen“-Liste in deiner Reihenfolge, „Gelesen“-Vermerke, Suche, Sortierung und Export als Markdown-Liste
+• Markierungen und Notizen: Text auswählen, um ihn in vier Farben zu markieren oder eine Notiz hinzuzufügen. Sie werden auch nach einer Bearbeitung des Artikels an denselben Wörtern wiedergefunden. Eine Liste zu jedem Artikel, ein Tab „Markierungen“ in der Bibliothek mit Suche, und Export als Markdown
+• Eine Sicherungsdatei für alles: Lesezeichen, Verlauf, Markierungen, Notizen und Lesestatistik
+• Lesestatistik: Lesezeit (gezählt nur, solange ein Artikel im Vordergrund ist und du ihn nutzt), Artikel pro Woche, Serien, ein Jahresrückblick und ein optionales Tagesziel. Abschaltbar und löschbar
+
+🧭 WERKZEUGE FÜR DEN ARTIKEL
+• Artikel zitieren nach APA, MLA, Chicago, Harvard oder BibTeX, mit Verweis auf genau die Version, die du gelesen hast, und dem Abrufdatum, mit einem Klick kopiert
+• Kernpunkte: Sätze, die Wort für Wort aus dem Artikel stammen, jeweils mit Link zur Stelle im Text. Ohne KI
+• Zeitleiste: datierte Ereignisse aus dem Artikel, dazu Daten wie Geburt, Tod und Gründung aus Wikidata
+• Suche mit Vorschlägen (Taste /) und Ergebnissen aus mehreren Wikipedias nebeneinander
+• Vorlesen mit Pause, Absatzsprung, Tempo und Stimmenwahl, nur mit Stimmen, die auf deinem Gerät installiert sind
+• Optionale Zusammenfassung durch die im Browser eingebaute KI, geschrieben auf deinem eigenen Gerät. Sie braucht ein aktuelles Chrome auf dem Computer und fragt vor dem einmaligen Download des Modells (mehrere GB). Sie ist für Artikel auf Englisch, Spanisch, Japanisch, Deutsch und Französisch gedacht; andere Sprachen hängen davon ab, was die KI des Browsers unterstützt
+
+🔒 DATENSCHUTZ
 • Kein Konto, keine Analyse, keine Werbung, kein nachgeladener Code
-• Der einzige Netzwerkverkehr geht an die Server von Wikimedia (Wikipedia und Wikidata), die die Seite ohnehin nutzt
-• Einstellungen, Lesezeichen und Leseverlauf bleiben in Ihrem Browser
-• Die einzige angeforderte Berechtigung ist „storage“
+• Netzwerkverkehr geht nur an die eigenen Server von Wikimedia (Wikipedia, Wikidata und deren Bilder)
+• Lesezeichen, Sammlungen, Verlauf, Markierungen, Notizen, Lesestatistik und Sicherungen bleiben auf deinem Gerät. Einstellungen können über dein Browserkonto zwischen deinen eigenen Browsern synchronisiert werden
+• Die einzige angeforderte Berechtigung ist "storage"
 
-SO FUNKTIONIERT ES
-WikiLume behält den eigentlichen Artikelinhalt von Wikipedia bei (Vorlagen, Tabellen und Formeln funktionieren also weiter) und ersetzt nur den Rahmen um ihn herum. Sie können die Erweiterung jederzeit im Popup der Symbolleiste ausschalten oder mit „Original-Ansicht“ die normale Seite anzeigen.
+✨ NEU IN 2.0.0
+• Markierungen und Notizen, die auch nach einer Bearbeitung des Artikels wiedergefunden werden
+• Sammlungen, eine „Später lesen“-Liste und „Gelesen“-Vermerke auf einer neuen Bibliotheksseite
+• Artikel zitieren, und eine Lesestatistik mit optionalem Tagesziel
+• Sechs Darstellungen, ein Vorlese-Player, Kernpunkte und breite Tabellen im ganzen Fenster
+• Oberfläche in 8 Sprachen und eine Seite, die nach jedem Update die Neuigkeiten zeigt
 
-Mit Unterstützung von KI entwickelt und vom Entwickler durchgesehen.
+⚙️ SO FUNKTIONIERT ES
+WikiLume behält den eigenen Artikelinhalt von Wikipedia bei (Vorlagen, Tabellen und Formeln funktionieren also weiter) und ersetzt nur das Drumherum. Du kannst es jederzeit im Fenster der Symbolleiste ausschalten oder mit „Original-Ansicht“ die normale Seite sehen.
 
-Wikipedia-Artikel stehen unter der Lizenz CC BY-SA 4.0, und jede Seite enthält weiterhin einen Link zum Originalartikel und zu seiner Versionsgeschichte.
+Mit Hilfe von KI erstellt und vom Entwickler geprüft.
 
-WikiLume ist ein unabhängiges Projekt. Es ist weder mit der Wikimedia Foundation verbunden noch von ihr unterstützt. Wikipedia ist eine Marke der Wikimedia Foundation.
+Wikipedia-Artikel stehen unter CC BY-SA 4.0, und jede Seite behält einen Link zum Originalartikel und zu dessen Versionsgeschichte.
+
+WikiLume ist ein unabhängiges Projekt von Solvaris. Es ist weder mit der Wikimedia Foundation verbunden noch von ihr unterstützt. Wikipedia ist eine Marke der Wikimedia Foundation.
+
+🔗 LINKS
+• WikiLume-Seite: https://solvaris-website.pages.dev/projects/wikilume/
+• Solvaris: https://solvaris-website.pages.dev/
+• Datenschutzerklärung: https://drummingbird1.github.io/wikilume/privacy.html
+• Hilfe und Fehlermeldungen: https://github.com/DrummingBird1/wikilume/issues
+• Die Arbeit unterstützen (freiwillig):
+  Ko-fi: https://ko-fi.com/solvaris1
+  Buy Me a Coffee: https://buymeacoffee.com/solvaris
+  Patreon: https://www.patreon.com/c/Solvaris

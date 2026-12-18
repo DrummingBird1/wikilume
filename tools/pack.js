@@ -1,13 +1,14 @@
 // Builds store-ready zips (no dependencies):   node tools/pack.js
-//   dist/wikilume-<version>-chrome.zip   Chrome Web Store, also installable in Edge and other Chromium browsers
-//   dist/wikilume-<version>-firefox.zip  Firefox (adds browser_specific_settings; untested, see README)
+//   dist/wikilume-<version>-chrome.zip   Chrome Web Store
+//   dist/wikilume-<version>-edge.zip     Edge Add-ons (the same files)
+//   dist/wikilume-<version>-firefox.zip  addons.mozilla.org (its own manifest)
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
 const root = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-const DIRS = ['icons', 'popup', 'src', '_locales'];
+const DIRS = ['icons', 'popup', 'library', 'whatsnew', 'src', '_locales'];
 
 const crcTable = (() => {
   const t = new Uint32Array(256);
@@ -36,7 +37,15 @@ function makeZip(entries) {
   const locals = [];
   const central = [];
   let offset = 0;
-  const { time, date } = dosDateTime(new Date());
+  // the time of the last commit that touched a shipped file, not the clock: the same extension always gives the same zip, whatever else changed
+  let when = new Date();
+  try {
+    const seconds = Number(require('child_process').execFileSync('git', ['log', '-1', '--format=%ct', '--', 'manifest.json', ...DIRS], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    if (seconds) when = new Date(seconds * 1000);
+  } catch (e) {
+    /* not a git checkout */
+  }
+  const { time, date } = dosDateTime(when);
   for (const { name, data } of entries) {
     const nameBuf = Buffer.from(name, 'utf8');
     const comp = zlib.deflateRawSync(data, { level: 9 });
@@ -92,30 +101,62 @@ function walk(dir) {
   return out.sort();
 }
 
-function build(variant, manifestObj) {
-  const entries = [{ name: 'manifest.json', data: Buffer.from(JSON.stringify(manifestObj, null, 2) + '\n', 'utf8') }];
-  for (const d of DIRS) for (const rel of walk(d)) entries.push({ name: rel, data: fs.readFileSync(path.join(root, rel)) });
+/** The manifest of each store. The code is the same everywhere. */
+const MANIFESTS = {
+  chrome: (m) => m,
+  edge: (m) => m, // the same package under its own name, so that each store's upload can be told apart
+  firefox: (m) => ({
+    ...m,
+    // Firefox MV3 runs background code as an event page (scripts), not as a service worker
+    background: { scripts: ['src/releases.js', 'src/stats.js', m.background.service_worker] }, // what the service worker imports itself
+    // Firefox needs an add-on id (also required for storage.sync) and a data-collection declaration. The id is permanent: it is live on AMO.
+    browser_specific_settings: {
+      gecko: {
+        id: 'wikilume@drummingbird1.github.io',
+        strict_min_version: '140.0',
+        data_collection_permissions: { required: ['none'] },
+      },
+      // Firefox for Android learned the data-collection key in 142 (web-ext lint warns about an older minimum)
+      gecko_android: { strict_min_version: '142.0' },
+    },
+  }),
+};
+
+/** [{ name, data }] of a package. Text files get LF line ends, so the same commit gives the same bytes on every computer. */
+function files(variant) {
+  const entries = [{ name: 'manifest.json', data: Buffer.from(JSON.stringify(MANIFESTS[variant](manifest), null, 2) + '\n', 'utf8') }];
+  for (const d of DIRS) {
+    for (const rel of walk(d)) {
+      const raw = fs.readFileSync(path.join(root, rel));
+      entries.push({ name: rel, data: /\.(js|css|html|json)$/.test(rel) ? Buffer.from(raw.toString('utf8').replace(/\r\n/g, '\n'), 'utf8') : raw });
+    }
+  }
+  return entries;
+}
+
+/** Names in a zip's own table of contents, to check what was really written. */
+function listZip(buf) {
+  const names = [];
+  for (let i = buf.readUInt32LE(buf.length - 6); buf.readUInt32LE(i) === 0x02014b50; ) {
+    const n = buf.readUInt16LE(i + 28);
+    names.push(buf.toString('utf8', i + 46, i + 46 + n));
+    i += 46 + n + buf.readUInt16LE(i + 30) + buf.readUInt16LE(i + 32);
+  }
+  return names;
+}
+
+function build(variant) {
+  const entries = files(variant);
   const zip = makeZip(entries);
   const outDir = path.join(root, 'dist');
   fs.mkdirSync(outDir, { recursive: true });
   const file = path.join(outDir, `wikilume-${manifest.version}-${variant}.zip`);
   fs.writeFileSync(file, zip);
-  console.log(`${path.relative(root, file)}  ${entries.length} files, ${(zip.length / 1024).toFixed(1)} KB`);
+  const written = listZip(fs.readFileSync(file));
+  if (written.join() !== entries.map((e) => e.name).join()) throw new Error(`${file}: the zip does not hold what was packed`);
+  const sha = require('crypto').createHash('sha256').update(zip).digest('hex');
+  console.log(`${path.relative(root, file)}  ${entries.length} files, ${(zip.length / 1024).toFixed(1)} KB  sha256 ${sha}`);
 }
 
-build('chrome', manifest);
-
-// Firefox needs an add-on id (also required for storage.sync) and, on recent versions, a data-collection declaration.
-// The id is permanent once the first version is uploaded to addons.mozilla.org.
-build('firefox', {
-  ...manifest,
-  // Firefox MV3 runs background code as an event page (scripts), not as a service worker
-  background: { scripts: [manifest.background.service_worker] },
-  browser_specific_settings: {
-    gecko: {
-      id: 'wikilume@drummingbird1.github.io',
-      strict_min_version: '140.0',
-      data_collection_permissions: { required: ['none'] },
-    },
-  },
-});
+if (require.main === module) Object.keys(MANIFESTS).forEach(build);
+module.exports = { files, MANIFESTS };

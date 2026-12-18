@@ -15,8 +15,6 @@
     P582: 'wdEnded',
     P585: 'wdEvent',
   };
-  const MIN_YEAR = 1000; // same window as the text heuristic in timeline.js
-  const MAX_YEAR = 2099;
   const QID_RE = /^Q[1-9]\d{0,11}$/;
 
   const isQid = (q) => QID_RE.test(String(q || ''));
@@ -27,34 +25,32 @@
     return 'https://www.wikidata.org/w/api.php?' + q.toString();
   }
 
-  /** Wikidata time value ("+1815-12-10T00:00:00Z", precision 11 = day, 9 = year) → year or null. Low precision (decade and up) is skipped. */
-  function yearOf(value) {
-    if (!value || typeof value.time !== 'string' || !(Number(value.precision) >= 9)) return null;
-    const m = value.time.match(/^\+(\d{4,})-/); // BCE dates start with "-" and are out of the supported window anyway
-    if (!m) return null;
-    const y = Number(m[1]);
-    return y >= MIN_YEAR && y <= MAX_YEAR ? y : null;
+  /** Wikidata time value ("+1815-12-10T00:00:00Z", precision 11 = day, 9 = year, 8 = decade) → { year, kind } like timeline.findYear, or
+      null for anything vaguer. Years before the common era are negative ("-0044" is 44 BCE). */
+  function dateOf(value) {
+    const p = value && Number(value.precision);
+    const m = value && typeof value.time === 'string' && value.time.match(/^([+-])0*(\d+)-/);
+    if (!m || !(p >= 8)) return null;
+    const year = Number(m[2]) * (m[1] === '-' ? -1 : 1);
+    if (!year || year > 2099 || (p === 8 && year < 0)) return null;
+    return p === 8 ? { year: Math.floor(year / 10) * 10, kind: 'decade' } : { year, kind: year < 0 ? 'bce' : 'year' };
   }
 
-  /** wbgetentities JSON → [{ year, kind (i18n key), prop, source: 'wikidata' }], one per property and year, sorted by year. */
+  /** wbgetentities JSON → [{ year, kind, label (i18n key), source: 'wikidata' }] sorted by year. Each fact is told once: when editors
+      recorded several values for a property, the one they prefer counts, otherwise the most precise. */
   function parseEntity(json, qid) {
     const ent = json && json.entities && json.entities[qid];
     const claims = ent && ent.claims;
     if (!claims) return [];
     const out = [];
-    const seen = new Set();
     for (const prop of Object.keys(PROPS)) {
-      for (const c of claims[prop] || []) {
-        if (c.rank === 'deprecated') continue;
-        const snak = c.mainsnak;
-        if (!snak || snak.snaktype !== 'value' || !snak.datavalue) continue;
-        const year = yearOf(snak.datavalue.value);
-        if (year == null) continue;
-        const key = prop + '|' + year;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push({ year, kind: PROPS[prop], prop, source: 'wikidata' });
-      }
+      const dated = (claims[prop] || [])
+        .filter((c) => c.rank !== 'deprecated' && c.mainsnak && c.mainsnak.snaktype === 'value' && c.mainsnak.datavalue)
+        .map((c) => ({ date: dateOf(c.mainsnak.datavalue.value), weight: (c.rank === 'preferred' ? 100 : 0) + Number(c.mainsnak.datavalue.value.precision) }))
+        .filter((x) => x.date);
+      if (!dated.length) continue;
+      const { date } = dated.reduce((a, b) => (b.weight > a.weight ? b : a));
+      out.push(Object.assign({ label: PROPS[prop], source: 'wikidata' }, date));
     }
     return out.sort((a, b) => a.year - b.year);
   }
@@ -65,5 +61,5 @@
   }
 
   global.WF = global.WF || {};
-  global.WF.wikidata = { PROPS, isQid, entityUrl, yearOf, parseEntity, mergeEvents };
+  global.WF.wikidata = { PROPS, isQid, entityUrl, dateOf, parseEntity, mergeEvents };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

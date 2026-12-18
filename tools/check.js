@@ -3,6 +3,7 @@
 //  2. manifest.json is valid MV3 and every file it (and the popup) references exists
 //  3. package.json and manifest.json agree on the version
 //  4. no machine-specific paths in tracked-style files (the repo may be public, see AGENTS.md)
+//  5-7. icons and strings in use exist, everything that ships is in git, and site/ matches its generator
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -16,7 +17,7 @@ const exists = (rel) => fs.existsSync(path.join(root, rel));
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
     const rel = dir ? dir + '/' + e.name : e.name;
-    if (/^(\.git|node_modules|dist)$/.test(e.name)) continue;
+    if (/^(\.git|\.claude|node_modules|dist|archive)$/.test(e.name)) continue;
     if (e.isDirectory()) walk(rel, out);
     else out.push(rel);
   }
@@ -65,8 +66,8 @@ if (manifest) {
     }
   }
 
-  const popup = (manifest.action || {}).default_popup;
-  if (popup && exists(popup)) {
+  for (const popup of [(manifest.action || {}).default_popup, 'library/library.html', 'whatsnew/whatsnew.html']) {
+    if (!popup || !exists(popup)) { fail(`missing page: ${popup}`); continue; }
     const dir = path.posix.dirname(popup);
     for (const m of read(popup).matchAll(/(?:src|href)="([^"#?]+)"/g)) {
       if (/^(https?:|data:|\/\/)/.test(m[1])) fail(`${popup} loads a remote resource: ${m[1]}`);
@@ -90,6 +91,40 @@ const TEXT = /\.(js|json|md|css|html|yml|yaml|mdc)$/;
 for (const f of all.filter((x) => TEXT.test(x) && !/\.local\./.test(x) && !/^tools\/check\.js$/.test(x))) {
   const m = read(f).match(/[A-Za-z]:\\(Users|AI|Documents and Settings)\\/);
   if (m) fail(`${f} contains a machine-specific path (${m[0]}…). Use a relative path or describe it in words.`);
+}
+
+// 5. shipped code: every icon and every string that is asked for exists, and nothing is ever written as HTML
+const shipped = js.filter((f) => /^(src|popup|library|whatsnew)\//.test(f));
+const code = new Map(shipped.map((f) => [f, read(f)]));
+const iconNames = new Set([...read('src/content.js').split('const ICONS = {')[1].split('\n  };')[0].matchAll(/^ {4}(\w+): '/gm)].map((m) => m[1]));
+require('../src/i18n.js');
+for (const [c] of globalThis.WF.UI_LANGS) require(`../src/strings/${c}.js`);
+const used = new Set();
+const mentioned = new Set(); // labels that reach t() through a variable
+for (const [f, text] of code) {
+  if (f.startsWith('src/strings/')) continue;
+  if (/\.(innerHTML|outerHTML)\b|insertAdjacentHTML/.test(text)) fail(`${f} writes HTML; build elements instead`);
+  if (f === 'src/content.js') for (const m of text.matchAll(/\b(?:icon|menuWithPopover)\('(\w+)'/g)) if (!iconNames.has(m[1])) fail(`${f} uses an icon that does not exist: ${m[1]}`);
+  for (const m of text.matchAll(/\bt\('(\w+)'/g)) used.add(m[1]);
+  for (const m of text.matchAll(/'(\w+)'/g)) mentioned.add(m[1]);
+  for (const m of text.matchAll(/\bt\('(\w+)'/g)) if (globalThis.WF.STRINGS.en[m[1]] == null) fail(`${f} uses a string that does not exist: ${m[1]}`);
+}
+
+for (const k of Object.keys(globalThis.WF.STRINGS.en)) if (!used.has(k) && !mentioned.has(k)) fail(`string "${k}" is never used`);
+
+// 6. what ships is in git: an ignored or forgotten file would be missing from every other copy of the repository
+const ls = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' });
+if (ls.status === 0) {
+  const known = new Set(ls.stdout.split('\n'));
+  for (const f of all.filter((x) => /^(src|popup|library|whatsnew|icons|_locales)\//.test(x))) if (!known.has(f)) fail(`${f} ships but git ignores it (see .gitignore)`);
+}
+
+// 7. the project site is exactly what its generator makes, and every page names its maker
+const site = spawnSync(process.execPath, [path.join(root, 'tools', 'build-site.js'), '--check'], { encoding: 'utf8' });
+if (site.status !== 0) fail(`site/ differs from tools/build-site.js: change the script, then run "npm run site"\n${site.stderr.trim()}`);
+for (const f of all.filter((x) => /^site\/.*\.html$/.test(x))) {
+  const link = f.startsWith('site/he/') ? 'https://solvaris-website.pages.dev/he/' : 'https://solvaris-website.pages.dev';
+  if (!/<footer>.*Solvaris.*<\/footer>/.test(read(f)) || !read(f).includes(`<a href="${link}">`)) fail(`${f} lacks the "Made by Solvaris" line in its footer`);
 }
 
 if (problems.length) {

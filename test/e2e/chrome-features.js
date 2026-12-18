@@ -1,6 +1,6 @@
 // Needs the mock server (node test/e2e/mock-server.js, or just run `npm run e2e`).
-// Loads the real extension into headless Chrome and checks cover, timeline, summary consent, lightbox and multi-language search.
-// Requests to *.wikipedia.org are answered locally. The summary step never clicks "download": that would fetch a multi-GB model.
+// Loads the real extension into headless Chrome and checks cover, timeline, key points, lightbox and multi-language search.
+// Requests to *.wikipedia.org are answered locally.
 'use strict';
 const { MOCK_PORT, startChrome, makeExpect } = require('./harness');
 
@@ -19,6 +19,7 @@ function intercept(req) {
   if (/^https:\/\/www\.wikidata\.org\//.test(req.url)) {
     return { status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(WIKIDATA) };
   }
+  if (!/wikipedia\.org/.test(req.url)) return null;
   const m = req.url.match(/^https:\/\/([a-z0-9-]+)\.wikipedia\.org\//);
   const pages = ((m && WIKI[m[1]]) || []).map(([title, description, index]) => ({ title, description, index }));
   return { status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ query: { pages } }) };
@@ -44,7 +45,7 @@ function intercept(req) {
     expect('summary, bookmark and search-language controls exist', layout.summaryChip && layout.bookmarkChip && layout.searchLangButton, layout);
 
     const wide = await tab.ev(`(() => {
-      const t = document.getElementById('wide-bracket');
+      const t = document.getElementById('wide-bracket').parentElement;
       const art = document.querySelector('.wf-article').getBoundingClientRect();
       return { tableRight: Math.round(t.getBoundingClientRect().right), articleRight: Math.round(art.right), docW: document.documentElement.scrollWidth, vw: innerWidth, scrolls: t.scrollWidth > t.clientWidth };
     })()`);
@@ -62,32 +63,32 @@ function intercept(req) {
     })()`);
     expect('modern <figure> thumbnails follow the dark theme (dark box, light caption)', fig.figLum < 80 && fig.capLum > 110, fig);
 
-    const timeline = await tab.ev(`(async () => { document.querySelector('.wf-tl-chip').click(); await new Promise(r => setTimeout(r, 200)); return { items: document.querySelectorAll('.wf-tl-item').length, open: !document.querySelector('.wf-tlp').hidden }; })()`);
+    const timeline = await tab.ev(`(async () => { document.querySelector('.wf-tl-chip').click(); await new Promise(r => setTimeout(r, 600)); return { items: document.querySelectorAll('.wf-tl-item').length, open: !document.querySelector('.wf-tlp').hidden }; })()`);
     expect('timeline panel opens with events', timeline.open && timeline.items >= 4, timeline);
     const wd = await tab.ev(`(() => [...document.querySelectorAll('.wf-tl-item')].filter(li => /Wikidata|ויקינתונים/.test(li.querySelector('.wf-tl-sec') ? li.querySelector('.wf-tl-sec').textContent : '')).map(li => li.querySelector('.wf-tl-year').textContent))()`);
     expect('Wikidata birth and death years join the timeline', JSON.stringify(wd) === '["1815","1852"]', wd);
 
-    // whatever state this Chrome is in, the summary must end in a sane panel and never start a download by itself
-    const summary = await tab.ev(`(async () => {
+    // key points need no AI: they are there in every browser. Never click "download": that would fetch a multi-GB model.
+    const points = await tab.ev(`(async () => {
       document.querySelector('.wf-sum-chip').click();
+      await new Promise(r => setTimeout(r, 300));
       const p = document.querySelector('.wf-sum');
-      const read = () => ({ consent: !!p.querySelector('button.wf-chip'), lead: !!p.querySelector('.wf-lead'), items: p.querySelectorAll('.wf-sum-out li').length, text: p.querySelector('.wf-panel-body').textContent.length });
-      // Summarizer.availability() can take several seconds on a cold profile, or never answer (the reader gives up after
-      // 8 s): wait for a settled state, up to 15 s
-      let s = read();
-      for (let i = 0; i < 75 && !(s.consent || s.lead || s.items > 0); i++) {
-        await new Promise(r => setTimeout(r, 200));
-        s = read();
-      }
-      return s;
+      const items = [...p.querySelectorAll('.wf-kp > li')];
+      const article = document.querySelector('.wf-article').textContent.replace(/\\[[^\\]]*\\]/g, '').replace(/\\s+/g, ' ');
+      const quotes = items.every((li) => article.includes(li.firstElementChild.textContent));
+      const scopes = p.querySelectorAll('.wf-kp-scope option').length;
+      items[items.length - 1].querySelector('.wf-src').click();
+      await new Promise(r => setTimeout(r, 900));
+      const flash = document.querySelector('.wf-flash');
+      return { n: items.length, quotes, scopes, jumped: !!flash && flash.getBoundingClientRect().top > 0 && flash.getBoundingClientRect().top < innerHeight };
     })()`);
-    expect('summary shows consent, a fallback lead, or a result', summary.consent || summary.lead || summary.items > 0, summary);
+    expect('key points are word-for-word sentences that lead to their place', points.n >= 3 && points.quotes && points.scopes > 3 && points.jumped, points);
 
     const keys = await tab.ev(`(async () => {
       const press = (key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
       const wait = () => new Promise(r => setTimeout(r, 150));
       const before = document.documentElement.dataset.wfTheme;
-      press('t'); await wait();
+      press('t'); await wait(); press('t'); await wait(); // auto, then light, then sepia
       const after = document.documentElement.dataset.wfTheme;
       press('?'); await wait();
       const help = document.querySelector('.wf-help');
@@ -135,7 +136,7 @@ function intercept(req) {
       const active = document.querySelector('.wf-toc li.active > a');
       return { top: Math.round(h.getBoundingClientRect().top), scrolled: Math.round(scrollY), active: active && active.textContent, heading: h.textContent.replace(/\\[.*$/, '').trim() };
     })()`);
-    expect('a #fragment link scrolls to the section and the contents highlight it', jump.scrolled > 0 && jump.top >= 0 && jump.top <= 110 && jump.active === jump.heading, jump);
+    expect('a #fragment link scrolls to the section and the contents highlight it', jump.scrolled > 0 && jump.top >= 0 && jump.top <= 82 && jump.active === jump.heading, jump);
 
     expect('no console errors or exceptions in the page', browser.problems.length === 0, browser.problems);
     tab.close();

@@ -1,6 +1,6 @@
 {
   "name": "wikilume",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "license": "MIT",
   "private": true,
   "description": "Clean, modern reading experience for Wikipedia (browser extension). Free, no accounts, no subscriptions.",
@@ -11,12 +11,13 @@
     "check": "node tools/check.js",
     "test": "node --test test/*.test.js",
     "verify": "node tools/check.js && node --test test/*.test.js",
+    "canary": "node tools/canary.js",
     "e2e": "node test/e2e/run.js",
+    "e2e:firefox": "node test/e2e/firefox.js",
     "pack": "node tools/pack.js",
     "icons": "node tools/make-icons.js",
     "site": "node tools/build-site.js",
     "check-store": "node tools/check-store.js",
-    "screenshots": "node tools/make-screenshots.js && node tools/make-promo.js",
-    "screenshots:langs": "node tools/make-screenshots-langs.js"
+    "screenshots": "node tools/make-screenshots.js && node tools/make-promo.js"
   }
 }
