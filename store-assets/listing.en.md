@@ -2,12 +2,12 @@
 
 Paste these into the Developer Dashboard → Store listing. Limits are the store's.
 
-## Name (max 75; comes from `_locales/en/messages.json`)
+## Name (max 75; comes from `extension/_locales/en/messages.json`)
 WikiLume – Clean Wikipedia Reader
 
 > Name chosen: WikiLume (2026-11-09). Before submitting, search the Web Store and trademark registries by hand (see `NAME-CHECK.md`).
 
-## Short description (max 132; comes from `_locales/en/messages.json`, must match)
+## Short description (max 132; comes from `extension/_locales/en/messages.json`, must match)
 A clean, modern reading layout for Wikipedia: themes, contents, bookmarks, multi-language search. Free, no accounts.
 
 ## Category
@@ -33,7 +33,7 @@ Highlights, notes and reading stats stay on the device (browser storage); they a
 Use the published `privacy.html` of the site (see `PUBLISHING.md`).
 
 ## Images
-- Icon 128×128: `icons/icon128.png` (inside the zip)
+- Icon 128×128: `extension/icons/icon128.png` (inside the zip)
 - Screenshots (1280×800): `store-assets/screenshots/<code>/1…5-*.png`, one set per listing language (picture credits: `store-assets/screenshots/CREDITS.md`)
 - Small promo tile (440×280): `store-assets/promo/en/promo-small-440x280.png` (each language has its own in `store-assets/promo/<code>/`)
 - Marquee (1400×560): `store-assets/promo/en/promo-marquee-1400x560.png`

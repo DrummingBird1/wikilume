@@ -6,12 +6,12 @@ Everything the store asks for is in this folder. What is left needs the owner (a
 | Item | File |
 |---|---|
 | Extension packages | `npm run pack` → `dist/chrome/`, `dist/edge/`, `dist/firefox/`, one zip each (SHA-256 is printed) |
-| Icon 128×128 | `icons/icon128.png` (in the zip) |
+| Icon 128×128 | `extension/icons/icon128.png` (in the zip) |
 | 5 screenshots 1280×800 per listing language | `store-assets/screenshots/<code>/` (that language's own Wikipedia and interface; regenerate with `npm run screenshots`, needs internet). Pictures come only from Wikimedia Commons; credits in `store-assets/screenshots/CREDITS.md` |
 | Small promo tile 440×280 and marquee 1400×560, one pair per language | `store-assets/promo/<code>/promo-*.png` |
 | Edge store logo 300×300 | `store-assets/edge-logo-300x300.png` |
 | **Detailed description per language, paste-ready** (plain text, the whole file is the description) | `store-assets/descriptions/<code>.txt` for `en`, `he`, `es`, `fr`, `de`, `pt-BR`, `ru`, `ja` |
-| Notes per language (name, short description, category; no description text) | `store-assets/listing.<code>.md`; name and short description also in `_locales/<code>/messages.json` |
+| Notes per language (name, short description, category; no description text) | `store-assets/listing.<code>.md`; name and short description also in `extension/_locales/<code>/messages.json` |
 | Single purpose, permission reasons, data disclosures | `store-assets/listing.en.md` |
 | Privacy policy page (EN/HE) and project site | `site/` (build with `npm run site`) |
 | Name research | `store-assets/NAME-CHECK.md` |
@@ -23,7 +23,7 @@ Everything the store asks for is in this folder. What is left needs the owner (a
 1. **Name**: WikiLume was chosen (the old name WikiFree clashed with wikifree.com; see `NAME-CHECK.md`). Search the Web Store and a trademark registry by hand before submitting.
 2. **Developer account**: the owner already has one. Open https://chrome.google.com/webstore/devconsole.
 3. **Site is published** (GitHub Pages, deployed from `main` by `.github/workflows/pages.yml` when `site/` changes): https://drummingbird1.github.io/wikilume/ . Privacy policy URL for the dashboard: https://drummingbird1.github.io/wikilume/privacy.html . Repository: https://github.com/DrummingBird1/wikilume .
-4. **Store URL**: done. The site's install button points at the live listing (`STORE_URL` was replaced in `tools/build-site.js`). If the listing address ever changes, edit it there, run `npm run site` and push to `main`.
+4. **Store URL**: done. The site's install button points at the live listing (`STORE_URL` was replaced in `scripts/build-site.js`). If the listing address ever changes, edit it there, run `npm run site` and push to `main`.
 5. **License**: MIT, see `LICENSE` (done).
 6. **Test by hand in a normal Chrome**: load unpacked, open real articles. See the checklist in `docs/BACKLOG.md` (automated runs need Chrome for Testing because branded Chrome ignores `--load-extension`; a hand check in the owner's own Chrome is still worth doing).
 7. **Run the gate**: `npm run verify && npm run e2e && npm run pack && npm run check-store`. `check-store` fails until the placeholders are replaced.
@@ -45,7 +45,7 @@ Upload `dist/edge/wikilume-<version>-edge.zip`. Description from `descriptions/<
 large tile 1400×560, screenshots 1280×800. Single purpose, permission reasons and privacy answers as for Chrome.
 
 ## Store form fields (the same addresses in every store and language)
-The descriptions in `descriptions/<code>.txt` carry the same links in their Links section; `test/descriptions.test.js` checks that every
+The descriptions in `descriptions/<code>.txt` carry the same links in their Links section; `tests/descriptions.test.js` checks that every
 language has its file, every link, the section order and no Markdown.
 
 | Field | Chrome Web Store | Microsoft Edge (Partner Center) | Firefox (AMO) | Address |
@@ -58,4 +58,4 @@ The description files are plain text with emoji headings and `•` bullets, so t
 breaks and makes the addresses links). Limits: Edge 10,000 characters, Chrome 16,000; every file stays under 10,000.
 
 ## Every later release
-Bump `manifest.json` and `package.json` together, `npm run verify && npm run e2e && npm run pack`, upload the new zip, add notes. Keep the privacy policy, permissions text, screenshots and **all eight listings** in step with the code (`check-store` guards the permission list and that every listing exists and matches `_locales`).
+Bump `extension/manifest.json` and `package.json` together, `npm run verify && npm run e2e && npm run pack`, upload the new zip, add notes. Keep the privacy policy, permissions text, screenshots and **all eight listings** in step with the code (`check-store` guards the permission list and that every listing exists and matches `_locales`).

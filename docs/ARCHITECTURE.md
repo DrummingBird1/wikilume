@@ -1,6 +1,6 @@
 # Architecture
 
-How WikiLume works and why it is built this way. Read this before changing `src/content.js`.
+How WikiLume works and why it is built this way. Read this before changing `extension/src/content.js`.
 
 ## Page takeover (the core idea)
 WikiLume does **not** re-fetch or re-render the article. The content script runs at `document_start`, and when the page is a normal
@@ -19,28 +19,28 @@ article it keeps Wikipedia's rendered DOM and swaps only the surroundings:
 6. **Bypass:** "Original view" sets `sessionStorage['wf-bypass']` and reloads; a floating pill brings the reader back.
 
 ## Modules
-The content scripts load in the order of `manifest.json`. Everything attaches to `globalThis.WF`.
+The content scripts load in the order of `extension/manifest.json`. Everything attaches to `globalThis.WF`.
 
 | File | Job | DOM |
 |---|---|---|
-| `src/i18n.js`, `src/strings/<code>.js` | settings, defaults, language choice; one file of strings per interface language | no |
-| `src/bookmarks.js`, `src/history.js`, `src/backup.js` | stored data, import checks, one backup file | list rendering only |
-| `src/theme.js` | which theme applies, Wikipedia's own colour classes, contrast repair | yes |
-| `src/wiki-dom.js` | **the only place that knows Wikipedia's selectors**; facts read from the page (title, description, dates, languages, lead image) | reads |
-| `src/api.js` | every request: allowed hosts, at most 3 at a time, cache, abort, `Retry-After`, `Api-User-Agent` | no |
-| `src/anchor.js` | describes a place in an article and finds it again | `collect` only |
-| `src/wide.js` | wide tables and formulas | yes |
-| `src/timeline.js`, `src/wikidata.js`, `src/keypoints.js`, `src/summary.js` | text in, data out | no |
-| `src/voices.js` | which voices may read aloud: on-device ones only | no |
-| `src/notes.js` | highlights and notes: storage, matching a saved quote in the text again, Markdown | no |
-| `src/highlights.js` | the selection toolbar, `<mark>` elements over Wikipedia's own text nodes, the note editor and panel | yes |
-| `src/cite.js` | citations in five styles from title, host, revision and dates | no |
-| `src/stats.js` | reading time per day, streaks, weeks, the year, the daily goal | no |
-| `src/releases.js` | release notes, when the what's-new page opens, the developer's and donation links | no |
-| `src/content.js` | the reader itself: puts the above together | yes |
-| `src/background.js` | the keyboard command, opening the library, opening the what's-new page on install and update, writing the reading-time ticks of all tabs one at a time | no |
+| `extension/src/i18n.js`, `extension/src/strings/<code>.js` | settings, defaults, language choice; one file of strings per interface language | no |
+| `extension/src/bookmarks.js`, `extension/src/history.js`, `extension/src/backup.js` | stored data, import checks, one backup file | list rendering only |
+| `extension/src/theme.js` | which theme applies, Wikipedia's own colour classes, contrast repair | yes |
+| `extension/src/wiki-dom.js` | **the only place that knows Wikipedia's selectors**; facts read from the page (title, description, dates, languages, lead image) | reads |
+| `extension/src/api.js` | every request: allowed hosts, at most 3 at a time, cache, abort, `Retry-After`, `Api-User-Agent` | no |
+| `extension/src/anchor.js` | describes a place in an article and finds it again | `collect` only |
+| `extension/src/wide.js` | wide tables and formulas | yes |
+| `extension/src/timeline.js`, `extension/src/wikidata.js`, `extension/src/keypoints.js`, `extension/src/summary.js` | text in, data out | no |
+| `extension/src/voices.js` | which voices may read aloud: on-device ones only | no |
+| `extension/src/notes.js` | highlights and notes: storage, matching a saved quote in the text again, Markdown | no |
+| `extension/src/highlights.js` | the selection toolbar, `<mark>` elements over Wikipedia's own text nodes, the note editor and panel | yes |
+| `extension/src/cite.js` | citations in five styles from title, host, revision and dates | no |
+| `extension/src/stats.js` | reading time per day, streaks, weeks, the year, the daily goal | no |
+| `extension/src/releases.js` | release notes, when the what's-new page opens, the developer's and donation links | no |
+| `extension/src/content.js` | the reader itself: puts the above together | yes |
+| `extension/src/background.js` | the keyboard command, opening the library, opening the what's-new page on install and update, writing the reading-time ticks of all tabs one at a time | no |
 
-`library/` and `whatsnew/` are extension pages, `popup/` the toolbar popup; they use the storage modules above.
+`extension/library/` and `extension/whatsnew/` are extension pages, `extension/popup/` the toolbar popup; they use the storage modules above.
 
 ## Layout
 `#wf-root` contains the sticky header, a CSS grid (`.wf-layout`: TOC, hero, article, aside, footer) and floating UI (back-to-top,
@@ -75,7 +75,7 @@ Outside the extension (mock page tests) `i18n.js` and `bookmarks.js` fall back t
   same wiki) when the cite panel opens.
 - The what's-new page, the popup and the library link to the developer's website and three donation pages. They are plain links
   without parameters, opened only by a click; nothing is fetched from them.
-- Every request goes through `src/api.js`, which refuses other hosts, sends no cookies and sends `Api-User-Agent: WikiLume/<version> (<repository>)`, as
+- Every request goes through `extension/src/api.js`, which refuses other hosts, sends no cookies and sends `Api-User-Agent: WikiLume/<version> (<repository>)`, as
   Wikimedia's policy asks.
 
 ## Decisions worth knowing
@@ -96,15 +96,15 @@ Outside the extension (mock page tests) `i18n.js` and `bookmarks.js` fall back t
 - **Lightbox:** image links (`a.image`, `a.mw-file-description`) are intercepted in the capture phase. The large URL is the largest
   standard Wikimedia width (1920/1280/960/500) not exceeding `data-file-width`; on error it falls back to the thumbnail.
   Ctrl/Cmd/Shift/middle clicks are left alone.
-- **Key points:** `src/keypoints.js` scores whole sentences (position, the article's frequent words, words of the title; one per section) and shows them
+- **Key points:** `extension/src/keypoints.js` scores whole sentences (position, the article's frequent words, words of the title; one per section) and shows them
   unchanged, each with a link to its block. No model is involved.
-- **Summary:** optional extra in the same panel. `src/summary.js` wraps Chrome's `Summarizer` API (on-device, free): `check()` first, then
+- **Summary:** optional extra in the same panel. `extension/src/summary.js` wraps Chrome's `Summarizer` API (on-device, free): `check()` first, then
   an explicit click when the model has to be downloaded, then streaming. Output is rendered as text only. It writes en, es, ja, de and fr;
   for other languages it is asked for English.
-- **Timeline:** `src/timeline.js` splits prose into sentences, finds the first plausible date (a year 1000–2099, a decade, a range, a year BCE), scores it (position,
+- **Timeline:** `extension/src/timeline.js` splits prose into sentences, finds the first plausible date (a year 1000–2099, a decade, a range, a year BCE), scores it (position,
   preceding preposition, quantity words such as "more than"), caps events per section, and sorts chronologically. Pure functions.
-- **Timeline + Wikidata:** `src/wikidata.js` turns birth/death/founding/start/end/point-in-time claims into events marked `source: 'wikidata'`, one value for each property; `mergeEvents` puts them in front of text events of the same year.
-- **Shortcuts:** in-page keys live in `wireKeys()`; the `toggle-reader` command (Alt+Shift+W) goes through `src/background.js`, a stateless service worker that only messages the active tab. Firefox gets it as an event page (`background.scripts`, see `tools/pack.js`).
+- **Timeline + Wikidata:** `extension/src/wikidata.js` turns birth/death/founding/start/end/point-in-time claims into events marked `source: 'wikidata'`, one value for each property; `mergeEvents` puts them in front of text events of the same year.
+- **Shortcuts:** in-page keys live in `wireKeys()`; the `toggle-reader` command (Alt+Shift+W) goes through `extension/src/background.js`, a stateless service worker that only messages the active tab. Firefox gets it as an event page (`background.scripts`, see `scripts/pack.js`).
 - **Cover photo:** shown only when the article's lead image is a landscape photo (width/height ≥ 1.25); portrait lead images stay a small
   picture beside the title (when there is no infobox).
 - **Search languages:** chosen in a popover on the search box (`searchLangs`), merged round-robin after this wiki's results.
@@ -127,7 +127,7 @@ marks are `<mark class="wf-hl">` elements around Wikipedia's own text nodes (spl
 otherwise stay as they were. All marks are removed and drawn again when the stored highlights change.
 
 ## What's new
-`chrome.runtime.onInstalled` decides through `WF.releases.onInstalled()`: an install opens `whatsnew/whatsnew.html?welcome=1`, an
+`chrome.runtime.onInstalled` decides through `WF.releases.onInstalled()`: an install opens `extension/whatsnew/whatsnew.html?welcome=1`, an
 update from another version opens `whatsnew.html?from=<old>` and sets `whatsNew` for the popup; the same version (a development
-reload) opens nothing. Every release adds an entry to `RELEASES` in `src/releases.js` with string keys for the summary (3 to 5
+reload) opens nothing. Every release adds an entry to `RELEASES` in `extension/src/releases.js` with string keys for the summary (3 to 5
 lines), what was added, changed and fixed; a patch without its own entry shows the notes of its minor version.
