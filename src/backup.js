@@ -11,7 +11,8 @@
   }
 
   /** Reads version 1 (bookmarks only) and version 2 files. Adds what is missing and never removes anything. Settings are left alone
-      unless `withSettings`. Resolves with { added, skipped, history, notes }. Reading stats are merged day by day (the longer time wins). */
+      unless `withSettings`. History and stats are skipped while
+      the reader has them switched off. Resolves with { added, skipped, updated, history, notes }. Reading stats are merged day by day (the longer time wins). */
   async function importAll(text, withSettings) {
     let data;
     try {
@@ -20,10 +21,11 @@
       throw new Error('invalid');
     }
     const result = await WF.bookmarks.importJSON(text); // rejects what is not ours
-    result.history = data && Array.isArray(data.history) ? await WF.history.merge(data.history) : 0;
-    result.notes = data && Array.isArray(data.notes) ? await WF.notes.merge(data.notes) : 0;
-    if (data && data.stats && typeof data.stats === 'object' && !Array.isArray(data.stats)) await WF.stats.merge(data.stats);
     if (withSettings && data && data.settings) await WF.saveSettings(WF.cleanSettings(data.settings));
+    const on = await WF.loadSettings(); // history or stats the reader switched off stay off: the file does not bring them back
+    result.history = on.history !== false && data && Array.isArray(data.history) ? await WF.history.merge(data.history) : 0;
+    result.notes = data && Array.isArray(data.notes) ? await WF.notes.merge(data.notes) : 0;
+    if (on.stats !== false && data && data.stats && typeof data.stats === 'object' && !Array.isArray(data.stats)) await WF.stats.merge(data.stats);
     return result;
   }
 

@@ -71,7 +71,7 @@ test('export then import round-trips and merges without overwriting', async () =
   clear();
   await BM.add(sample({ key: 'One', title: 'Local title wins', added: 5 }));
   const res = await BM.importJSON(dump);
-  assert.deepEqual(res, { added: 1, skipped: 1 });
+  assert.deepEqual(res, { added: 1, skipped: 1, updated: 0 });
   const all = await BM.list();
   assert.equal(all.length, 2);
   assert.equal(all.find((e) => e.key === 'One').title, 'Local title wins');
@@ -89,7 +89,7 @@ test('import treats the file as untrusted', async () => {
     'not an object',
   ] });
   const res = await BM.importJSON(file);
-  assert.deepEqual(res, { added: 2, skipped: 4 });
+  assert.deepEqual(res, { added: 2, skipped: 4, updated: 0 });
   const all = await BM.list();
   assert.equal(all.find((e) => e.key === 'Script_thumb').thumb, '');
   await assert.rejects(() => BM.importJSON('{not json'), /invalid/);
@@ -159,4 +159,24 @@ test('a bookmark exported with collections, read mark and place comes back the s
   const [e] = await BM.list();
   assert.deepEqual([e.lists, e.order, e.done > 0], [['later', 'Physics'], 1, true]);
   assert.equal(BM.toEntry({ host: 'en.wikipedia.org', key: 'X', order: 5 }).order, undefined, 'a place only for queued articles');
+});
+
+test('import adds the file\'s collections, queue place and read mark to a bookmark that is already saved', async () => {
+  clear();
+  await BM.add(sample({ key: 'Queued here' }));
+  await BM.setList(BM.idFor('en.wikipedia.org', 'Queued here'), BM.LATER, true);
+  await BM.add(sample({ key: 'Ada Example', title: 'Local title' }));
+  const id = BM.idFor('en.wikipedia.org', 'Ada Example');
+  await BM.setCollections(id, ['Mine']);
+  const file = JSON.stringify({ bookmarks: [
+    { host: 'en.wikipedia.org', key: 'Ada_Example', title: 'File title', lists: ['later', 'Physics'], order: 1, done: 123 },
+    { host: 'en.wikipedia.org', key: 'Queued_here', lists: ['later'], order: 7 },
+  ] });
+  const res = await BM.importJSON(file);
+  assert.deepEqual(res, { added: 0, skipped: 2, updated: 1 });
+  const e = (await BM.list()).find((x) => x.key === 'Ada_Example');
+  assert.equal(e.title, 'Local title', 'this copy stays');
+  assert.deepEqual([e.lists.slice().sort(), e.done], [['Mine', 'Physics', 'later'], 123]);
+  assert.deepEqual(BM.queue(await BM.list()).map((x) => x.key), ['Queued_here', 'Ada_Example'], 'joins the end of the queue');
+  assert.deepEqual(await BM.importJSON(file), { added: 0, skipped: 2, updated: 0 }, 'a second import changes nothing');
 });

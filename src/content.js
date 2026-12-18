@@ -1205,13 +1205,18 @@
     };
     input.addEventListener('input', render);
     exportBtn.addEventListener('click', () => {
-      BM.download('wikilume-bookmarks-' + new Date().toISOString().slice(0, 10) + '.json', BM.exportJSON(all));
+      BM.download('wikilume-bookmarks-' + new Date().toLocaleDateString('sv-SE') + '.json', BM.exportJSON(all));
     });
     importBtn.addEventListener('click', () => {
       msg.textContent = '';
       BM.pickFile()
-        .then((text) => BM.importJSON(text))
-        .then((r) => { msg.textContent = t('bmImported', r); })
+        .then(async (text) => {
+          const r = await BM.importJSON(text);
+          // a full backup: this menu takes its bookmarks only, so point to the library for the rest
+          let more = false;
+          try { const d = JSON.parse(text); more = ['notes', 'history'].some((k) => Array.isArray(d[k]) && d[k].length) || !!(d.stats && Object.keys(d.stats).length); } catch (e) { /* importJSON checked it */ }
+          msg.textContent = t('bmImported', r) + (more ? ' ' + t('bmImportedMore') : '');
+        })
         .catch((err) => { if (err && err.message !== 'cancelled') msg.textContent = t('bmImportError'); });
     });
     BM.onChange(render);
@@ -1582,7 +1587,12 @@
       if (article) counted = true;
       const ms = pendingMs;
       pendingMs = 0;
-      WF.stats.add(ms, article).catch(() => {});
+      // the background writes the ticks of all tabs one after another; straight to storage only where it cannot be reached
+      try {
+        chrome.runtime.sendMessage({ type: 'wf-stat', ms, article }, (ok) => {
+          if (chrome.runtime.lastError || ok !== true) WF.stats.add(ms, article).catch(() => {});
+        });
+      } catch (e) { /* the extension was updated or removed: this page is stale and its minutes are dropped */ }
     };
     setInterval(() => {
       if (!reading()) return;
@@ -1595,6 +1605,13 @@
   }
 
   let toastTimer = 0;
+  /* After an update or removal the browser cuts this old copy of the script off from the extension: saving, highlighting and opening
+     the library would fail without a word. Say so instead, once per click on one of our controls. */
+  const alive = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
+  window.addEventListener('click', (e) => {
+    if (!alive() && e.target instanceof Element && e.target.closest('#wf-root :is(button, a.wf-chip, select, input)')) toast(t('updatedReload'));
+  }, true);
+
   function toast(message) {
     if (!ui.toast) {
       ui.toast = h('div', 'wf-toast');

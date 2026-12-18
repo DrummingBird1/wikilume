@@ -38,7 +38,7 @@ The content scripts load in the order of `manifest.json`. Everything attaches to
 | `src/stats.js` | reading time per day, streaks, weeks, the year, the daily goal | no |
 | `src/releases.js` | release notes, when the what's-new page opens, the developer's and donation links | no |
 | `src/content.js` | the reader itself: puts the above together | yes |
-| `src/background.js` | the keyboard command, opening the library, opening the what's-new page on install and update | no |
+| `src/background.js` | the keyboard command, opening the library, opening the what's-new page on install and update, writing the reading-time ticks of all tabs one at a time | no |
 
 `library/` and `whatsnew/` are extension pages, `popup/` the toolbar popup; they use the storage modules above.
 
@@ -58,7 +58,7 @@ direction for placement and set `dir` on their content.
 | Reading place | `anchor` in the history entry: section id, number of the block, FNV hash of its first 48 characters, fraction | no article text is stored; after an edit the hash is looked for nearby, then the section, then the percentage |
 | Collections, read marks, queue | the same bookmark: other names in `lists`, `done` (time), `order` (place in the read-later queue) | 1.x ignores the fields |
 | Highlights and notes | `chrome.storage.local`, one key each `hl:<host>|<Title>|<id>` = `{quote ≤600, prefix ≤32, suffix ≤32, note ≤2000, color, anchor}` | the quote with a few characters around it is what finds it again; the anchor (as for the reading place) only says where to look first. Not stored when highlighting is off |
-| Reading stats | `chrome.storage.local`, one key per day `stat:YYYY-MM-DD` = `{ms, a: [host|Title…]}` | about 400 days kept; time counts only while the tab is visible and was used in the last 90 s (or reads aloud); setting `stats` turns it off |
+| Reading stats | `chrome.storage.local`, one key per day `stat:YYYY-MM-DD` = `{ms, a: [host|Title…]}` | about 400 days kept; time counts only while the tab is visible and was used in the last 90 s (or reads aloud); setting `stats` turns it off; tabs send their ticks to the background script, which writes them one after another (a read-add-write from two tabs at once would lose one) |
 | Update note | `chrome.storage.local` `whatsNew` = `{version, from, open}` | written on update by the background script; the popup shows the summary while `open` |
 | Bypass flag | `sessionStorage` | per tab, per wiki origin |
 

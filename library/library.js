@@ -337,7 +337,7 @@
     if (confirm(t('statsClearAsk'))) await ST.clear();
   });
 
-  const day = () => new Date().toISOString().slice(0, 10);
+  const day = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD on the reader's own calendar
   $('save').addEventListener('click', async () => BM.download('wikilume-backup-' + day() + '.json', await BK.exportAll()));
   $('markdown').addEventListener('click', () => BM.download('wikilume-' + day() + '.md', BK.toMarkdown(saved, t('libTitle')), 'text/markdown'));
   $('notesMd').addEventListener('click', () => BM.download('wikilume-notes-' + day() + '.md', NO.toMarkdown(notes, t('highlights')), 'text/markdown'));
@@ -352,7 +352,13 @@
   });
 
   let turn = 0;
+  // a change from another tab (a visit saved, a reading tick) must not redraw under an open drop-down list: wait until it closes
+  let waiting = false;
+  document.addEventListener('focusout', (e) => {
+    if (waiting && e.target.tagName === 'SELECT') { waiting = false; reload(); }
+  });
   async function reload() {
+    if (document.activeElement && document.activeElement.tagName === 'SELECT') { waiting = true; return; }
     const mine = ++turn;
     const now = await Promise.all([BM.list(), HI.list(), NO.list(), ST.all(), WF.loadSettings()]);
     if (mine !== turn) return; // a newer change is being drawn already

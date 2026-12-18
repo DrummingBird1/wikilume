@@ -43,7 +43,7 @@ function findFirefox() {
     ['extensions.webextOptionalPermissionPrompts', false], ['browser.shell.checkDefaultBrowser', false], ['datareporting.policy.dataSubmissionEnabled', false], ['ui.systemUsesDarkTheme', 0],
   ].map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
   const port = 20000 + Math.floor(Math.random() * 20000);
-  const fx = spawn(findFirefox(), ['--headless', '--no-remote', '--profile', profile, `--remote-debugging-port=${port}`, 'about:blank'], { stdio: 'ignore' });
+  const fx = spawn(findFirefox(), ['--headless', '--no-remote', '--profile', profile, `--remote-debugging-port=${port}`, 'about:blank'], { stdio: 'ignore', env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } }); // system access: to run checks inside the extension's own pages
 
   let ws = null;
   try {
@@ -74,8 +74,10 @@ function findFirefox() {
 
     // a first install opens the welcome page in a tab of its own: check it, close it, and keep working in the first tab
     let tree = [];
-    for (let i = 0; i < 20 && tree.length < 2; i++) { await sleep(250); tree = (await send('browsingContext.getTree', {})).contexts; }
-    const welcome = tree.filter((t) => /^moz-extension:\/\/.*\/whatsnew\/whatsnew\.html\?welcome=1$/.test(t.url));
+    // the new tab appears as about:blank first and gets its address a moment later, so wait for the address, not the tab
+    const isWelcome = (t) => /^moz-extension:\/\/.*\/whatsnew\/whatsnew\.html\?welcome=1$/.test(t.url);
+    for (let i = 0; i < 40 && !tree.some(isWelcome); i++) { await sleep(250); tree = (await send('browsingContext.getTree', {})).contexts; }
+    const welcome = tree.filter(isWelcome);
     expect('a first install opens the welcome page', welcome.length === 1, tree.map((t) => t.url));
     for (const t of welcome) await send('browsingContext.close', { context: t.context });
     const context = tree.find((t) => !welcome.includes(t)).context;
@@ -121,6 +123,30 @@ function findFirefox() {
 
     const ours = problems.filter((p) => !/NetworkError|NS_ERROR|Failed to load|CORS|Cross-Origin/i.test(p));
     expect('no errors in the page', ours.length === 0, ours);
+
+    // the extension's own pages, in three interface languages: they all draw, without an error. Firefox does not let the test drive a
+    // tab to an extension address, so the library tab opened above walks itself from page to page.
+    const lib = tabs.find((t) => /^moz-extension:.*library\.html/.test(t.url));
+    const base = lib.url.replace(/library\/.*$/, '');
+    const inLib = async (expression) => {
+      const r = await send('script.evaluate', { expression: `(async () => JSON.stringify(await (${expression})))()`, target: { context: lib.context }, awaitPromise: true, resultOwnership: 'none' });
+      if (r.type === 'exception') throw new Error(r.exceptionDetails.text);
+      return r.result.value === undefined ? undefined : JSON.parse(r.result.value);
+    };
+    const pages = ['popup/popup.html', ...['all', 'later', 'history', 'notes', 'stats', 'backup'].map((x) => 'library/library.html?' + x + '#' + x), 'whatsnew/whatsnew.html?from=1.1.1', 'whatsnew/whatsnew.html?welcome=1'];
+    const drawn = [];
+    const start = problems.length;
+    for (const ui of ['en', 'he', 'ja']) {
+      await inLib(`browser.storage.sync.set({ uiLang: '${ui}' }).then(() => true)`);
+      for (const pg of pages) {
+        await inLib(`(location.href = ${JSON.stringify(base + pg)}, true)`).catch(() => {});
+        await sleep(900);
+        const r = await inLib(`({ at: location.href, dir: document.documentElement.dir || 'ltr', text: document.body.innerText.trim().length })`);
+        if (!(r.at === base + pg && r.text > 20 && (r.dir === 'rtl') === (ui === 'he'))) drawn.push(ui + ' ' + pg + ' ' + JSON.stringify(r));
+      }
+    }
+    expect('the popup, every library tab and the what\'s-new pages draw in English, Hebrew and Japanese', drawn.length === 0, drawn);
+    expect('no errors on the extension\'s pages', problems.length === start, problems.slice(start));
     process.exitCode = report('firefox');
   } catch (e) {
     console.error('E2E ERROR', e);

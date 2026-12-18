@@ -83,6 +83,15 @@ const PAGE = `http://127.0.0.1:${MOCK_PORT}/wiki/Ada_Example`;
     // opening an article added a visit, so the oldest of the 200 made room for it, as in 1.1.1
     expect('bookmarks and history read back complete', lists.b === 50 && lists.h === 199 && lists.first === 'כותרת 記事 49', lists);
     expect('no console errors or exceptions', browser.problems.length === 0, browser.problems);
+
+    // the next update while this article stays open: the old page can no longer save, so a click on our controls says to reload
+    const opensBefore = browser.opened.length;
+    await browser.ext(`(setTimeout(() => chrome.runtime.reload(), 50), true)`); // as an update does; the popup page closes with it
+    await new Promise((r) => setTimeout(r, 2500));
+    const stale = await tab.ev(`(async () => { document.querySelector('.wf-bm-chip').click(); await new Promise((r) => setTimeout(r, 300));
+      const t = document.querySelector('.wf-toast'); return { shown: !!t && t.classList.contains('show'), text: t && t.textContent }; })()`);
+    expect('a page left open across an update says to reload it when a control is used', stale.shown && /WikiLume/.test(stale.text) && stale.text.length > 20, stale);
+    expect('reloading the same version opens no what\'s-new page', browser.opened.length === opensBefore, browser.opened);
   } catch (e) {
     console.error('E2E ERROR', e);
     report('chrome-upgrade (up to the error)');

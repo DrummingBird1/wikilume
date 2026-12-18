@@ -51,16 +51,38 @@ test('everything survives export and import into an empty browser', async () => 
   const file = await BK.exportAll();
   const before = [await BM.list(), await HI.list(), await NO.list(), await ST.all()];
   clear();
-  assert.deepEqual(await BK.importAll(file, true), { added: 1, skipped: 0, history: 1, notes: 1 });
+  assert.deepEqual(await BK.importAll(file, true), { added: 1, skipped: 0, updated: 0, history: 1, notes: 1 });
   assert.deepEqual([await BM.list(), await HI.list(), await NO.list(), await ST.all()], before);
   const s = await globalThis.WF.loadSettings();
   assert.equal(s.theme + s.size, 'sepia21');
-  assert.deepEqual(await BK.importAll(file, false), { added: 0, skipped: 1, history: 0, notes: 0 }); // again: nothing new
+  assert.deepEqual(await BK.importAll(file, false), { added: 0, skipped: 1, updated: 0, history: 0, notes: 0 }); // again: nothing new
+});
+
+test('a restore leaves history and stats out while the reader has them switched off', async () => {
+  clear();
+  await BM.add(V1);
+  await HI.record({ host: 'en.wikipedia.org', key: 'Moon', title: 'Moon', pct: 40 });
+  await ST.add(120000, 'en.wikipedia.org|Moon');
+  const file = await BK.exportAll();
+  clear();
+  await ST.clear(); // stats live in memory in these tests, not in localStorage
+  await globalThis.WF.saveSettings({ history: false, stats: false });
+  const r = await BK.importAll(file, false);
+  assert.equal(r.history, 0);
+  assert.deepEqual([(await HI.list()).length, Object.keys(await ST.all()).length, (await BM.list()).length], [0, 0, 1]);
+});
+
+test('a highlight that is twice in a file comes back as its newest copy', async () => {
+  clear();
+  const h = { host: 'en.wikipedia.org', key: 'Moon', id: 'abcd1234', title: 'Moon', quote: 'the Moon', color: 'yellow' };
+  const file = JSON.stringify({ app: 'WikiLume', version: 2, bookmarks: [], notes: [{ ...h, note: 'new', updated: 2000 }, { ...h, note: 'old', updated: 1000 }] });
+  await BK.importAll(file, false);
+  assert.equal((await NO.list())[0].note, 'new');
 });
 
 test('a version 1 export still imports, rubbish does not', async () => {
   clear();
-  assert.deepEqual(await BK.importAll(JSON.stringify({ app: 'WikiLume', version: 1, bookmarks: [V1, { host: 'evil.com', key: 'x' }] })), { added: 1, skipped: 1, history: 0, notes: 0 });
+  assert.deepEqual(await BK.importAll(JSON.stringify({ app: 'WikiLume', version: 1, bookmarks: [V1, { host: 'evil.com', key: 'x' }] })), { added: 1, skipped: 1, updated: 0, history: 0, notes: 0 });
   await assert.rejects(BK.importAll('nope'), /invalid/);
   await assert.rejects(BK.importAll('{"a":1}'), /invalid/);
 });

@@ -202,19 +202,32 @@
     try { data = JSON.parse(text); } catch (e) { throw new Error('invalid'); }
     const arr = Array.isArray(data) ? data : data && Array.isArray(data.bookmarks) ? data.bookmarks : null;
     if (!arr) throw new Error('invalid');
-    const existing = new Set((await store.all()).map(([k]) => k));
+    const stored = new Map((await store.all()).map(([k, v]) => [k, toEntry(v, false)]).filter(([, v]) => v));
+    let last = Math.max(0, ...[...stored.values()].map((x) => x.order || 0));
     const batch = {};
     let skipped = 0;
+    let updated = 0;
     for (const raw of arr.slice(0, 20000)) {
       const e = toEntry(raw, true);
       if (!e) { skipped++; continue; }
       const id = idOf(e);
-      if (existing.has(id) || batch[id]) { skipped++; continue; }
-      batch[id] = e;
+      if (batch[id] && !stored.has(id)) { skipped++; continue; }
+      const had = batch[id] || stored.get(id);
+      if (!had) { batch[id] = e; continue; }
+      // already saved here: keep this copy, and add the file's collections, queue place and read mark to it
+      skipped++;
+      const lists = [...new Set([...(had.lists || []), ...(e.lists || [])])];
+      const queued = lists.includes(LATER) && !(had.lists || []).includes(LATER);
+      const merged = toEntry(Object.assign({}, had, { lists, done: Math.max(had.done || 0, e.done || 0) || undefined,
+        order: queued ? ++last : had.order }), false);
+      if (JSON.stringify(merged) !== JSON.stringify(had)) {
+        if (!batch[id]) updated++;
+        batch[id] = merged;
+      }
     }
-    const added = Object.keys(batch).length;
-    if (added) await store.set(batch);
-    return { added, skipped };
+    const added = Object.keys(batch).length - updated;
+    if (Object.keys(batch).length) await store.set(batch);
+    return { added, skipped, updated };
   }
 
   /* ------------------------------------------------------------------ small DOM helpers (page + popup) */

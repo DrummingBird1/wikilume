@@ -10,6 +10,8 @@
 - Changing the font, the size or the window width keeps the line you were reading in place.
 - A reload keeps the reading position, also when the address names a section.
 - Centuries BCE are no longer read as years in the timeline.
+- The toolbar popup's tabs are announced as tabs to screen readers (they said "pressed").
+- Exported files are named with your own date, not the UTC date.
 
 ### New
 - **Highlights and notes:** select text to highlight it in four colours or add a note. They are found again on the same words after the article is edited. A list per article, a Highlights tab in the library with search, and export as Markdown. Single keys: `h` highlights the selection, `n` adds a note.
@@ -17,7 +19,7 @@
 - **Cite this article:** APA, MLA, Chicago, Harvard and BibTeX, pointing to the exact revision you read, with today's date, copied in one click (`c`).
 - **Reading stats:** time read (only while an article is in front and in use), articles per week, streaks, a yearly summary and an optional daily goal. Kept on your device only; it can be switched off and cleared.
 - **What's new:** every update opens a page that says what changed, in the interface language, and the toolbar popup shows a short summary until you close it. A first install opens a welcome page. The popup, the library and that page link to the developer's website and donation pages (plain links, opened only on click).
-- The backup file also holds highlights, notes and reading stats.
+- The backup file also holds highlights, notes and reading stats. Restoring it adds collections, the read-later place and read marks to bookmarks you already have, and leaves history and stats out while you have them switched off.
 - **Continue reading** returns to the paragraph where you stopped, also after the article was edited.
 - **Library page:** bookmarks, read-later and history with search and sorting, one backup file for everything, export as a Markdown list.
 - **Wide tables** open in the full window; where the table allows it, the header row and the first column stay in view. Formulas can be copied as LaTeX.

@@ -40,7 +40,11 @@ version is in `CHANGELOG.md`.
 - Read-aloud in Firefox on Linux was not checked: voices that the browser does not mark as local are refused.
 - Read-aloud needs an installed on-device voice for the language of the article; online voices are refused on purpose.
 - Very colourful tables are inverted in the dark themes, so their colours shift.
-- Mobile (`m.wikipedia.org`) and other Wikimedia sites are excluded on purpose.
+- Other Wikimedia sites are excluded on purpose. The manifest still leaves `m.wikipedia.org` out, but since 2026 Wikipedia sends those
+  addresses to the main one and serves phones the mobile skin (Minerva) there; the reader takes that page over too (checked with the
+  canary on a phone-sized English and Hebrew page). Firefox for Android itself was not tried.
+- A page left open while the extension updates cannot save any more; a click on our controls says to reload it.
+- Storage use is not watched: past the 10 MB of `storage.local` (thousands of long notes), saving would fail. There is no `unlimitedStorage`, by choice (least privilege).
 - Bookmarks and history do not sync between devices (`storage.sync` quotas are too small); the backup file moves them.
 
 ## Ideas

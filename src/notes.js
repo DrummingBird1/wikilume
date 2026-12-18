@@ -197,7 +197,7 @@
     const batch = {};
     for (const raw of (Array.isArray(arr) ? arr : []).slice(0, 20000)) {
       const e = toEntry(raw, true);
-      if (e && e.updated > (have.get(idOf(e)) || 0)) batch[idOf(e)] = e;
+      if (e && e.updated > Math.max(have.get(idOf(e)) || 0, batch[idOf(e)] ? batch[idOf(e)].updated : 0)) batch[idOf(e)] = e; // the newest copy, also within the file
     }
     const n = Object.keys(batch).length;
     if (n) await store.set(batch);

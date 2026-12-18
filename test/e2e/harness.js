@@ -128,10 +128,13 @@ async function startChrome({ intercept, real, from, home, pipe } = {}) {
     await new Promise((r) => (ws.onopen = r));
     let id = 0;
     const pending = new Map();
+    let isolated = []; // the extension's own script worlds in this tab (content scripts run there, not in the page)
     let send;
     ws.onmessage = async (m) => {
       const d = JSON.parse(m.data);
       if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); return; }
+      if (d.method === 'Runtime.executionContextsCleared') isolated = [];
+      if (d.method === 'Runtime.executionContextCreated' && (d.params.context.auxData || {}).type === 'isolated' && /WikiLume/.test(d.params.context.name)) isolated.push(d.params.context.id);
       if (d.method === 'Runtime.exceptionThrown') {
         problems.push('EXCEPTION ' + JSON.stringify(d.params.exceptionDetails.exception && d.params.exceptionDetails.exception.description));
       } else if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) {
@@ -164,6 +167,8 @@ async function startChrome({ intercept, real, from, home, pipe } = {}) {
     const tab = {
       send,
       ev: async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result.result.value,
+      /** Like ev, but inside the extension's content-script world (for example to stand in for the speech engine). */
+      evExt: async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true, contextId: isolated[isolated.length - 1] })).result.result.value,
       // a tab in the background gets no animation frames, so the one being checked always comes first
       nav: async (u, waitMs = 3500) => { if (!u.startsWith('chrome-extension:')) front = send; await send('Page.bringToFront'); await send('Page.navigate', { url: u }); await sleep(waitMs); },
       /** Wait until `expr` is truthy (up to `ms`), and return its last value either way. */

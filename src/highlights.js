@@ -17,7 +17,7 @@
     for (let n = w.nextNode(); n; n = w.nextNode()) if (!ignored(n)) s += n.data;
     return s;
   };
-  const SKIP = '.navbox, .infobox, .hatnote, .metadata, .ambox, .toc, figure, .gallery, .reference, .mw-editsection, .wf-tw-bar, style, script';
+  const SKIP = '.navbox, .infobox, .hatnote, .metadata, .ambox, .toc, figure, .gallery, .reference, .mw-editsection, .wf-tb-bar, style, script';
 
   /**
    * deps: { root (#wf-root), article (.mw-parser-output), h, icon, t, dir (interface direction), page: { host, key, title },

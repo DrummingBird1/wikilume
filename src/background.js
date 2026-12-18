@@ -1,7 +1,8 @@
 /* WikiLume – background service worker (an event page in Firefox). Three small jobs, no requests: pass the "toggle reader" keyboard
    command on to the active tab, open the library when the reader asks for it (a web page cannot open it itself), and open the
-   what's-new page after every install or update (src/releases.js decides when). */
-if (typeof importScripts === 'function') importScripts('releases.js'); // Firefox loads it before this file (tools/pack.js)
+   what's-new page after every install or update (src/releases.js decides when). It also writes the reading-time ticks of every tab,
+   one after another, so two tabs adding to the same day cannot overwrite each other's minutes (src/stats.js reads, adds, then writes). */
+if (typeof importScripts === 'function') importScripts('releases.js', 'stats.js'); // Firefox loads them before this file (tools/pack.js)
 
 chrome.commands.onCommand.addListener((command) => {
   if (command !== 'toggle-reader') return;
@@ -13,7 +14,15 @@ chrome.commands.onCommand.addListener((command) => {
   });
 });
 
-chrome.runtime.onMessage.addListener((msg) => {
+let statsQueue = Promise.resolve();
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg && msg.type === 'wf-stat' && sender.id === chrome.runtime.id) {
+    const ms = Number(msg.ms);
+    const article = typeof msg.article === 'string' && msg.article.length <= 300 ? msg.article : '';
+    if (!(ms > 0 && ms <= 10 * 60 * 1000)) return;
+    statsQueue = statsQueue.then(() => self.WF.stats.add(ms, article)).then(() => reply(true), () => reply(false));
+    return true; // the answer comes after the write
+  }
   if (msg && msg.type === 'wf-library') chrome.tabs.create({ url: chrome.runtime.getURL('library/library.html' + (/^[a-z]{1,12}$/.test(msg.tab || '') ? '#' + msg.tab : '')) });
 });
 

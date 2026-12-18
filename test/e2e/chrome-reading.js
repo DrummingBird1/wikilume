@@ -99,6 +99,16 @@ const MARKS = `(() => { const m = [...document.querySelectorAll('mark.wf-hl')]; 
     const stats = await browser.ext(`chrome.storage.local.get(null).then((o) => Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith('stat:'))))`);
     const today = Object.values(stats)[0] || {};
     expect('reading time and the article are counted for today', Object.keys(stats).length === 1 && today.ms >= 30000 && today.a.length === 1 && today.a[0] === '127.0.0.1|Ada_Example', stats);
+    // two tabs adding at the same moment: the background writes one after the other, so neither tick is lost
+    const both = await browser.ext(`(async () => {
+      const k = Object.keys(await chrome.storage.local.get(null)).find((x) => x.startsWith('stat:'));
+      const before = (await chrome.storage.local.get(k))[k].ms;
+      const send = (article) => new Promise((r) => chrome.runtime.sendMessage({ type: 'wf-stat', ms: 30000, article }, r));
+      const answers = await Promise.all([send('127.0.0.1|One'), send('127.0.0.1|Two'), send(''), send('')]);
+      const after = (await chrome.storage.local.get(k))[k];
+      return { answers, added: after.ms - before, a: after.a };
+    })()`);
+    expect('four reading ticks sent at once all count', both.answers.every((x) => x === true) && both.added === 120000 && both.a.includes('127.0.0.1|One') && both.a.includes('127.0.0.1|Two'), both);
 
     // the library: notes, export, stats, collections and the queue
     await tab.ev(`document.querySelector('.wf-bm-chip').click()`);

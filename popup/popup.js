@@ -24,7 +24,7 @@
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.textContent = label;
-      b.setAttribute('aria-pressed', String(tab === id));
+      b.setAttribute('aria-selected', String(tab === id)); // a tab is selected, not pressed (aria-pressed is not allowed on role=tab)
       b.addEventListener('click', () => { tab = id; render(); });
       box.append(b);
     });
@@ -165,7 +165,7 @@
     window.close();
   });
   $('bmExport').addEventListener('click', () => {
-    BM.download('wikilume-bookmarks-' + new Date().toISOString().slice(0, 10) + '.json', BM.exportJSON(all));
+    BM.download('wikilume-bookmarks-' + new Date().toLocaleDateString('sv-SE') + '.json', BM.exportJSON(all));
   });
   BM.onChange(reloadList);
 

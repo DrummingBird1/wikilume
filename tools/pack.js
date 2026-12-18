@@ -108,7 +108,7 @@ const MANIFESTS = {
   firefox: (m) => ({
     ...m,
     // Firefox MV3 runs background code as an event page (scripts), not as a service worker
-    background: { scripts: ['src/releases.js', m.background.service_worker] }, // releases.js: what the service worker imports itself
+    background: { scripts: ['src/releases.js', 'src/stats.js', m.background.service_worker] }, // what the service worker imports itself
     // Firefox needs an add-on id (also required for storage.sync) and a data-collection declaration. The id is permanent: it is live on AMO.
     browser_specific_settings: {
       gecko: {
