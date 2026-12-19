@@ -165,7 +165,7 @@ const MARKS = `(() => { const m = [...document.querySelectorAll('mark.wf-hl')]; 
     expect('an article can be marked as read', read.done && read.pressed === 'true', read);
 
     const support = await lib.ev(`[...document.querySelectorAll('footer a[href]')].map((a) => a.href)`);
-    expect('the library links the Solvaris page and the three donation pages', ['solvaris-website.pages.dev/', 'ko-fi.com/solvaris1', 'buymeacoffee.com/solvaris', 'patreon.com/c/Solvaris'].every((u) => support.some((h) => h.includes(u))), support);
+    expect('the library links the WikiLume page on the Solvaris site and the three donation pages', ['solvaris-website.pages.dev/he/projects/wikilume/', 'ko-fi.com/solvaris1', 'buymeacoffee.com/solvaris', 'patreon.com/c/Solvaris'].every((u) => support.some((h) => h.includes(u))), support);
 
     // removing it from the reader takes it out everywhere
     await tab.nav(PAGE);
