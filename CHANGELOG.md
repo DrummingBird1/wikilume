@@ -12,6 +12,7 @@
 - Centuries BCE are no longer read as years in the timeline.
 - The toolbar popup's tabs are announced as tabs to screen readers (they said "pressed").
 - Exported files are named with your own date, not the UTC date.
+- The button back to the reader floats in the corner of the original view again. On live articles it was an unstyled button below the end of the page.
 
 ### New
 - **Highlights and notes:** select text to highlight it in four colours or add a note. They are found again on the same words after the article is edited. A list per article, a Highlights tab in the library with search, and export as Markdown. Single keys: `h` highlights the selection, `n` adds a note.
