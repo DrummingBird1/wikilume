@@ -357,13 +357,12 @@
     }
 
     if (bypassed()) {
-      html.classList.add('wf-bypass');
       WF.loadSettings().then((s) => {
         if (!s.enabled) return;
         const tt = WF.makeT(WF.resolveLang(s.uiLang, html.lang));
         domReady().then(() => {
           if (!document.body || !document.body.classList.contains('ns-0')) return;
-          const b = h('button', 'wf-pill', icon('book'), tt('backToReader'));
+          const b = h('button', 'wf-pill', icon('book'), h('bdi', '', tt('backToReader'))); // bdi: a Hebrew label on an English page
           b.type = 'button';
           b.addEventListener('click', () => {
             try {

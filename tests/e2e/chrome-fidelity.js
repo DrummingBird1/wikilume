@@ -130,6 +130,27 @@ const PAGE = BASE + '/wiki/Wide_Test';
     const declined = await tab.ev(`({ on: document.documentElement.classList.contains('wf-on'), cls: document.documentElement.className.match(/skin-theme-clientpref-\\w+/g), theme: document.documentElement.dataset.wfTheme || null })`);
     expect('a page the reader declines keeps the colour preference saved on Wikipedia', !declined.on && JSON.stringify(declined.cls) === '["skin-theme-clientpref-night"]' && declined.theme === null, declined);
     await pref('day');
+
+    // the original view: the button back to the reader floats in the corner although Wikipedia's script replaced the class list
+    for (const [name, uiLang, text] of [['Wide_Test', 'en', 'Back to WikiLume'], ['Wide_Test', 'he', 'חזרה ל־WikiLume'], ['Hebrew_Test', 'he', 'חזרה ל־WikiLume']]) {
+      await browser.setSettings({ uiLang });
+      for (const p of ['day', 'night']) {
+        await pref(p);
+        await tab.nav(`${BASE}/wiki/${name}`, 1500);
+        await tab.ev(`sessionStorage.setItem('wf-bypass', '1')`);
+        await tab.send('Page.reload');
+        await sleep(300);
+        await tab.until(`document.readyState === 'complete' && !!document.querySelector('.wf-pill')`);
+        const pill = await tab.ev(`(() => { const b = document.querySelector('.wf-pill'); if (!b) return null; const c = getComputedStyle(b); const r = b.getBoundingClientRect(); const i = b.querySelector('svg').getBoundingClientRect(); const { clientWidth: w, clientHeight: h } = document.documentElement;
+          return { text: b.textContent, dir: getComputedStyle(b.lastChild.nodeType === 1 ? b.lastChild : b).direction, position: c.position, bg: c.backgroundColor, color: c.color, height: r.height, bottom: Math.round(h - r.bottom), side: Math.round(document.documentElement.dir === 'rtl' ? r.left : w - r.right), icon: i.width + 'x' + i.height, onTop: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) }; })()`);
+        expect(`${name}, interface in ${uiLang}, Wikipedia on "${p}": the button back to the reader is styled`, JSON.stringify(pill) === JSON.stringify({ text, dir: uiLang === 'he' ? 'rtl' : 'ltr', position: 'fixed', bg: 'rgb(79, 70, 229)', color: 'rgb(255, 255, 255)', height: 40, bottom: 18, side: 18, icon: '20x20', onTop: true }), pill);
+        await tab.ev(`(() => { const b = document.querySelector('.wf-pill'); if (b) b.click(); })()`);
+        const returned = await tab.until(`document.documentElement.classList.contains('wf-on') && !document.querySelector('.wf-pill') && sessionStorage.getItem('wf-bypass') === null`);
+        expect(`${name}, interface in ${uiLang}, Wikipedia on "${p}": the button brings the reader back`, !!returned, returned);
+      }
+    }
+    await browser.setSettings({ uiLang: 'auto' });
+    await pref('day');
     await browser.setSettings({ theme: 'light' });
     await tab.nav(PAGE, 1500);
 
