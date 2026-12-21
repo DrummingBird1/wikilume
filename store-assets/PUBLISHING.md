@@ -44,13 +44,15 @@ for Chrome. Data collection: none (the package declares it).
 Upload `dist/edge/wikilume-<version>-edge.zip`. Description from `descriptions/<code>.txt`, logo `edge-logo-300x300.png`, promo tile 440×280 of that language (`promo/<code>/`),
 large tile 1400×560, screenshots 1280×800. Single purpose, permission reasons and privacy answers as for Chrome.
 
-## Store form fields (the same addresses in every store and language)
-The descriptions in `descriptions/<code>.txt` carry the same links in their Links section; `tests/descriptions.test.js` checks that every
-language has its file, every link, the section order and no Markdown.
+## Store form fields (the same addresses in every store)
+The Website field is WikiLume's own site (the owner's choice); a listing in Hebrew, where the store keeps one per language (Edge), uses
+https://drummingbird1.github.io/wikilume/he/ . The descriptions in `descriptions/<code>.txt` keep their own Links section (support, privacy policy,
+the Solvaris page and the donation pages); `tests/descriptions.test.js` checks that every language has its file, every link, the section
+order and no Markdown.
 
 | Field | Chrome Web Store | Microsoft Edge (Partner Center) | Firefox (AMO) | Address |
 |---|---|---|---|---|
-| Website | Store listing → Official URL / Homepage URL | Store listings → Website | Homepage | https://solvaris-website.pages.dev/projects/wikilume/ |
+| Website | Store listing → Official URL / Homepage URL | Store listings → Website | Homepage | https://drummingbird1.github.io/wikilume/ |
 | Support | Store listing → Support URL | Store listings → Support contact info | Support site | https://github.com/DrummingBird1/wikilume/issues |
 | Privacy policy | Privacy practices → Privacy policy URL | Properties → Privacy policy URL | Privacy policy (paste the page text, or link it in the description) | https://drummingbird1.github.io/wikilume/privacy.html |
 
