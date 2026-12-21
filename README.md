@@ -1,6 +1,6 @@
 # WikiLume – a clean Wikipedia reader (browser extension, completely free)
 
-[עברית](docs/readme/README.he.md) · English
+[עברית](docs/readme/README.he.md) · English · Website: [drummingbird1.github.io/wikilume](https://drummingbird1.github.io/wikilume/)
 
 WikiLume replaces Wikipedia's page chrome with a calm, modern reading layout. **Everything is free: no account, no subscription, no
 analytics, no third-party servers.** It talks only to Wikimedia's own servers.

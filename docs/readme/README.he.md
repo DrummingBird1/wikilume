@@ -1,6 +1,6 @@
 # WikiLume – קריאה נקייה בוויקיפדיה (תוסף דפדפן, חינמי לגמרי)
 
-[English](../../README.md) · עברית · למפתחים וסוכנים: [AGENTS.md](../../AGENTS.md)
+[English](../../README.md) · עברית · אתר: [drummingbird1.github.io/wikilume](https://drummingbird1.github.io/wikilume/he/) · למפתחים וסוכנים: [AGENTS.md](../../AGENTS.md)
 
 WikiLume מחליף את המעטפת של ויקיפדיה בתצוגת קריאה רגועה ומודרנית. **הכול חינם: בלי חשבון, בלי מנוי, בלי אנליטיקה ובלי שרתים
 חיצוניים.** התוסף מדבר רק עם השרתים של ויקימדיה עצמה.
