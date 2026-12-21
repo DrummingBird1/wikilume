@@ -1,10 +1,10 @@
-# Publishes site/ (project page and privacy policy) to GitHub Pages. Needs a GitHub remote with Pages set to "GitHub Actions".
-# Deployed from main to https://drummingbird1.github.io/wikilume/ .
+# Builds site/ (project page, privacy policy, changelog) and publishes it to GitHub Pages. Needs Pages set to "GitHub Actions".
+# Deployed from main to https://drummingbird1.github.io/wikilume/ . The pictures are copied in by scripts/build-site.js (not kept in git).
 name: pages
 on:
   push:
     branches: [main]
-    paths: ['site/**']
+    paths: ['site/**', 'scripts/build-site.js', 'docs/PRIVACY*.md', 'CHANGELOG.md', 'store-assets/screenshots/**', 'extension/icons/icon128.png']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-site.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

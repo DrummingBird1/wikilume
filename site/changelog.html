@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Changelog – WikiLume</title>
+<meta name="description" content="Changelog – WikiLume">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap"><header class="top"><a class="brand" href="./"><img src="img/icon.png" alt="">WikiLume</a>
+<nav><a href="./#features">Features</a><a href="privacy.html">Privacy</a><a href="changelog.html">Changelog</a><a href="he/" hreflang="he">עברית</a></nav></header></div>
+<main class="wrap doc"><h1>Changelog</h1>
+<h2>2.0.0 – Clearlight (not released yet)</h2>
+<h3>Fixed</h3>
+<ul>
+<li>Headings could not be read in the dark theme on live articles: Wikipedia's own heading colour won over ours. They also get our size and spacing back.</li>
+<li>Tables, templates and notes with their own light colours are readable in the dark themes, whatever colour setting the reader has on Wikipedia.</li>
+<li>Links to a section or a note stop below the header instead of under it or well above it.</li>
+<li>Bookmarks made from pages that use Wikimedia's new thumbnail address keep their picture.</li>
+<li>Changing the font, the size or the window width keeps the line you were reading in place.</li>
+<li>A reload keeps the reading position, also when the address names a section.</li>
+<li>Centuries BCE are no longer read as years in the timeline.</li>
+<li>The toolbar popup's tabs are announced as tabs to screen readers (they said "pressed").</li>
+<li>Exported files are named with your own date, not the UTC date.</li>
+<li>The button back to the reader floats in the corner of the original view again. On live articles it was an unstyled button below the end of the page.</li>
+</ul>
+<h3>New</h3>
+<ul>
+<li><b>Highlights and notes:</b> select text to highlight it in four colours or add a note. They are found again on the same words after the article is edited. A list per article, a Highlights tab in the library with search, and export as Markdown. Single keys: <code>h</code> highlights the selection, <code>n</code> adds a note.</li>
+<li><b>Collections:</b> bookmarks in collections of your own, a read-later queue with its own order, and "read" marks.</li>
+<li><b>Cite this article:</b> APA, MLA, Chicago, Harvard and BibTeX, pointing to the exact revision you read, with today's date, copied in one click (<code>c</code>).</li>
+<li><b>Reading stats:</b> time read (only while an article is in front and in use), articles per week, streaks, a yearly summary and an optional daily goal. Kept on your device only; it can be switched off and cleared.</li>
+<li><b>What's new:</b> every update opens a page that says what changed, in the interface language, and the toolbar popup shows a short summary until you close it. A first install opens a welcome page. The popup, the library and that page link to the developer's website and donation pages (plain links, opened only on click).</li>
+<li>The backup file also holds highlights, notes and reading stats. Restoring it adds collections, the read-later place and read marks to bookmarks you already have, and leaves history and stats out while you have them switched off.</li>
+<li><b>Continue reading</b> returns to the paragraph where you stopped, also after the article was edited.</li>
+<li><b>Library page:</b> bookmarks, read-later and history with search and sorting, one backup file for everything, export as a Markdown list.</li>
+<li><b>Wide tables</b> open in the full window; where the table allows it, the header row and the first column stay in view. Formulas can be copied as LaTeX.</li>
+<li><b>Key points:</b> sentences taken word for word from the article, each linked to its place. No AI.</li>
+<li><b>Themes</b> "Black" and "As on Wikipedia"; line spacing, justified text and a focus mode.</li>
+<li><b>Read-aloud player:</b> pause, previous and next paragraph, speed, voice.</li>
+<li><b>Notes</b> stay open when clicked, with a link to the note itself.</li>
+<li><b>Printing</b> gives a clean black-on-white page.</li>
+<li><b>Interface in 8 languages:</b> English, Hebrew, Spanish, French, German, Portuguese (Brazil), Russian, Japanese.</li>
+<li>Timeline: decades, ranges and years BCE; one value for each Wikidata fact.</li>
+<li>The optional on-device summary can also be written in German and French.</li>
+<li>Single-key shortcuts can be switched off.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>A new icon: the W, bolder and rounder, with a point of light above it. The header logo, the store pictures and the site use it too.</li>
+<li>The article's description, dates and links are read from the page itself, so opening an article normally sends no extra data request.</li>
+<li>Read-aloud uses only voices installed on the device; voices that send the text to a server are left out.</li>
+<li>Data requests to Wikimedia carry no cookies.</li>
+<li>Requests to Wikimedia name the extension, as Wikimedia asks, and wait when its servers ask for it.</li>
+<li>Three packages: Chrome, Edge and Firefox.</li>
+<li>The store descriptions in all eight languages follow one layout, with links to the WikiLume page, the Solvaris site, the privacy policy, support and the donation pages.</li>
+</ul>
+<p>Bookmarks, history and settings from 1.x are kept. The interface strings added in this version were machine-translated from English for the seven other languages.</p>
+<h2>1.1.1 – 2026-12</h2>
+<ul>
+<li>Website links updated; more reliable browser checks.</li>
+</ul>
+<h2>1.1.0 – 2026-11-16</h2>
+<ul>
+<li>Keyboard shortcuts and the <code>Alt+Shift+W</code> command, reading history, dates from Wikidata, a permanent Firefox add-on id.</li>
+</ul>
+<h2>1.0.0 – 2026-11-10</h2>
+<ul>
+<li>First release in the Chrome Web Store.</li>
+</ul>
+</main>
+<footer><div class="wrap">WikiLume is an independent project. It is not affiliated with or endorsed by the Wikimedia Foundation. Wikipedia is a trademark of the Wikimedia Foundation. Article text is available under CC BY-SA 4.0 and every page links to the source article and its history.<br>Made by Solvaris · <a href="https://solvaris-website.pages.dev">More games, extensions and tools</a></div></footer>
+</body>
+</html>

@@ -69,3 +69,6 @@ dist/
 .artifacts/
 # older packages and store pictures, one folder per version (not in git)
 archive/
+
+# the site's pictures are copied from store-assets/ and extension/icons/ by scripts/build-site.js (never kept twice in git)
+/site/img/
