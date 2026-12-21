@@ -13,7 +13,7 @@ Everything the store asks for is in this folder. What is left needs the owner (a
 | **Detailed description per language, paste-ready** (plain text, the whole file is the description) | `store-assets/descriptions/<code>.txt` for `en`, `he`, `es`, `fr`, `de`, `pt-BR`, `ru`, `ja` |
 | Notes per language (name, short description, category; no description text) | `store-assets/listing.<code>.md`; name and short description also in `extension/_locales/<code>/messages.json` |
 | Single purpose, permission reasons, data disclosures | `store-assets/listing.en.md` |
-| Privacy policy page (EN/HE) and project site | `site/` (build with `npm run site`) |
+| Privacy policy page (EN/HE), changelog page and project site | `site/` (build with `npm run site`; the policy text is `docs/PRIVACY.md` and `docs/PRIVACY.he.md`) |
 | Name research | `store-assets/NAME-CHECK.md` |
 
 ## What the owner has to do
@@ -22,7 +22,7 @@ Everything the store asks for is in this folder. What is left needs the owner (a
 
 1. **Name**: WikiLume was chosen (the old name WikiFree clashed with wikifree.com; see `NAME-CHECK.md`). Search the Web Store and a trademark registry by hand before submitting.
 2. **Developer account**: the owner already has one. Open https://chrome.google.com/webstore/devconsole.
-3. **Site is published** (GitHub Pages, deployed from `main` by `.github/workflows/pages.yml` when `site/` changes): https://drummingbird1.github.io/wikilume/ . Privacy policy URL for the dashboard: https://drummingbird1.github.io/wikilume/privacy.html . Repository: https://github.com/DrummingBird1/wikilume .
+3. **Site is published** (GitHub Pages, built and deployed from `main` by `.github/workflows/pages.yml` when `site/` or one of its sources changes): https://drummingbird1.github.io/wikilume/ . Privacy policy URL for the dashboard: https://drummingbird1.github.io/wikilume/privacy.html . Repository: https://github.com/DrummingBird1/wikilume .
 4. **Store URL**: done. The site's install button points at the live listing (`STORE_URL` was replaced in `scripts/build-site.js`). If the listing address ever changes, edit it there, run `npm run site` and push to `main`.
 5. **License**: MIT, see `LICENSE` (done).
 6. **Test by hand in a normal Chrome**: load unpacked, open real articles. See the checklist in `docs/BACKLOG.md` (automated runs need Chrome for Testing because branded Chrome ignores `--load-extension`; a hand check in the owner's own Chrome is still worth doing).

@@ -102,9 +102,11 @@ Load it manually: `chrome://extensions` → Developer mode → Load unpacked →
 WikiLume is **published** in the Chrome Web Store (first release 2026-11-10) and the repository is **public** (MIT). Version 2.0.0 is prepared but not released.
 - Store listing: https://chromewebstore.google.com/detail/wikilume-%E2%80%93-clean-wikipedi/ijfhflgjhfnjfcjhcbfhgedpmgkikdlj
 - Repository and issues: https://github.com/DrummingBird1/wikilume (default branch `main`)
-- Project site and privacy policy: https://drummingbird1.github.io/wikilume/ (built from `site/` by `.github/workflows/pages.yml`)
+- Project site and privacy policy: https://drummingbird1.github.io/wikilume/ (`scripts/build-site.js` writes `site/`; `.github/workflows/pages.yml` builds and deploys it from `main`).
+  Sources: the privacy policy is `docs/PRIVACY.md` and `docs/PRIVACY.he.md`, the changelog page is `CHANGELOG.md`, the pictures come from
+  `store-assets/screenshots/` at build time (`site/img/` is not in git). Never rename `privacy.html`: every store links to it.
 - Anything you commit is public. Keep personal notes, paths, e-mail addresses and secrets out of tracked files.
-- Behaviour changes reach real users: keep permissions, `store-assets/listing.en.md`, `site/privacy.html` and the code in step
+- Behaviour changes reach real users: keep permissions, `store-assets/listing.en.md`, `docs/PRIVACY.md` (and `.he.md`) and the code in step
   (`npm run check-store` guards the permission list).
 
 ## Git and releases

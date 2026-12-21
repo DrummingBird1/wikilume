@@ -25,6 +25,7 @@ version is in `CHANGELOG.md`.
 - [ ] `extension/src/content.js` is still large. Storage, colours, requests, tables and text logic are in their own files; panels, player and lightbox
   could follow.
 - [ ] Trademark registry search for "WikiLume" (USPTO, EUIPO, Israel Patent Office); see `store-assets/NAME-CHECK.md`.
+- [ ] The site has only the Chrome install button: add Edge and Firefox to `STORES` in `scripts/build-site.js` once their listing addresses exist.
 
 ## Decided
 - **License:** MIT (`LICENSE`), holder DrummingBird1. Wikipedia text stays CC BY-SA 4.0.
