@@ -1,15 +1,54 @@
-# WikiLume – קריאה נקייה בוויקיפדיה (תוסף דפדפן, חינמי לגמרי)
+<p align="center"><img src="../../extension/icons/icon128.png" width="96" height="96" alt="WikiLume"></p>
 
-[English](../../README.md) · עברית · אתר: [drummingbird1.github.io/wikilume](https://drummingbird1.github.io/wikilume/he/) · למפתחים וסוכנים: [AGENTS.md](../../AGENTS.md)
+<h1 align="center">WikiLume</h1>
+
+<p align="center" dir="rtl"><b>ויקיפדיה, רגועה ונוחה לקריאה.</b></p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/wikilume-%E2%80%93-clean-wikipedi/ijfhflgjhfnjfcjhcbfhgedpmgkikdlj"><img src="https://img.shields.io/badge/Chrome_Web_Store-3B7DDD?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store"></a>
+  <a href="https://drummingbird1.github.io/wikilume/he/"><img src="https://img.shields.io/badge/Website-wikilume-1F2937?style=for-the-badge" alt="אתר"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/DrummingBird1/wikilume/actions/workflows/ci.yml"><img src="https://github.com/DrummingBird1/wikilume/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FDrummingBird1%2Fwikilume%2Fmain%2Fextension%2Fmanifest.json&query=%24.version&label=version&color=blue" alt="Version">
+  <img src="https://img.shields.io/badge/languages-8-orange" alt="8 languages">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+<p align="center"><a href="../../README.md">English</a> · <b>עברית</b> · <a href="README.ru.md">Русский</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ja.md">日本語</a></p>
+
+<p align="center"><a href="https://www.youtube.com/watch?v=A-qjMQcIrfQ"><img src="../../docs/images/demo.webp" width="800" alt="ערך שעובר מבהיר לכהה"></a></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/he/2-dark.png" width="49%" alt="ערך בערכה הכהה">
+  <img src="../../store-assets/screenshots/he/3-table.png" width="49%" alt="טבלה רחבה על כל החלון">
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/he/4-key-points.png" width="49%" alt="עיקרי הערך">
+  <img src="../../store-assets/screenshots/he/5-library.png" width="49%" alt="הספרייה">
+</p>
+
+<div dir="rtl">
 
 WikiLume מחליף את המעטפת של ויקיפדיה בתצוגת קריאה רגועה ומודרנית. **הכול חינם: בלי חשבון, בלי מנוי, בלי אנליטיקה ובלי שרתים
 חיצוניים.** התוסף מדבר רק עם השרתים של ויקימדיה עצמה.
 
 התוסף נבנה בעזרת בינה מלאכותית (AI) ועבר סקירה של המפתח.
 
-![ערך ב-WikiLume](../../store-assets/screenshots/he/1-reader.png)
+## מה הוא עושה
 
-## מה יש בפנים
+- **עמוד רגוע:** כותרת גדולה, זמן קריאה, תוכן עניינים שמלווה את הקריאה ותיבת המידע בצד.
+- **שש ערכות נושא**, עם גופן, גודל טקסט ורוחב לבחירתכם ומצב מיקוד.
+- **ממשיכים מאיפה שעצרתם**, עם הדגשות, הערות ורשימת קריאה משלכם.
+- **עיקרי הערך**, מילה במילה מתוך הערך ועם קישור למקום, וציר זמן של התאריכים שבו.
+- **טבלאות רחבות** על כל החלון, תצוגה מקדימה לקישורים והקראה בקול.
+- **ציטוט בלחיצה אחת:** ‏APA, ‏MLA, ‏Chicago, ‏Harvard או BibTeX.
+- **חינם ופרטי:** בלי הרשמה ובלי מדידה. התוסף מדבר רק עם השרתים של ויקימדיה.
+
+<details>
+<summary><b>כל התכונות</b></summary>
+
 - **פריסה:** כותרת גדולה, תיאור, זמן קריאה, תאריך עדכון, תוכן עניינים שמלווה את הקריאה ותיבת המידע בעמודה צדדית
 - **שש ערכות נושא:** אוטומטי, בהיר, ספיה, כהה, שחור ו"כמו בוויקיפדיה"; גופן, גודל, ריווח שורות, רוחב ומצב מיקוד
 - **טבלאות רחבות** על פני כל החלון, וכשמבנה הטבלה מאפשר, שורת הכותרת והעמודה הראשונה נשארות גלויות; העתקת נוסחאות כ-LaTeX
@@ -33,6 +72,8 @@ WikiLume מחליף את המעטפת של ויקיפדיה בתצוגת קרי�
   על טקסט מסומן, `?` עזרה; `Alt+Shift+W` מחליף בין
   WikiLume לתצוגה של ויקיפדיה (אפשר לשנות בעמוד קיצורי התוספים של הדפדפן)
 - ממשק בעברית, אנגלית, ספרדית, צרפתית, גרמנית, פורטוגזית (ברזיל), רוסית ויפנית, עם תמיכה מלאה מימין לשמאל
+
+</details>
 
 ## התקנה
 מ[חנות Chrome](https://chromewebstore.google.com/detail/wikilume-%E2%80%93-clean-wikipedi/ijfhflgjhfnjfcjhcbfhgedpmgkikdlj),
@@ -69,4 +110,31 @@ npm run pack         # dist/{chrome,edge,firefox}/wikilume-<version>-<browser>.z
 
 הקוד ברישיון MIT (ראו `LICENSE`); הטקסט של ויקיפדיה ברישיון CC BY-SA 4.0. החלון הקופץ, הספרייה ועמוד "מה חדש" מקשרים לאתר Solvaris ולדפי תמיכה מרצון (Ko-fi,‏ Buy Me a Coffee,‏ Patreon). הטקסטים של הממשק שנוספו בגרסה 2.0.0 תורגמו מאנגלית בתרגום מכונה לשבע השפות האחרות.
 
-נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.pages.dev/he/)
+</div>
+
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center" dir="rtl">
+  <b>נוצר על ידי Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/he/projects/wikilume/">דף הפרויקט</a> · <a href="https://solvaris-website.pages.dev/he/">עוד אפליקציות, משחקים ותוספים</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center" dir="rtl">
+  הפרויקט חינמי. אם הוא עוזר לכם, אפשר לתמוך בפיתוח שלו:
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->

@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 – Clearlight (not released yet)
+## 2.0.0 – Clearlight – 2026-12
 
 ### Fixed
 - Headings could not be read in the dark theme on live articles: Wikipedia's own heading colour won over ours. They also get our size and spacing back.
